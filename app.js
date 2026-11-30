@@ -134,7 +134,7 @@ $("#sellform").addEventListener("input", () => { resetFormNote(); updateSend(); 
 // the choice at the top of the form decides which fields show and which are required
 const MAXPICS = 6;
 const KEY = {"Sell my watch": "sell", "Trade my watch": "trade", "Find a specific watch": "find", "Ask about a watch in stock": "ask"};
-const kind = () => KEY[$("#sellform").elements.intent.value] || "sell";
+const kind = () => KEY[$("#sellform").elements.intent.value] || "ask";
 const selling = () => kind() === "sell";
 const LABEL = {
   price: {sell: "Asking price", trade: "What you'd like for it (optional)", find: "Budget (optional)"},
