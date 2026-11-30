@@ -23,13 +23,13 @@ $(".menu").addEventListener("click", () => $(".menu").setAttribute("aria-expande
 window.addEventListener("hashchange", route);
 document.addEventListener("click", e => {
   const i = e.target.closest("[data-intent]");
-  if (i) { $("#sellform").elements.intent.value = i.dataset.intent; syncSell(); }
+  if (i) { $("#sellform").elements.intent.value = i.dataset.intent; syncForm(); }
   if (e.target.closest("nav a")) closeMenu();
   const t = e.target.closest("[data-brand]");
   if (t) {
     const b = t.dataset.brand;
     if (WATCHES.some(w => w.brand === b)) { brandFilter = b; query = $("#search").value = ""; filters(); render(); location.hash = "inventory"; }
-    else { const f = $("#sellform").elements; f.intent.value = "Find a specific watch"; syncSell(); f.brand.value = b; location.hash = "sell"; }
+    else { const f = $("#sellform").elements; f.intent.value = "Find a specific watch"; syncForm(); f.brand.value = b; location.hash = "sell"; }
   }
 });
 
@@ -131,13 +131,31 @@ const formNote = $("#formstatus").textContent;
 function resetFormNote() { $("#formstatus").className = "fine"; $("#formstatus").textContent = formNote; }
 $("#sellform").addEventListener("input", resetFormNote);
 
-// photo picker and "what we need" note only show for "Sell my watch"
+// the choice at the top of the form decides which fields show and which are required
 const MAXPICS = 6;
-const selling = () => $("#sellform").elements.intent.value === "Sell my watch";
-function syncSell() { $("#sellextra").hidden = !selling(); }
-$("#sellform").elements.intent.addEventListener("change", syncSell);
-$("#sellform").addEventListener("reset", () => setTimeout(() => { syncSell(); $("#photonote").textContent = ""; }));
-syncSell();
+const KEY = {"Sell my watch": "sell", "Trade my watch": "trade", "Find a specific watch": "find", "Ask about a watch in stock": "ask"};
+const kind = () => KEY[$("#sellform").elements.intent.value] || "sell";
+const selling = () => kind() === "sell";
+const LABEL = {
+  price: {sell: "Asking price", trade: "What you'd like for it (optional)", find: "Budget (optional)"},
+  notes: {sell: "Condition and other details", trade: "Condition and other details", find: "Anything else we should know", ask: "Your question or message"}
+};
+const HINT = {sell: "Service history, scratches, timing, links, etc.", trade: "Service history, scratches, timing, links, etc.", find: "Dial color, size, timing, how flexible your budget is, etc.", ask: "Is it still available? Anything you want to know."};
+function syncForm() {
+  const f = $("#sellform"), k = kind();
+  f.querySelectorAll("[data-show]").forEach(el => {
+    const off = !el.dataset.show.split(" ").includes(k);
+    el.hidden = off;
+    el.querySelectorAll("input,select,textarea").forEach(x => { x.disabled = off; });   // hidden fields are not sent or validated
+  });
+  f.elements.price.required = k === "sell";
+  $("#lblprice").textContent = LABEL.price[k] || "Asking price";
+  $("#lblnotes").textContent = LABEL.notes[k];
+  f.elements.notes.placeholder = HINT[k];
+}
+$("#sellform").addEventListener("change", e => { if (e.target.name === "intent") syncForm(); });
+$("#sellform").addEventListener("reset", () => setTimeout(() => { syncForm(); $("#photonote").textContent = ""; }));
+syncForm();
 $("#photos").addEventListener("change", e => {
   const n = e.target.files.length;
   $("#photonote").textContent = !n ? "" : n > MAXPICS ? `Only the first ${MAXPICS} photos will be sent.` : `${n} photo${n > 1 ? "s" : ""} selected.`;
@@ -158,6 +176,8 @@ $("#sellform").addEventListener("submit", async e => {
   btn.disabled = true; btn.textContent = "Sending\u2026"; status.className = "fine";
   try {
     const body = Object.fromEntries(new FormData(form));
+    const extra = []; if (body.phone) extra.push("Phone: " + body.phone); if (body.want) extra.push("Would like in return: " + body.want);
+    delete body.phone; delete body.want; body.notes = [...extra, body.notes].filter(Boolean).join("\n");
     const files = selling() ? [...$("#photos").files].slice(0, MAXPICS) : [];
     if (files.length) {
       status.textContent = "Preparing your photos\u2026";
@@ -188,7 +208,7 @@ $("#modal").addEventListener("click", e => {
   const a = e.target.closest("[data-ask]");
   if (!a) return;
   const w = WATCHES[a.dataset.ask], f = $("#sellform").elements;
-  f.intent.value = "Ask about a watch in stock"; syncSell(); f.brand.value = w.brand || ""; f.model.value = [w.model, w.ref].filter(Boolean).join(" ");
+  f.intent.value = "Ask about a watch in stock"; syncForm(); f.brand.value = w.brand || ""; f.model.value = [w.model, w.ref].filter(Boolean).join(" ");
   f.year.value = w.year || ""; f.set.value = w.set || "Not sure"; f.price.value = ""; f.notes.value = w.coming ? `I'm interested in this watch when it arrives. (Stock ${w.stock})` : `Is this watch still available? (Stock ${w.stock})`;
   resetFormNote(); $("#modal").hidden = true;
 });

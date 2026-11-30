@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=b1ec8f7c">
+<link rel="stylesheet" href="style.css?v=405f874d">
 </head>
 <body>
 <noscript><p style="padding:16px;text-align:center;font-family:Arial,sans-serif">GF Vault needs JavaScript to show inventory. DM @gfvault on Instagram or email gfvaultco@gmail.com.</p></noscript>
@@ -65,33 +65,38 @@
 <section class="view" data-view="sell" hidden><div class="phead"><div class="wrap"><p class="eyebrow">Sell · Trade · Source</p><h1>Sell, trade or source</h1><p>Tell us about the watch you have or the one you want. We usually reply within a day.</p></div></div>
   <div class="sec"><div class="wrap sell"><div><h2>How selling and trading work</h2><ol class="steps stack"><li><b>1</b><h3>Send the details</h3><p>Brand, reference number, year and what's included.</p></li><li><b>2</b><h3>Get an offer</h3><p>We reply with a cash or trade offer, usually within a day.</p></li><li><b>3</b><h3>Close the deal</h3><p>Once we agree on a price, we arrange payment and shipping or an in-person handoff.</p></li></ol><p class="hint">Selling or trading? Photos help. Attach them in the form when you choose Sell my watch, or email them to gfvaultco@gmail.com or send them by Instagram DM.</p></div>
   <form id="sellform" class="form">
+        <fieldset class="intents"><legend>What would you like to do?</legend>
+          <label class="opt"><input type="radio" name="intent" value="Sell my watch" checked><span>Sell my watch</span></label>
+          <label class="opt"><input type="radio" name="intent" value="Trade my watch"><span>Trade my watch</span></label>
+          <label class="opt"><input type="radio" name="intent" value="Ask about a watch in stock"><span>Buy a watch</span></label>
+          <label class="opt"><input type="radio" name="intent" value="Find a specific watch"><span>Find a watch for me</span></label>
+        </fieldset>
         <div class="row2">
           <label>Your name<input name="name" autocomplete="name" maxlength="200" required></label>
-          <label>Phone or email<input name="contact" maxlength="200" required></label>
+          <label>Email<input name="contact" type="email" autocomplete="email" inputmode="email" maxlength="200" required></label>
         </div>
-        <label>I want to
-          <select name="intent"><option>Sell my watch</option><option>Trade my watch</option><option>Find a specific watch</option><option>Ask about a watch in stock</option></select>
-        </label>
+        <label>Phone (optional)<input name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
         <div class="row2">
           <label>Brand<input name="brand" placeholder="Rolex" maxlength="80" required></label>
-          <label>Model / reference<input name="model" placeholder="Submariner" maxlength="120"></label>
+          <label>Model / reference<input name="model" placeholder="Submariner 126610LN" maxlength="120" required></label>
         </div>
-        <div class="row3">
-          <label>Year<input name="year" list="yearopts" placeholder="2022, Unknown or Open card" maxlength="20" autocomplete="off"><datalist id="yearopts"><option value="Unknown"><option value="Open card"></datalist></label>
+        <div class="row3" data-show="sell trade find">
+          <label>Year<input name="year" list="yearopts" placeholder="2022 or Unknown" maxlength="20" autocomplete="off"><datalist id="yearopts"><option value="Unknown"><option value="Open card"></datalist></label>
           <label>Box &amp; papers
             <select name="set"><option>Full set</option><option>Papers only</option><option>Box only</option><option>Watch only</option><option>Not sure</option></select>
           </label>
-          <label>Asking price or budget<input name="price" inputmode="numeric" placeholder="$" maxlength="40"></label>
+          <label data-show="sell trade find"><span id="lblprice">Asking price</span><input name="price" inputmode="numeric" placeholder="$" maxlength="40" pattern=".*[0-9].*" title="Enter a dollar amount"></label>
         </div>
-        <label>Condition and other details<textarea name="notes" rows="3" maxlength="3000" placeholder="Service history, scratches, timing, links, etc."></textarea></label>
-        <div id="sellextra" class="sellextra">
+        <label data-show="trade">Watch you'd like in return (optional)<input name="want" maxlength="200" placeholder="Brand and model"></label>
+        <label><span id="lblnotes">Condition and other details</span><textarea name="notes" rows="3" maxlength="2800" placeholder="Service history, scratches, timing, links, etc."></textarea></label>
+        <div id="sellextra" class="sellextra" data-show="sell">
           <p class="need"><b>To get you the best offer fast, please include:</b> clear photos of the front, back and sides, a photo of the serial number, and your box and papers if you have them.</p>
           <label>Photos (up to 6)<input type="file" id="photos" accept="image/*" multiple></label>
           <p class="fine" id="photonote" aria-live="polite"></p>
         </div>
         <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button type="submit">Send inquiry</button>
-        <p class="fine" id="formstatus" role="status">Your inquiry goes straight to GF Vault. We'll reply at the phone number or email you give us.</p>
+        <p class="fine" id="formstatus" role="status">Your inquiry goes straight to GF Vault. We'll reply at the email you give us.</p>
       </form></div></div></section>
 <section class="view" data-view="about" hidden><div class="phead"><div class="wrap"><p class="eyebrow">About</p><h1>About GF Vault</h1><p>Based in Tennessee, shipping worldwide.</p></div></div>
   <div class="sec"><div class="wrap story"><img src="assets/badge.webp?v=2" alt=""><div><h2>Your next watch</h2><p>Some watches mark a moment: the promotion you worked for, the anniversary you'll always remember or the goal you finally reached. Others simply catch your eye and won't let go. Whatever your reason, GF Vault is here to help you find the right one. We draw on a network of dealers and collectors, keep every deal straightforward and ship worldwide with insured, tracked delivery.</p><p>Your next watch starts with a message. Tell us what you have in mind, whether it's in the vault now or one we need to track down. And when you're ready for what's next, we'll be here to help you buy, sell or trade.</p></div></div></div></div>
@@ -109,6 +114,6 @@
 </footer>
 
 <div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true"><button class="x" aria-label="Close">&times;</button><div id="modal-body"></div></div></div>
-<script src="app.js?v=f14e1604"></script>
+<script src="app.js?v=abb03d58"></script>
 </body>
 </html>
