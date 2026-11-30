@@ -218,3 +218,5 @@ body.lock{overflow:hidden}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 #reviewgrid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+
+@media (min-width:761px){.cols.c3{grid-template-columns:repeat(3,1fr)}}
