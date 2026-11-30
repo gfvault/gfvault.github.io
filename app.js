@@ -28,9 +28,9 @@ document.addEventListener("click", e => {
   const t = e.target.closest("[data-brand]");
   if (t) {
     const b = t.dataset.brand;
-    if (WATCHES.some(w => w.brand === b)) { brandFilter = b; query = $("#search").value = ""; filters(); render(); location.hash = "inventory"; }
-    else { const f = $("#sellform").elements; f.intent.value = "Find a specific watch"; syncForm(); f.brand.value = b; location.hash = "sell"; }
+    brandFilter = b; query = $("#search").value = ""; filters(); render(); location.hash = "inventory";   // out of stock shows a "none available" note there
   }
+  if (e.target.closest("[data-allbrands]")) { brandFilter = "All"; filters(); render(); }
 });
 
 const title = w => [w.brand, w.model].filter(Boolean).join(" ");
@@ -86,7 +86,9 @@ function render() {
   const list = WATCHES.filter(w => (brandFilter === "All" || w.brand === brandFilter) &&
     words.every(t => norm([w.brand, w.model, w.ref, w.year, w.dial && w.dial + " dial", w.set].filter(Boolean).join(" ")).includes(t)));
   const noMatch = `<div class="empty"><h3>No matches in stock</h3><p>Try another search, or tell us what you're looking for.</p><a class="btn navy" href="#sell" data-intent="Find a specific watch">Request a watch</a></div>`;
-  $("#grid").innerHTML = list.length ? list.map(card).join("") : WATCHES.length ? noMatch : none;
+  const brandNone = brandFilter !== "All" && !WATCHES.some(w => w.brand === brandFilter);
+  const noBrand = `<div class="empty"><h3>No ${esc(brandFilter)} available at the moment</h3><p>Check back soon, or tell us what you're looking for and we'll help source it.</p><a class="btn navy" href="#sell" data-intent="Find a specific watch">Request a watch</a> <a class="more" href="#inventory" data-allbrands>View all inventory &rarr;</a></div>`;
+  $("#grid").innerHTML = list.length ? list.map(card).join("") : WATCHES.length ? (brandNone ? noBrand : noMatch) : none;
   // photographed watches lead the homepage
   const feat = WATCHES.filter(w => !w.coming).sort((a, b) => !!(b.photos || []).length - !!(a.photos || []).length).slice(0, 4);
   const ask = `<a class="askcard" href="#sell" data-intent="Find a specific watch"><b>Not seeing it?</b><span>Tell us what you want and we'll help source it.</span><em>Request a watch &rarr;</em></a>`;
