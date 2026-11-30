@@ -71,14 +71,15 @@
           <label class="opt"><input type="radio" name="intent" value="Trade my watch"><span>Trade my watch</span></label>
           <label class="opt"><input type="radio" name="intent" value="Find a specific watch"><span>Find a watch for me</span></label>
         </fieldset>
+        <label data-show="trade">Trade for: the watch you want from us<input name="want" maxlength="200" placeholder="Brand and model, or just describe it"></label>
         <div class="row2">
           <label>Your name<input name="name" autocomplete="name" maxlength="200" required></label>
           <label>Email<input name="contact" type="email" autocomplete="email" inputmode="email" maxlength="200" required></label>
         </div>
         <label>Phone (optional)<input name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
         <div class="row2">
-          <label>Brand<input name="brand" placeholder="Rolex" maxlength="80" required></label>
-          <label>Model / reference<input name="model" placeholder="Submariner 126610LN" maxlength="120" required></label>
+          <label><span id="lblbrand">Brand</span><input name="brand" placeholder="Rolex" maxlength="80" required></label>
+          <label><span id="lblmodel">Model / reference</span><input name="model" placeholder="Submariner 126610LN" maxlength="120" required></label>
         </div>
         <div class="row3" data-show="sell trade find">
           <label>Year<input name="year" list="yearopts" placeholder="2022 or Unknown" maxlength="20" autocomplete="off"><datalist id="yearopts"><option value="Unknown"><option value="Open card"></datalist></label>
@@ -87,7 +88,6 @@
           </label>
           <label data-show="sell trade find"><span id="lblprice">Asking price</span><input name="price" inputmode="numeric" placeholder="$" maxlength="40" pattern=".*[0-9].*" title="Enter a dollar amount"></label>
         </div>
-        <label data-show="trade">Watch you'd like in return (optional)<input name="want" maxlength="200" placeholder="Brand and model"></label>
         <label><span id="lblnotes">Condition and other details</span><textarea name="notes" rows="3" maxlength="2800" placeholder="Service history, scratches, timing, links, etc."></textarea></label>
         <div id="sellextra" class="sellextra" data-show="sell trade">
           <p class="need"><b>To get you the best offer fast, please include:</b> clear pictures of the watch face, sides, bracelet and clasp.</p>
@@ -115,6 +115,6 @@
 </footer>
 
 <div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true"><button class="x" aria-label="Close">&times;</button><div id="modal-body"></div></div></div>
-<script src="app.js?v=84f61494"></script>
+<script src="app.js?v=05b67584"></script>
 </body>
 </html>
