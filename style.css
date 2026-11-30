@@ -101,7 +101,8 @@ footer p{font-size:13px;margin:6px 0}
 .gallery{background:var(--ice);display:grid;gap:4px}
 .gallery img{width:100%;display:block;aspect-ratio:1/1;object-fit:contain;background:var(--ice);cursor:zoom-in}
 .gallery .badge{width:40%;margin:20% auto;opacity:.2}
-.dinfo{padding:28px;display:flex;flex-direction:column;gap:10px}
+.dinfo{padding:28px;display:flex;flex-direction:column;gap:10px;align-self:start;position:sticky;top:0}
+.dinfo .price{margin-top:0;padding-top:0}
 .dinfo table{border-collapse:collapse;font-size:14px;margin:6px 0}
 .dinfo td{padding:7px 0;border-bottom:1px solid var(--ice)}
 .dinfo td:first-child{color:var(--slate);width:42%}
@@ -109,6 +110,7 @@ footer p{font-size:13px;margin:6px 0}
 @media (max-width:760px){
   .top{padding:10px 14px}.brand .dial{height:38px;width:38px}.brand .word{height:23px}nav a{padding:7px 10px;font-size:13px}
   .sell,.detail{grid-template-columns:1fr}
+  .dinfo{position:static;padding:22px 20px 24px}
   .menu{display:block}nav{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;padding:8px 14px 14px;border-bottom:1px solid #dde4ec;box-shadow:0 16px 30px rgba(10,33,72,.15)}.top.open nav{display:flex}.top.open nav a{font-size:16px;padding:12px 14px}
   .heroin{grid-template-columns:1fr;text-align:center;padding-top:26px;padding-bottom:30px;gap:0}.dialwrap{order:-1;width:176px;margin:12px 0 22px;box-shadow:0 0 0 12px rgba(255,255,255,.04)}.sub{margin:0 auto}.heroin .btns{justify-content:center}.heroin .btn{flex:1}
   .trustin,.tiles,.brands{grid-template-columns:1fr 1fr}.trustin{gap:14px 10px}.trust b{font-size:12.5px}.trust span{font-size:11.5px}
