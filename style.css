@@ -247,3 +247,7 @@ footer .ig{width:15px;height:15px;vertical-align:-2px;margin-right:5px;fill:none
 
 .hero h1 span{white-space:nowrap}.hero h1{font-size:clamp(24px,min(4.6vw,8.4vw),56px)}.hero .sub{white-space:nowrap}
 @media(max-width:700px){.hero h1{font-size:7.6vw}}
+
+/* hover: second photo (angled view) fades in over the front photo */
+.ph img.alt{position:absolute;inset:0;opacity:0;transition:opacity .35s ease;pointer-events:none}
+@media (hover:hover){.card:hover .ph img.alt{opacity:1}}

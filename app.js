@@ -39,13 +39,14 @@ const title = w => [w.brand, w.model].filter(Boolean).join(" ");
 const specs = w => [w.ref, w.year, w.dial && w.dial + " dial", w.condition, w.set].filter(Boolean).join(" · ");
 const price = w => w.price ? "$" + Number(w.price).toLocaleString() : "Inquire";
 const thumb = (u, n) => String(u).replace(/=w\d+$/, "=w" + n);
-const photo = (w, i = 0) => w.photos && w.photos[i]
+const photo = (w, i = 0, hover = false) => w.photos && w.photos[i]
   ? `<img src="${esc(thumb(w.photos[i], 800))}" alt="${esc(title(w))}" loading="lazy" decoding="async">`
+    + (hover && w.photos[i + 1] ? `<img class="alt" src="${esc(thumb(w.photos[i + 1], 800))}" alt="" loading="lazy" decoding="async" aria-hidden="true">` : "")
   : `<div class="soon"><img class="badge" src="assets/badge.webp?v=2" alt=""><span>Image coming soon</span></div>`;
 
 const card = w => `
     <article class="card" data-i="${WATCHES.indexOf(w)}" tabindex="0">
-      <div class="ph">${photo(w)}${w.coming ? `<span class="soldtag comingtag">Coming soon</span>` : ""}</div>
+      <div class="ph">${photo(w, 0, !w.coming)}${w.coming ? `<span class="soldtag comingtag">Coming soon</span>` : ""}</div>
       <div class="info">
         <span class="brandname">${esc(w.brand)}</span>
         <span class="model">${esc(w.model)}</span>
