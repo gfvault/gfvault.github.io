@@ -1,7 +1,7 @@
 # GF Vault website
 
 Luxury Watch Company. Buy, Sell, Trade, Source. Tennessee based, worldwide shipping.
-Contact: gfvaultco@gmail.com · (901) 550-5800 · Instagram @gfvault
+Contact: gfvaultco@gmail.com · Instagram @gfvault
 
 ## Hosting
 - Live at https://gfvaultco.com (Cloudflare Pages project `gf-vault`). Every push to `main` of this repo redeploys automatically.

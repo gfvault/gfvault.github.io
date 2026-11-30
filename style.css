@@ -54,7 +54,7 @@ svg[aria-hidden]{width:28px;height:28px;flex:none;fill:none;stroke:var(--navy);s
 .band .bandin{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding-top:32px;padding-bottom:32px}
 .band h2{color:#fff}.band p{color:#d6dde6}.band .btns{margin:0}
 .phead{padding:30px 0}.phead h1{font-size:clamp(28px,4vw,42px);letter-spacing:-.02em;margin:4px 0}.phead p:last-child{color:#d6dde6}
-.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cols{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .feat{background:#fff;border:1px solid #dde4ec;border-radius:var(--r);padding:22px}.feat h3{color:var(--navy);margin:8px 0 4px;font-size:17px}.feat p{font-size:14px;color:var(--slate)}
 .feat.link{text-decoration:none;background:var(--ice)}.feat.link:hover{border-color:var(--navy)}.feat.link p{font-size:16px;color:var(--atl);font-weight:600;overflow-wrap:anywhere}
 .loc{margin-top:20px;color:var(--slate)}
