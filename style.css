@@ -220,3 +220,7 @@ body.lock{overflow:hidden}
 #reviewgrid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 
 @media (min-width:761px){.cols.c3{grid-template-columns:repeat(3,1fr)}}
+
+.dinfo .hlbox{margin:6px 0 4px}.dinfo .hlbox h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--slate);margin:0 0 8px;font-weight:600}
+.hl{list-style:none;display:grid;gap:7px;margin:0;padding:0}.hl li{position:relative;padding-left:22px;font-size:14px;line-height:1.4;color:var(--navy)}
+.hl li::before{content:"";position:absolute;left:2px;top:.42em;width:10px;height:6px;border-left:2px solid var(--atl);border-bottom:2px solid var(--atl);transform:rotate(-45deg) translateY(-30%)}

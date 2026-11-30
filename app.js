@@ -115,11 +115,12 @@ function openWatch(w) {
   const pics = w.photos && w.photos.length ? w.photos.map((p, k) => `<img src="${esc(thumb(p, 1400))}" data-full="${esc(thumb(p, 2400))}" alt="${esc(title(w))}" decoding="async"${k ? ' loading="lazy"' : ""}>`).join("") : `<div class="soon big"><img class="badge" src="assets/badge.webp?v=2" alt=""><span>Image coming soon</span></div>`;
   const rows = [["Reference", w.ref], ["Year", w.year], ["Dial", w.dial], ["Condition", w.condition], ["Box & papers", w.set], ["Stock #", w.stock]]
     .filter(r => r[1]).map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join("");
-  const desc = w.coming ? "This watch is on its way to us. Ask about it now and we'll follow up. Condition and what's included will be listed after it arrives and we've checked it." : w.description || `${title(w)}${w.year ? ", " + w.year : ""}${w.set ? ", " + w.set.toLowerCase() : ""}. Offered by GF Vault and shipped fully insured.`;
+  const hl = w.coming ? [] : String(w.description || "").split(/\r?\n/).map(x => x.replace(/^[\s\-\u2022*]+/, "").trim()).filter(Boolean).slice(0, 8);
+  const comingNote = w.coming ? `<p>This watch is on its way to us. Ask about it now and we'll follow up. Condition and what's included will be listed after it arrives and we've checked it.</p>` : "";
   $("#modal-body").innerHTML = `<div class="detail"><div class="gallery">${pics}</div><div class="dinfo">
     ${w.coming ? `<span class="comingnote">Coming soon</span>` : ""}<span class="brandname">${esc(w.brand)}</span><h2>${esc(w.model)}</h2>
     <div class="price" style="padding:0;font-size:22px">${price(w)}</div>
-    <p>${esc(desc)}</p><table>${rows}</table>
+    ${comingNote}<table>${rows}</table>${hl.length ? `<div class="hlbox"><h4>Highlights</h4><ul class="hl">${hl.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
     <div class="actions"><a class="cta" href="#sell" data-ask="${WATCHES.indexOf(w)}">Ask about this watch</a><a class="cta ghost" href="${IG}" target="_blank" rel="noopener">DM @gfvault</a></div>
   </div></div>`;
   setModal(true);
