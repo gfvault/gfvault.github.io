@@ -14,7 +14,7 @@ function route() {
   if (!VIEWS.includes(name)) name = "home";
   document.querySelectorAll(".view").forEach(v => v.hidden = v.dataset.view !== name);
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + name));
-  document.title = (name === "home" ? "" : {inventory: "Inventory", sold: "Sold", sell: "Sell or Trade", about: "About", contact: "Contact", founders: "Founders"}[name] + " · ") + "GF Vault · Luxury Watch Company";
+  document.title = (name === "home" ? "" : {inventory: "Inventory", sold: "Sold", sell: "Inquire", about: "About", contact: "Contact", founders: "Founders"}[name] + " · ") + "GF Vault · Luxury Watch Company";
   if (name === "founders") { const f = $("#portal"); if (!f.src) f.src = FEED_URL; }
   setModal(false); closeMenu(); scrollTo(0, 0);
 }
@@ -228,6 +228,22 @@ $("#sellform").addEventListener("submit", async e => {
     status.textContent = "We couldn't confirm your inquiry was sent. Please email gfvaultco@gmail.com.";
   }
   sending = false; btn.textContent = "Send inquiry"; updateSend();
+});
+
+$("#contactform").addEventListener("submit", async e => {
+  e.preventDefault();
+  const form = e.target, btn = form.querySelector("button[type=submit]"), status = $("#contactstatus");
+  btn.disabled = true; btn.textContent = "Sending\u2026"; status.className = "fine";
+  try {
+    const body = Object.fromEntries(new FormData(form)); body.intent = "Contact message";
+    const r = await fetch(FEED_URL, {method: "POST", body: JSON.stringify(body), signal: AbortSignal.timeout(20000)});
+    const j = await r.json();
+    if (!j.ok) throw new Error("not sent");
+    form.reset(); status.className = "fine sent"; status.textContent = "Sent. Thanks \u2014 we'll be in touch soon.";
+  } catch {
+    status.className = "fine failed"; status.textContent = "We couldn't confirm your message was sent. Please email gfvaultco@gmail.com.";
+  }
+  btn.disabled = false; btn.textContent = "Send message";
 });
 
 // "Ask about this watch" opens the form already filled in
