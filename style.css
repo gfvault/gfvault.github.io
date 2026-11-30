@@ -220,3 +220,7 @@ body.lock{overflow:hidden}
 #reviewgrid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 
 @media (min-width:761px){.cols.c3{grid-template-columns:repeat(3,1fr)}}
+
+/* trust strip: six cards */
+@media (min-width:981px){.trustin{grid-template-columns:repeat(6,1fr);gap:10px}.trust .trustin b{font-size:13.5px}.trust .trustin span{font-size:12px}}
+@media (min-width:761px) and (max-width:980px){.trustin{grid-template-columns:repeat(3,1fr)}}
