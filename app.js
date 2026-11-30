@@ -200,7 +200,7 @@ $("#sellform").addEventListener("submit", async e => {
   e.preventDefault();
   const form = e.target, btn = form.querySelector("button[type=submit]"), status = $("#formstatus");
   if (!updateSend()) return;
-  sending = true; btn.disabled = true; btn.textContent = "Sending\u2026"; status.className = "fine";
+  sending = true; btn.disabled = true; btn.classList.add("sending"); btn.textContent = "Sending\u2026"; status.className = "fine";
   try {
     const body = Object.fromEntries(new FormData(form));
     const extra = []; if (body.phone) extra.push("Phone: " + body.phone); if (body.want) extra.push("Trade for: " + body.want);
@@ -212,7 +212,7 @@ $("#sellform").addEventListener("submit", async e => {
       if (!body.photos.length) {
         status.className = "fine failed";
         status.textContent = "We couldn't read those photos. Try JPG or PNG, or email them to gfvaultco@gmail.com.";
-        sending = false; btn.textContent = "Send inquiry"; updateSend(); return;
+        sending = false; btn.classList.remove("sending"); btn.textContent = "Send inquiry"; updateSend(); return;
       }
     }
     // a plain-text body keeps this a "simple" request, which Apps Script accepts from another site
@@ -227,13 +227,13 @@ $("#sellform").addEventListener("submit", async e => {
     status.className = "fine failed";
     status.textContent = "We couldn't confirm your inquiry was sent. Please email gfvaultco@gmail.com.";
   }
-  sending = false; btn.textContent = "Send inquiry"; updateSend();
+  sending = false; btn.classList.remove("sending"); btn.textContent = "Send inquiry"; updateSend();
 });
 
 $("#contactform").addEventListener("submit", async e => {
   e.preventDefault();
   const form = e.target, btn = form.querySelector("button[type=submit]"), status = $("#contactstatus");
-  btn.disabled = true; btn.textContent = "Sending\u2026"; status.className = "fine";
+  btn.disabled = true; btn.classList.add("sending"); btn.textContent = "Sending\u2026"; status.className = "fine";
   try {
     const body = Object.fromEntries(new FormData(form)); body.intent = "Contact message";
     const r = await fetch(FEED_URL, {method: "POST", body: JSON.stringify(body), signal: AbortSignal.timeout(20000)});
@@ -243,7 +243,7 @@ $("#contactform").addEventListener("submit", async e => {
   } catch {
     status.className = "fine failed"; status.textContent = "We couldn't confirm your message was sent. Please email gfvaultco@gmail.com.";
   }
-  btn.disabled = false; btn.textContent = "Send message";
+  btn.disabled = false; btn.classList.remove("sending"); btn.textContent = "Send message";
 });
 
 // "Ask about this watch" opens the form already filled in
