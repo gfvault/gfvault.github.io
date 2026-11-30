@@ -230,3 +230,7 @@ body.lock{overflow:hidden}
 .whycard h3{color:#fff;font-size:19px;margin:0 0 8px}.whycard p{color:#c9d7ee;font-size:14.5px;line-height:1.55;margin:0}
 .whynum{position:absolute;top:14px;right:20px;font-size:44px;font-weight:700;color:rgba(255,255,255,.09);letter-spacing:-1px}
 @media (max-width:760px){.why{padding:36px 0}.why h2{font-size:24px;margin-bottom:18px}.whygrid{grid-template-columns:1fr;gap:12px}}
+
+.whycard{padding:24px;display:flex;align-items:center;gap:16px}.whycard svg{margin:0;flex:none}.whycard h3{margin:0;font-size:20px}.whynum{top:50%;transform:translateY(-50%)}
+
+.whynum{display:none}.why{padding:44px 0}@media (max-width:760px){.why{padding:30px 0}}
