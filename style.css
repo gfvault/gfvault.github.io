@@ -221,6 +221,12 @@ body.lock{overflow:hidden}
 
 @media (min-width:761px){.cols.c3{grid-template-columns:repeat(3,1fr)}}
 
-/* trust strip: six cards */
-@media (min-width:981px){.trustin{grid-template-columns:repeat(6,1fr);gap:10px}.trust .trustin b{font-size:13.5px}.trust .trustin span{font-size:12px}}
-@media (min-width:761px) and (max-width:980px){.trustin{grid-template-columns:repeat(3,1fr)}}
+/* why GF Vault */
+.why{background:linear-gradient(135deg,#071a38,#0f3470);color:#fff;padding:56px 0}
+.why .eyebrow{color:#9db8e0;margin-bottom:6px}.why h2{color:#fff;margin:0 0 26px;font-size:30px}
+.whygrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.whycard{position:relative;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:var(--r);padding:26px 24px 24px;overflow:hidden}
+.whycard svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;padding:12px;box-sizing:content-box;border-radius:50%;background:rgba(255,255,255,.12);margin-bottom:14px}
+.whycard h3{color:#fff;font-size:19px;margin:0 0 8px}.whycard p{color:#c9d7ee;font-size:14.5px;line-height:1.55;margin:0}
+.whynum{position:absolute;top:14px;right:20px;font-size:44px;font-weight:700;color:rgba(255,255,255,.09);letter-spacing:-1px}
+@media (max-width:760px){.why{padding:36px 0}.why h2{font-size:24px;margin-bottom:18px}.whygrid{grid-template-columns:1fr;gap:12px}}
