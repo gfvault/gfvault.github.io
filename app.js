@@ -6,7 +6,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 let WATCHES = [], SOLD = [], brandFilter = "All", query = "";
 
-const VIEWS = ["home", "inventory", "sold", "sell", "review", "about", "contact", "founders"];
+const VIEWS = ["home", "inventory", "sold", "sell", "review", "about", "contact", "founders", "terms", "privacy"];
 let REVIEWS_LIVE = false, FEED_READY = false;   // the review page and home section only appear once reviews are switched on in the founders portal
 const setModal = open => { $("#modal").hidden = !open; document.body.classList.toggle("lock", open); if (!open) document.querySelectorAll(".lightbox").forEach(l => l.remove()); };
 function zoom(src) { const d = document.createElement("div"); d.className = "lightbox"; d.innerHTML = `<img src="${esc(src)}" alt="">`; d.onclick = () => d.remove(); document.body.appendChild(d); }
