@@ -6,15 +6,17 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 let WATCHES = [], SOLD = [], brandFilter = "All", query = "";
 
-const VIEWS = ["home", "inventory", "sold", "sell", "about", "contact", "founders"];
+const VIEWS = ["home", "inventory", "sold", "sell", "review", "about", "contact", "founders"];
+let REVIEWS_LIVE = false, FEED_READY = false;   // the review page and home section only appear once reviews are switched on in the founders portal
 const setModal = open => { $("#modal").hidden = !open; document.body.classList.toggle("lock", open); if (!open) document.querySelectorAll(".lightbox").forEach(l => l.remove()); };
 function zoom(src) { const d = document.createElement("div"); d.className = "lightbox"; d.innerHTML = `<img src="${esc(src)}" alt="">`; d.onclick = () => d.remove(); document.body.appendChild(d); }
 function route() {
   let name = location.hash.slice(1);
   if (!VIEWS.includes(name)) name = "home";
+  if (name === "review" && !REVIEWS_LIVE) { if (FEED_READY) name = "home"; else { document.querySelectorAll(".view").forEach(v => v.hidden = true); return; } }
   document.querySelectorAll(".view").forEach(v => v.hidden = v.dataset.view !== name);
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + name));
-  document.title = (name === "home" ? "" : {inventory: "Inventory", sold: "Sold", sell: "Inquire", about: "About", contact: "Contact", founders: "Founders"}[name] + " · ") + "GF Vault · Luxury Watch Company";
+  document.title = (name === "home" ? "" : {inventory: "Inventory", sold: "Sold", sell: "Inquire", review: "Leave a review", about: "About", contact: "Contact", founders: "Founders"}[name] + " · ") + "GF Vault · Luxury Watch Company";
   if (name === "founders") { const f = $("#portal"); if (!f.src) f.src = FEED_URL; }
   setModal(false); closeMenu(); scrollTo(0, 0);
 }
@@ -248,6 +250,23 @@ $("#contactform").addEventListener("submit", async e => {
   btn.disabled = false; btn.classList.remove("sending"); btn.textContent = "Send message";
 });
 
+$("#reviewform").addEventListener("submit", async e => {
+  e.preventDefault();
+  const form = e.target, btn = form.querySelector("button[type=submit]"), status = $("#reviewstatus");
+  btn.disabled = true; btn.classList.add("sending"); btn.textContent = "Sending\u2026"; status.className = "fine";
+  try {
+    const body = Object.fromEntries(new FormData(form)); body.intent = "Review";
+    const r = await fetch(FEED_URL, {method: "POST", body: JSON.stringify(body), signal: AbortSignal.timeout(20000)});
+    const j = await r.json();
+    if (!j.ok) throw new Error("not sent");
+    form.reset(); status.className = "fine sent"; status.textContent = "Thank you! Your review was sent.";
+    if (j.google) { status.append(" "); const a = document.createElement("a"); a.href = j.google; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Post it on Google too"; status.append(a); }
+  } catch {
+    status.className = "fine failed"; status.textContent = "We couldn't confirm your review was sent. Please try again, or email gfvaultco@gmail.com.";
+  }
+  btn.disabled = false; btn.classList.remove("sending"); btn.textContent = "Send review";
+});
+
 // "Ask about this watch" opens the form already filled in
 $("#modal").addEventListener("click", e => {
   const a = e.target.closest("[data-ask]");
@@ -276,6 +295,13 @@ function fromSheet(list) {
     price: Number(String(w.price).replace(/[^0-9.]/g, "")) || null,
     photos: String(w.photos || "").split(/\s+/).filter(Boolean)}));
 }
+function setReviews(d) {
+  FEED_READY = true; REVIEWS_LIVE = !!(d && d.reviewsLive);
+  const list = REVIEWS_LIVE ? (d.reviews || []).slice(0, 6) : [];
+  $("#reviewsec").hidden = !list.length;
+  $("#reviewgrid").innerHTML = list.map(r => `<article class="rcard"><span class="st" aria-label="${r.stars} out of 5 stars">${"\u2605".repeat(r.stars)}${"\u2606".repeat(5 - r.stars)}</span><p>${esc(r.text)}</p><span><b>${esc(r.name)}</b>${r.where ? ` <small>&middot; ${esc(r.where)}</small>` : ""}</span></article>`).join("");
+  if (location.hash === "#review") route();
+}
 function show(watches, updated, sold) {
   WATCHES = [...watches]; sortWatches();
   SOLD = sold || []; renderSold();
@@ -284,14 +310,14 @@ function show(watches, updated, sold) {
 }
 const fallback = () => fetch("data/inventory.json", {cache: "no-store", ...tmo(10000)}).then(r => r.json())
   .then(d => d.watches && d.watches.length ? d : Promise.reject())
-  .then(d => show(d.watches, d.updated ? new Date(d.updated + "T12:00:00").toLocaleDateString(undefined, {month: "long", day: "numeric", year: "numeric"}) : ""))
+  .then(d => { setReviews({}); show(d.watches, d.updated ? new Date(d.updated + "T12:00:00").toLocaleDateString(undefined, {month: "long", day: "numeric", year: "numeric"}) : ""); })
   .catch(() => { $("#grid").innerHTML = $("#featured").innerHTML = `<p class="empty">We couldn't load the inventory. Refresh the page, or DM <a href="${IG}">@gfvault</a> to see what's available.</p>`; $("#soldgrid").innerHTML = `<p class="empty">We couldn't load sold watches. Please refresh the page.</p>`; });
 const CK = "gfv_feed";
-let cached = null; try { cached = localStorage.getItem(CK); if (cached) { const c = JSON.parse(cached); show(c.watches || [], "live", c.sold); } } catch (x) { cached = null; }
+let cached = null; try { cached = localStorage.getItem(CK); if (cached) { const c = JSON.parse(cached); show(c.watches || [], "live", c.sold); setReviews(c); } } catch (x) { cached = null; }
 const tmo = ms => typeof AbortSignal !== "undefined" && AbortSignal.timeout ? {signal: AbortSignal.timeout(ms)} : {};
 const direct = () => fetch(FEED_URL + "?feed=1&t=" + Date.now(), tmo(12000)).then(r => r.ok ? r.json() : Promise.reject());
 if (FEED_URL) fetch("/feed", tmo(7000)).then(r => r.ok ? r.json() : Promise.reject()).then(d => Array.isArray(d.watches) ? d : Promise.reject()).catch(direct)
-  .then(d => { const j = JSON.stringify({watches: d.watches || [], sold: d.sold || []}); try { localStorage.setItem(CK, j); } catch (x) {} if (j !== cached) show(d.watches || [], "live", d.sold); })
+  .then(d => { const j = JSON.stringify({watches: d.watches || [], sold: d.sold || [], reviewsLive: !!d.reviewsLive, reviews: d.reviews || []}); try { localStorage.setItem(CK, j); } catch (x) {} if (j !== cached) show(d.watches || [], "live", d.sold); setReviews(d); })
   .catch(() => { if (!cached) fallback(); });
 else fallback();
 route();

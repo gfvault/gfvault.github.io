@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=949561d0">
+<link rel="stylesheet" href="style.css?v=d737224f">
 </head>
 <body>
 <noscript><p style="padding:16px;text-align:center;font-family:Arial,sans-serif">GF Vault needs JavaScript to show inventory. DM @gfvault on Instagram or email gfvaultco@gmail.com.</p></noscript>
@@ -54,6 +54,7 @@
   <div class="sec tint"><div class="wrap"><div class="bar"><h2>Shop by brand</h2></div><div class="brands"><button data-brand="Rolex">Rolex</button><button data-brand="Tudor">Tudor</button><button data-brand="Omega">Omega</button><button data-brand="Cartier">Cartier</button><button data-brand="Breitling">Breitling</button><button data-brand="IWC">IWC</button><button data-brand="Grand Seiko">Grand Seiko</button><button data-brand="Zenith">Zenith</button></div></div></div>
   <div class="sec" id="homesold" hidden><div class="wrap"><div class="bar"><h2>Recently sold</h2><a class="more" href="#sold">See the archive &rarr;</a></div><div class="grid" id="homesoldgrid"></div></div></div>
   <div class="sec"><div class="wrap"><div class="bar"><h2>How selling and trading work</h2><a class="more" href="#sell">Get an offer &rarr;</a></div><ol class="steps"><li><b>1</b><h3>Send the details</h3><p>Brand, reference number, year and what's included.</p></li><li><b>2</b><h3>Get an offer</h3><p>We reply with a cash or trade offer, usually within a day.</p></li><li><b>3</b><h3>Close the deal</h3><p>Once we agree on a price, we arrange payment and shipping or an in-person handoff.</p></li></ol></div></div>
+  <div class="sec" id="reviewsec" hidden><div class="wrap"><div class="bar"><h2>What buyers say</h2><a class="more" href="#review">Leave a review &rarr;</a></div><div class="grid" id="reviewgrid"></div></div></div>
   <div class="sec tint"><div class="wrap split"><div><p class="eyebrow dk">About GF Vault</p><h2>Your next watch</h2><p>Some watches mark a moment. Others simply catch your eye and won't let go. Whatever your reason, GF Vault is here to help you find the right one. Your next watch starts with a message.</p><a class="btn navy" href="#about">About us</a></div>
   <ul class="points"><li><b>Priced with the market</b>Our prices and offers are guided by what watches actually sell for.</li><li><b>Fair, fast deals</b>Straightforward pricing and quick payment when we buy.</li><li><b>Worldwide shipping</b>Fully insured, tracked delivery.</li></ul></div></div>
   <section class="band"><div class="wrap bandin"><div><h2>Looking for a specific watch?</h2><p>Tell us the model, your budget and your timing. We'll start the search.</p></div><div class="btns"><a class="btn light" href="#sell" data-intent="Find a specific watch">Start a request</a><a class="btn line" href="#contact">Contact us</a></div></div></section>
@@ -99,6 +100,14 @@
         <p class="fine needs" id="needs" aria-live="polite"></p>
         <p class="fine" id="formstatus" role="status">Your inquiry goes straight to GF Vault. We'll reply at the email you give us.</p>
       </form></div></div></section>
+<section class="view" data-view="review" hidden><div class="phead"><div class="wrap"><p class="eyebrow">Reviews</p><h1>Leave a review</h1><p>Bought from us or sold us a watch? We'd love to hear how it went.</p></div></div>
+  <div class="sec"><div class="wrap" style="max-width:680px"><form id="reviewform" class="form">
+        <div class="row2"><label>Your name<input name="name" autocomplete="name" maxlength="60" required></label><label>City (optional)<input name="where" maxlength="60" placeholder="Collierville, TN"></label></div>
+        <label>Rating<select name="stars"><option value="5">&#9733;&#9733;&#9733;&#9733;&#9733; Excellent</option><option value="4">&#9733;&#9733;&#9733;&#9733; Very good</option><option value="3">&#9733;&#9733;&#9733; Good</option><option value="2">&#9733;&#9733; Fair</option><option value="1">&#9733; Poor</option></select></label>
+        <label>Your review<textarea name="notes" rows="5" minlength="10" maxlength="1500" required placeholder="What was it like working with GF Vault?"></textarea></label>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit">Send review</button>
+        <p class="fine" id="reviewstatus" role="status">Reviews are checked before they appear on the site.</p></form></div></div></section>
 <section class="view" data-view="about" hidden><div class="phead"><div class="wrap"><p class="eyebrow">About</p><h1>About GF Vault</h1><p>Based in Tennessee, shipping worldwide.</p></div></div>
   <div class="sec"><div class="wrap story"><img src="assets/badge.webp?v=2" alt=""><div><h2>Your next watch</h2><p>Some watches mark a moment: the promotion you worked for, the anniversary you'll always remember or the goal you finally reached. Others simply catch your eye and won't let go. Whatever your reason, GF Vault is here to help you find the right one. We draw on a network of dealers and collectors, keep every deal straightforward and ship worldwide with insured, tracked delivery.</p><p>Your next watch starts with a message. Tell us what you have in mind, whether it's in the vault now or one we need to track down. And when you're ready for what's next, we'll be here to help you buy, sell or trade.</p></div></div></div></div>
   <div class="sec tint"><div class="wrap cols"><div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="m8 15 3-4 3 2 4-6"/></svg><h3>Priced with the market</h3><p>Our prices and offers are guided by what watches actually sell for.</p></div><div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg><h3>Fair, fast deals</h3><p>Straightforward pricing and quick payment when we buy.</p></div><div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><h3>Worldwide shipping</h3><p>Fully insured, tracked delivery.</p></div></div></div><section class="band"><div class="wrap bandin"><div><h2>Looking for a specific watch?</h2><p>Tell us the model, your budget and your timing. We'll start the search.</p></div><div class="btns"><a class="btn light" href="#sell" data-intent="Find a specific watch">Start a request</a><a class="btn line" href="#contact">Contact us</a></div></div></section></section>
@@ -120,6 +129,6 @@
 </footer>
 
 <div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true"><button class="x" aria-label="Close">&times;</button><div id="modal-body"></div></div></div>
-<script src="app.js?v=ed06c2b9"></script>
+<script src="app.js?v=2f7a0fa1"></script>
 </body>
 </html>
