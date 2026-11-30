@@ -4,7 +4,7 @@
 body{font-family:Inter,"Inter Fallback",Arial,sans-serif;color:var(--gun);background:#fff;-webkit-font-smoothing:antialiased;line-height:1.55}
 a{color:var(--atl)}
 .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px clamp(16px,4vw,48px);background:rgba(255,255,255,.97);border-bottom:1px solid var(--ice)}
-.brand,.flogo{display:inline-flex;align-items:center;gap:10px}.brand img,.flogo img{display:block}.brand .dial{height:60px;width:60px}.brand .word{height:40px}.flogo .dial{height:54px;width:54px}.flogo .word{height:30px}
+.brand,.flogo{display:inline-flex;align-items:center;gap:10px}.brand img,.flogo img{display:block}.brand .word{height:72px}.flogo .dial{height:54px;width:54px}.flogo .word{height:30px}
 nav{display:flex;gap:2px}
 nav a{padding:8px 13px;border-radius:999px;text-decoration:none;color:var(--slate);font-weight:600;font-size:14px;white-space:nowrap}
 nav a:hover{color:var(--navy);background:var(--ice)}
@@ -117,7 +117,7 @@ footer p{font-size:13px;margin:6px 0}
 .dinfo td:first-child{color:var(--slate);width:42%}
 .dinfo .actions{display:grid;gap:8px;margin-top:auto}
 @media (max-width:760px){
-  .top{padding:10px 14px}.brand .dial{height:48px;width:48px}.brand .word{height:30px}nav a{padding:7px 10px;font-size:13px}
+  .top{padding:10px 14px}.brand .word{height:48px}nav a{padding:7px 10px;font-size:13px}
   .sell,.detail{grid-template-columns:1fr}
   .dinfo{position:static;padding:22px 20px 24px}
   .menu{display:block}nav{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;flex-direction:column;padding:8px 14px 14px;border-bottom:1px solid #dde4ec;box-shadow:0 16px 30px rgba(10,33,72,.15)}.top.open nav{display:flex}.top.open nav a{font-size:16px;padding:12px 14px}
