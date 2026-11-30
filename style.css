@@ -243,4 +243,7 @@ footer .ig{width:15px;height:15px;vertical-align:-2px;margin-right:5px;fill:none
 
 .pr{margin-top:8px;text-align:left}.pr>div{padding:2px 0 2px 16px;border-left:3px solid var(--atl);margin-top:20px}.pr h3{font-size:17px;color:var(--navy);margin:0 0 6px}.pr p{margin:0;font-size:15px;line-height:1.65;color:var(--slate)}
 
-.hero h1 span{display:block;text-wrap:balance}
+.hero h1 span{display:block}
+
+.hero h1 span{white-space:nowrap}.hero h1{font-size:clamp(24px,min(4.6vw,8.4vw),56px)}.hero .sub{white-space:nowrap}
+@media(max-width:700px){.hero h1{font-size:7.6vw}}
