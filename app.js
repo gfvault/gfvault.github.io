@@ -129,7 +129,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { const l = 
 
 const formNote = $("#formstatus").textContent;
 function resetFormNote() { $("#formstatus").className = "fine"; $("#formstatus").textContent = formNote; }
-$("#sellform").addEventListener("input", resetFormNote);
+$("#sellform").addEventListener("input", () => { resetFormNote(); updateSend(); });
 
 // the choice at the top of the form decides which fields show and which are required
 const MAXPICS = 6;
@@ -141,6 +141,16 @@ const LABEL = {
   notes: {sell: "Condition and other details", trade: "Condition and other details", find: "Anything else we should know", ask: "Your question or message"}
 };
 const HINT = {sell: "Service history, scratches, timing, links, etc.", trade: "Service history, scratches, timing, links, etc.", find: "Dial color, size, timing, how flexible your budget is, etc.", ask: "Is it still available? Anything you want to know."};
+// Send stays locked until the required fields are filled in correctly
+let sending = false;
+const WHAT = {name: "your name", contact: "a valid email", brand: "the brand", model: "the model", price: "an asking price"};
+function updateSend() {
+  const f = $("#sellform"), missing = [];
+  for (const n of Object.keys(WHAT)) { const el = f.elements[n]; if (el && !el.disabled && !el.validity.valid) missing.push(WHAT[n]); }
+  f.querySelector("button[type=submit]").disabled = sending || missing.length > 0;
+  $("#needs").textContent = missing.length ? "Still needed: " + missing.join(", ") + "." : "";
+  return missing.length === 0;
+}
 function syncForm() {
   const f = $("#sellform"), k = kind();
   f.querySelectorAll("[data-show]").forEach(el => {
@@ -151,6 +161,7 @@ function syncForm() {
   f.elements.price.required = k === "sell";
   $("#lblprice").textContent = LABEL.price[k] || "Asking price";
   $("#lblnotes").textContent = LABEL.notes[k];
+  updateSend();
   f.elements.notes.placeholder = HINT[k];
 }
 $("#sellform").addEventListener("change", e => { if (e.target.name === "intent") syncForm(); });
@@ -173,7 +184,8 @@ async function shrink(file) {
 $("#sellform").addEventListener("submit", async e => {
   e.preventDefault();
   const form = e.target, btn = form.querySelector("button[type=submit]"), status = $("#formstatus");
-  btn.disabled = true; btn.textContent = "Sending\u2026"; status.className = "fine";
+  if (!updateSend()) return;
+  sending = true; btn.disabled = true; btn.textContent = "Sending\u2026"; status.className = "fine";
   try {
     const body = Object.fromEntries(new FormData(form));
     const extra = []; if (body.phone) extra.push("Phone: " + body.phone); if (body.want) extra.push("Would like in return: " + body.want);
@@ -185,7 +197,7 @@ $("#sellform").addEventListener("submit", async e => {
       if (!body.photos.length) {
         status.className = "fine failed";
         status.textContent = "We couldn't read those photos. Try JPG or PNG, or email them to gfvaultco@gmail.com.";
-        btn.disabled = false; btn.textContent = "Send inquiry"; return;
+        sending = false; btn.textContent = "Send inquiry"; updateSend(); return;
       }
     }
     // a plain-text body keeps this a "simple" request, which Apps Script accepts from another site
@@ -200,7 +212,7 @@ $("#sellform").addEventListener("submit", async e => {
     status.className = "fine failed";
     status.textContent = "We couldn't confirm your inquiry was sent. Please call or text (901) 550-5800, or email gfvaultco@gmail.com.";
   }
-  btn.disabled = false; btn.textContent = "Send inquiry";
+  sending = false; btn.textContent = "Send inquiry"; updateSend();
 });
 
 // "Ask about this watch" opens the form already filled in
@@ -210,7 +222,7 @@ $("#modal").addEventListener("click", e => {
   const w = WATCHES[a.dataset.ask], f = $("#sellform").elements;
   f.intent.value = "Ask about a watch in stock"; syncForm(); f.brand.value = w.brand || ""; f.model.value = [w.model, w.ref].filter(Boolean).join(" ");
   f.year.value = w.year || ""; f.set.value = w.set || "Not sure"; f.price.value = ""; f.notes.value = w.coming ? `I'm interested in this watch when it arrives. (Stock ${w.stock})` : `Is this watch still available? (Stock ${w.stock})`;
-  resetFormNote(); $("#modal").hidden = true;
+  resetFormNote(); updateSend(); $("#modal").hidden = true;
 });
 
 function parseCSV(t) {

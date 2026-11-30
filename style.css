@@ -176,6 +176,9 @@ body{min-height:100vh;display:flex;flex-direction:column}main{flex:1}
 .form .fine.sent{color:#14663a;border:1px solid #14663a}
 .form .fine.failed{color:#9b1c1c;border:1px solid #9b1c1c}
 .form button:disabled{opacity:.6}
+.form button:disabled{cursor:not-allowed}
+.form .needs{margin:-6px 0 0;font-size:13px;color:#9b1c1c}
+.form .needs:empty{display:none}
 .form [hidden]{display:none!important}
 .form .intents{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .form .intents legend{font-size:15px;font-weight:700;color:var(--navy);padding:0;margin-bottom:10px}
