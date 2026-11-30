@@ -329,3 +329,5 @@ document.addEventListener("error", e => {
   if (!i || i.tagName !== "IMG" || i.dataset.failed || !i.closest(".ph, .gallery") || i.classList.contains("badge")) return;
   i.dataset.failed = "1"; i.removeAttribute("data-full"); i.className = "badge"; i.src = "assets/badge.webp?v=2"; i.style.cursor = "default";
 }, true);
+
+try{document.getElementById("yr").textContent=new Date().getFullYear()}catch(e){}
