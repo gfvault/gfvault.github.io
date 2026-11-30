@@ -135,7 +135,7 @@ $("#sellform").addEventListener("input", () => { resetFormNote(); updateSend(); 
 const MAXPICS = 6;
 const KEY = {"Sell my watch": "sell", "Trade my watch": "trade", "Find a specific watch": "find", "Ask about a watch in stock": "ask"};
 const kind = () => KEY[$("#sellform").elements.intent.value] || "ask";
-const selling = () => kind() === "sell";
+const selling = () => kind() === "sell" || kind() === "trade";
 const LABEL = {
   price: {sell: "Asking price", trade: "What you'd like for it (optional)", find: "Budget (optional)"},
   notes: {sell: "Condition and other details", trade: "Condition and other details", find: "Anything else we should know", ask: "Your question or message"}
@@ -144,7 +144,7 @@ const HINT = {sell: "Service history, scratches, timing, links, etc.", trade: "S
 // the "how it works" panel follows the selected choice
 const HOW = {
   sell: ["How selling works", [["Send the details", "Brand, model, asking price, and photos if you have them."], ["Get an offer", "We reply with a cash offer, usually within a day."], ["Get paid", "Once we agree on a price, we arrange payment and shipping or an in-person handoff."]], "Pictures get you a faster, better offer: the watch face, sides, bracelet and clasp. Attach them in the form, or email gfvaultco@gmail.com or send them by Instagram DM."],
-  trade: ["How trading works", [["Tell us the swap", "Your watch's brand and model, and the piece you'd like from us."], ["Get a trade offer", "We value your watch and tell you the difference, usually within a day."], ["Make the trade", "Once we agree, we arrange shipping or an in-person handoff."]], "Photos help. Email them to gfvaultco@gmail.com or send them by Instagram DM."],
+  trade: ["How trading works", [["Tell us the swap", "Your watch's brand and model, and the piece you'd like from us."], ["Get a trade offer", "We value your watch and tell you the difference, usually within a day."], ["Make the trade", "Once we agree, we arrange shipping or an in-person handoff."]], "Pictures get you a faster, better trade offer: the watch face, sides, bracelet and clasp. Attach them in the form, or email gfvaultco@gmail.com or send them by Instagram DM."],
   find: ["How sourcing works", [["Describe it", "The brand and model you want, plus budget and timing if you have them."], ["We search", "We look for the right piece and reply with options, usually within a day."], ["Approve and buy", "Pick the one you like, and we arrange payment and shipping or a handoff."]], "The more detail you give (dial, size, year, budget), the faster we can find it."],
   ask: ["How buying works", [["Ask about the watch", "Tell us which one and what you'd like to know."], ["Get a reply", "We answer usually within a day, with more photos or details if you want them."], ["Buy it", "We arrange payment and shipping or an in-person handoff."]], "Prefer to talk? Email gfvaultco@gmail.com or send us an Instagram DM."]
 };
