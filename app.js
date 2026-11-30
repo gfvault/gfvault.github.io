@@ -116,7 +116,7 @@ function openWatch(w) {
     ${w.coming ? `<span class="comingnote">Coming soon</span>` : ""}<span class="brandname">${esc(w.brand)}</span><h2>${esc(w.model)}</h2>
     <div class="price" style="padding:0;font-size:22px">${price(w)}</div>
     <p>${esc(desc)}</p><table>${rows}</table>
-    <div class="actions"><a class="cta" href="#sell" data-ask="${WATCHES.indexOf(w)}">Ask about this watch</a><a class="cta ghost" href="${IG}" target="_blank" rel="noopener">DM @gfvault</a><a class="cta ghost" href="mailto:gfvaultco@gmail.com">Email us</a></div>
+    <div class="actions"><a class="cta" href="#sell" data-ask="${WATCHES.indexOf(w)}">Ask about this watch</a><a class="cta ghost" href="${IG}" target="_blank" rel="noopener">DM @gfvault</a></div>
   </div></div>`;
   setModal(true);
 }
