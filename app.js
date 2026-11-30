@@ -23,13 +23,13 @@ $(".menu").addEventListener("click", () => $(".menu").setAttribute("aria-expande
 window.addEventListener("hashchange", route);
 document.addEventListener("click", e => {
   const i = e.target.closest("[data-intent]");
-  if (i) $("#sellform").elements.intent.value = i.dataset.intent;
+  if (i) { $("#sellform").elements.intent.value = i.dataset.intent; syncSell(); }
   if (e.target.closest("nav a")) closeMenu();
   const t = e.target.closest("[data-brand]");
   if (t) {
     const b = t.dataset.brand;
     if (WATCHES.some(w => w.brand === b)) { brandFilter = b; query = $("#search").value = ""; filters(); render(); location.hash = "inventory"; }
-    else { const f = $("#sellform").elements; f.intent.value = "Find a specific watch"; f.brand.value = b; location.hash = "sell"; }
+    else { const f = $("#sellform").elements; f.intent.value = "Find a specific watch"; syncSell(); f.brand.value = b; location.hash = "sell"; }
   }
 });
 
@@ -131,16 +131,51 @@ const formNote = $("#formstatus").textContent;
 function resetFormNote() { $("#formstatus").className = "fine"; $("#formstatus").textContent = formNote; }
 $("#sellform").addEventListener("input", resetFormNote);
 
+// photo picker and "what we need" note only show for "Sell my watch"
+const MAXPICS = 6;
+const selling = () => $("#sellform").elements.intent.value === "Sell my watch";
+function syncSell() { $("#sellextra").hidden = !selling(); }
+$("#sellform").elements.intent.addEventListener("change", syncSell);
+$("#sellform").addEventListener("reset", () => setTimeout(() => { syncSell(); $("#photonote").textContent = ""; }));
+syncSell();
+$("#photos").addEventListener("change", e => {
+  const n = e.target.files.length;
+  $("#photonote").textContent = !n ? "" : n > MAXPICS ? `Only the first ${MAXPICS} photos will be sent.` : `${n} photo${n > 1 ? "s" : ""} selected.`;
+});
+// shrink a photo in the browser so phone pictures upload fast
+async function shrink(file) {
+  try {
+    const bmp = await createImageBitmap(file), k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.8);
+  } catch { return null; }
+}
+
 $("#sellform").addEventListener("submit", async e => {
   e.preventDefault();
   const form = e.target, btn = form.querySelector("button[type=submit]"), status = $("#formstatus");
   btn.disabled = true; btn.textContent = "Sending\u2026"; status.className = "fine";
   try {
+    const body = Object.fromEntries(new FormData(form));
+    const files = selling() ? [...$("#photos").files].slice(0, MAXPICS) : [];
+    if (files.length) {
+      status.textContent = "Preparing your photos\u2026";
+      body.photos = (await Promise.all(files.map(shrink))).filter(Boolean);
+      if (!body.photos.length) {
+        status.className = "fine failed";
+        status.textContent = "We couldn't read those photos. Try JPG or PNG, or email them to gfvaultco@gmail.com.";
+        btn.disabled = false; btn.textContent = "Send inquiry"; return;
+      }
+    }
     // a plain-text body keeps this a "simple" request, which Apps Script accepts from another site
-    const r = await fetch(FEED_URL, {method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(form))), signal: AbortSignal.timeout(20000)});
-    if (!(await r.json()).ok) throw new Error("not sent");
-    form.reset(); status.className = "fine sent";
-    status.textContent = "Sent. Thanks \u2014 we'll be in touch soon.";
+    const r = await fetch(FEED_URL, {method: "POST", body: JSON.stringify(body), signal: AbortSignal.timeout(files.length ? 60000 : 20000)});
+    const j = await r.json();
+    if (!j.ok) throw new Error("not sent");
+    const lost = files.length && j.photos !== body.photos.length;
+    form.reset(); status.className = lost ? "fine failed" : "fine sent";
+    status.textContent = lost ? "Your inquiry was sent, but your photos may not have arrived. Please email them to gfvaultco@gmail.com."
+      : "Sent. Thanks \u2014 we'll be in touch soon.";
   } catch {
     status.className = "fine failed";
     status.textContent = "We couldn't confirm your inquiry was sent. Please call or text (901) 550-5800, or email gfvaultco@gmail.com.";
@@ -153,7 +188,7 @@ $("#modal").addEventListener("click", e => {
   const a = e.target.closest("[data-ask]");
   if (!a) return;
   const w = WATCHES[a.dataset.ask], f = $("#sellform").elements;
-  f.intent.value = "Ask about a watch in stock"; f.brand.value = w.brand || ""; f.model.value = [w.model, w.ref].filter(Boolean).join(" ");
+  f.intent.value = "Ask about a watch in stock"; syncSell(); f.brand.value = w.brand || ""; f.model.value = [w.model, w.ref].filter(Boolean).join(" ");
   f.year.value = w.year || ""; f.set.value = w.set || "Not sure"; f.price.value = ""; f.notes.value = w.coming ? `I'm interested in this watch when it arrives. (Stock ${w.stock})` : `Is this watch still available? (Stock ${w.stock})`;
   resetFormNote(); $("#modal").hidden = true;
 });

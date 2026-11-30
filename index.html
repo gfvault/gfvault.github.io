@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=9ebd77bd">
+<link rel="stylesheet" href="style.css?v=b1ec8f7c">
 </head>
 <body>
 <noscript><p style="padding:16px;text-align:center;font-family:Arial,sans-serif">GF Vault needs JavaScript to show inventory. DM @gfvault on Instagram or email gfvaultco@gmail.com.</p></noscript>
@@ -63,7 +63,7 @@
 <section class="view" data-view="sold" hidden><div class="phead"><div class="wrap"><p class="eyebrow">Archive</p><h1>Recently sold</h1><p>Pieces that have found new owners through GF Vault.</p></div></div>
   <div class="sec"><div class="wrap"><div class="grid" id="soldgrid"><p class="empty">Loading&hellip;</p></div></div></div><section class="band"><div class="wrap bandin"><div><h2>Looking for a specific watch?</h2><p>Tell us the model, your budget and your timing. We'll start the search.</p></div><div class="btns"><a class="btn light" href="#sell" data-intent="Find a specific watch">Start a request</a><a class="btn line" href="#contact">Contact us</a></div></div></section></section>
 <section class="view" data-view="sell" hidden><div class="phead"><div class="wrap"><p class="eyebrow">Sell · Trade · Source</p><h1>Sell, trade or source</h1><p>Tell us about the watch you have or the one you want. We usually reply within a day.</p></div></div>
-  <div class="sec"><div class="wrap sell"><div><h2>How selling and trading work</h2><ol class="steps stack"><li><b>1</b><h3>Send the details</h3><p>Brand, reference number, year and what's included.</p></li><li><b>2</b><h3>Get an offer</h3><p>We reply with a cash or trade offer, usually within a day.</p></li><li><b>3</b><h3>Close the deal</h3><p>Once we agree on a price, we arrange payment and shipping or an in-person handoff.</p></li></ol><p class="hint">Selling or trading? Photos help. Email them to gfvaultco@gmail.com or send them by Instagram DM.</p></div>
+  <div class="sec"><div class="wrap sell"><div><h2>How selling and trading work</h2><ol class="steps stack"><li><b>1</b><h3>Send the details</h3><p>Brand, reference number, year and what's included.</p></li><li><b>2</b><h3>Get an offer</h3><p>We reply with a cash or trade offer, usually within a day.</p></li><li><b>3</b><h3>Close the deal</h3><p>Once we agree on a price, we arrange payment and shipping or an in-person handoff.</p></li></ol><p class="hint">Selling or trading? Photos help. Attach them in the form when you choose Sell my watch, or email them to gfvaultco@gmail.com or send them by Instagram DM.</p></div>
   <form id="sellform" class="form">
         <div class="row2">
           <label>Your name<input name="name" autocomplete="name" maxlength="200" required></label>
@@ -84,6 +84,11 @@
           <label>Asking price or budget<input name="price" inputmode="numeric" placeholder="$" maxlength="40"></label>
         </div>
         <label>Condition and other details<textarea name="notes" rows="3" maxlength="3000" placeholder="Service history, scratches, timing, links, etc."></textarea></label>
+        <div id="sellextra" class="sellextra">
+          <p class="need"><b>To get you the best offer fast, please include:</b> clear photos of the front, back and sides, a photo of the serial number, and your box and papers if you have them.</p>
+          <label>Photos (up to 6)<input type="file" id="photos" accept="image/*" multiple></label>
+          <p class="fine" id="photonote" aria-live="polite"></p>
+        </div>
         <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button type="submit">Send inquiry</button>
         <p class="fine" id="formstatus" role="status">Your inquiry goes straight to GF Vault. We'll reply at the phone number or email you give us.</p>
@@ -104,6 +109,6 @@
 </footer>
 
 <div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true"><button class="x" aria-label="Close">&times;</button><div id="modal-body"></div></div></div>
-<script src="app.js?v=c24e79e4"></script>
+<script src="app.js?v=f14e1604"></script>
 </body>
 </html>
