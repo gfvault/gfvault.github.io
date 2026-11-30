@@ -34,7 +34,7 @@ document.addEventListener("click", e => {
 });
 
 const title = w => [w.brand, w.model].filter(Boolean).join(" ");
-const specs = w => [w.ref, w.year, w.dial && w.dial + " dial", w.set].filter(Boolean).join(" · ");
+const specs = w => [w.ref, w.year, w.dial && w.dial + " dial", w.condition, w.set].filter(Boolean).join(" · ");
 const price = w => w.price ? "$" + Number(w.price).toLocaleString() : "Inquire";
 const thumb = (u, n) => String(u).replace(/=w\d+$/, "=w" + n);
 const photo = (w, i = 0) => w.photos && w.photos[i]
