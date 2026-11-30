@@ -55,13 +55,13 @@ const card = w => `
       </div>
     </article>`;
 const soldCard = w => `
-    <article class="card sold">
-      <div class="ph">${photo(w)}<span class="soldtag">Sold</span></div>
+    <article class="card sold" data-s="${SOLD.indexOf(w)}" tabindex="0">
+      <div class="ph">${photo(w, 0, true)}<span class="soldtag">Sold</span></div>
       <div class="info">
         <span class="brandname">${esc(w.brand)}</span>
         <span class="model">${esc(w.model)}</span>
         <span class="specs">${esc(specs(w))}</span>
-        <span class="price">${w.sold ? "Sold " + esc(new Date(w.sold + "-15T12:00:00").toLocaleDateString(undefined, {month: "long", year: "numeric"})) : "Sold"}</span>
+        <span class="price">${w.sold ? "Sold " + esc(new Date(w.sold + "-15T12:00:00").toLocaleDateString(undefined, {month: "long", year: "numeric"})) : "Sold"}<small>Details &rsaquo;</small></span>
       </div>
     </article>`;
 const none = `<div class="empty"><h3>New pieces are on the way</h3><p>Follow <a href="${IG}" target="_blank" rel="noopener">@gfvault</a> for new arrivals, or tell us what you're looking for.</p><a class="btn navy" href="#sell" data-intent="Find a specific watch">Request a watch</a></div>`;
@@ -120,12 +120,17 @@ function openWatch(w) {
   const comingNote = w.coming ? `<p>This watch is on its way to us. Ask about it now and we'll follow up. Condition and what's included will be listed after it arrives and we've checked it.</p>` : "";
   $("#modal-body").innerHTML = `<div class="detail"><div class="gallery">${pics}</div><div class="dinfo">
     ${w.coming ? `<span class="comingnote">Coming soon</span>` : ""}<span class="brandname">${esc(w.brand)}</span><h2>${esc(w.model)}</h2>
-    <div class="price" style="padding:0;font-size:22px">${price(w)}</div>
+    <div class="price" style="padding:0;font-size:22px">${w.wasSold ? (w.sold ? "Sold " + esc(new Date(w.sold + "-15T12:00:00").toLocaleDateString(undefined, {month: "long", year: "numeric"})) : "Sold") : price(w)}</div>
     ${comingNote}<table>${rows}</table>${hl.length ? `<div class="hlbox"><h4>Highlights</h4><ul class="hl">${hl.map(x => { const m = x.match(/^([^:]{2,26}):\s+(.+)$/); return m ? `<li><b>${esc(m[1])}</b><span>${esc(m[2])}</span></li>` : `<li>${esc(x)}</li>`; }).join("")}</ul></div>` : ""}
-    <div class="actions"><a class="cta" href="#sell" data-ask="${WATCHES.indexOf(w)}">Ask about this watch</a><a class="cta ghost" href="${IG}" target="_blank" rel="noopener">DM @gfvault</a></div>
+    <div class="actions">${w.wasSold ? `<a class="cta" href="#sell" data-intent="Find a specific watch">Find me a similar watch</a>` : `<a class="cta" href="#sell" data-ask="${WATCHES.indexOf(w)}">Ask about this watch</a>`}<a class="cta ghost" href="${IG}" target="_blank" rel="noopener">DM @gfvault</a></div>
   </div></div>`;
   setModal(true);
 }
+["#soldgrid", "#homesoldgrid"].forEach(id => {
+  const open = c => { const s = c && SOLD[c.dataset.s]; if (s) openWatch(Object.assign({}, s, {wasSold: true})); };
+  $(id).addEventListener("click", e => open(e.target.closest(".card.sold")));
+  $(id).addEventListener("keydown", e => { if (e.key === "Enter") open(e.target.closest(".card.sold")); });
+});
 ["#grid", "#featured"].forEach(id => {
 $(id).addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openWatch(WATCHES[c.dataset.i]); });
 $(id).addEventListener("keydown", e => { const c = e.target.closest(".card"); if (c && e.key === "Enter") openWatch(WATCHES[c.dataset.i]); });
