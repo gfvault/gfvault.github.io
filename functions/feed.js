@@ -8,13 +8,13 @@ export async function onRequestGet(ctx) {
   const cache = caches.default, origin = new URL(ctx.request.url).origin;
   const goodKey = new Request(origin + "/__feed_last_good");
   try {
-    const r = await fetch(APPS, {redirect: "follow", cf: {cacheTtl: 45, cacheEverything: true}});
+    const r = await fetch(APPS, {redirect: "follow", cf: {cacheTtl: 10, cacheEverything: true}});
     if (!r.ok) throw new Error("upstream " + r.status);
     const body = await r.text();
     const d = JSON.parse(body);
     if (!d || !Array.isArray(d.watches)) throw new Error("bad shape");
     ctx.waitUntil(cache.put(goodKey, new Response(body, {headers: {...JSON_HEADERS, "cache-control": "max-age=604800"}})));
-    return new Response(body, {headers: {...JSON_HEADERS, "cache-control": "public, max-age=30, stale-while-revalidate=300"}});
+    return new Response(body, {headers: {...JSON_HEADERS, "cache-control": "public, max-age=10, stale-while-revalidate=30"}});
   } catch (err) {
     const old = await cache.match(goodKey);
     if (old) return new Response(await old.text(), {headers: {...JSON_HEADERS, "cache-control": "public, max-age=15", "x-feed": "stale"}});

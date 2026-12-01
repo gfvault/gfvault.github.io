@@ -323,7 +323,7 @@ const CK = "gfv_feed";
 let cached = null; try { cached = localStorage.getItem(CK); if (cached) { const c = JSON.parse(cached); show(c.watches || [], "live", c.sold); setReviews(c); } } catch (x) { cached = null; }
 const tmo = ms => typeof AbortSignal !== "undefined" && AbortSignal.timeout ? {signal: AbortSignal.timeout(ms)} : {};
 const direct = () => fetch(FEED_URL + "?feed=1&t=" + Date.now(), tmo(12000)).then(r => r.ok ? r.json() : Promise.reject());
-if (FEED_URL) fetch("/feed", tmo(7000)).then(r => r.ok ? r.json() : Promise.reject()).then(d => Array.isArray(d.watches) ? d : Promise.reject()).catch(direct)
+if (FEED_URL) fetch("/feed?m=" + Math.floor(Date.now() / 60000), tmo(7000)).then(r => r.ok ? r.json() : Promise.reject()).then(d => Array.isArray(d.watches) ? d : Promise.reject()).catch(direct)
   .then(d => { const j = JSON.stringify({watches: d.watches || [], sold: d.sold || [], reviewsLive: !!d.reviewsLive, reviews: d.reviews || []}); try { localStorage.setItem(CK, j); } catch (x) {} if (j !== cached) show(d.watches || [], "live", d.sold); setReviews(d); })
   .catch(() => { if (!cached) fallback(); });
 else fallback();
