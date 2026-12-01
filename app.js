@@ -9,7 +9,19 @@ let WATCHES = [], SOLD = [], brandFilter = "All", query = "";
 const VIEWS = ["home", "inventory", "sold", "sell", "review", "about", "contact", "founders", "terms", "privacy"];
 let REVIEWS_LIVE = false, FEED_READY = false;   // the review page and home section only appear once reviews are switched on in the founders portal
 const setModal = open => { $("#modal").hidden = !open; document.body.classList.toggle("lock", open); if (!open) document.querySelectorAll(".lightbox").forEach(l => l.remove()); };
-function zoom(src) { const d = document.createElement("div"); d.className = "lightbox"; d.innerHTML = `<img src="${esc(src)}" alt="">`; d.onclick = () => d.remove(); document.body.appendChild(d); }
+function zoom(srcs, start) {
+  if (!Array.isArray(srcs)) srcs = [srcs]; start = start || 0;
+  const d = document.createElement("div"); d.className = "lightbox"; const n = srcs.length;
+  d.innerHTML = `<div class="lbtrack">${srcs.map(u => `<div class="lbslide"><img src="${esc(u)}" alt="" draggable="false"></div>`).join("")}</div><button class="lbx" aria-label="Close">&times;</button>` +
+    (n > 1 ? `<button class="lbnav prev" aria-label="Previous photo">&#8249;</button><button class="lbnav next" aria-label="Next photo">&#8250;</button><span class="lbcount" aria-hidden="true">${start + 1} / ${n}</span>` : "");
+  const t = d.querySelector(".lbtrack"), c = d.querySelector(".lbcount");
+  const idx = () => Math.round(t.scrollLeft / t.clientWidth);
+  const go = i => { i = Math.max(0, Math.min(n - 1, i)); t.scrollTo({ left: i * t.clientWidth, behavior: "smooth" }); };
+  d.onclick = e => { if (e.target.closest(".lbx")) return d.remove(); if (e.target.closest(".prev")) return go(idx() - 1); if (e.target.closest(".next")) return go(idx() + 1); if (!e.target.closest("img")) d.remove(); };
+  t.addEventListener("scroll", () => { if (c) c.textContent = (idx() + 1) + " / " + n; }, { passive: true });
+  d._go = go; d._idx = idx;
+  document.body.appendChild(d); t.scrollLeft = start * t.clientWidth;
+}
 function route() {
   let name = location.hash.slice(1);
   if (!VIEWS.includes(name)) name = "home";
@@ -137,8 +149,8 @@ function openWatch(w) {
 $(id).addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openWatch(WATCHES[c.dataset.i]); });
 $(id).addEventListener("keydown", e => { const c = e.target.closest(".card"); if (c && e.key === "Enter") openWatch(WATCHES[c.dataset.i]); });
 });
-$("#modal").addEventListener("click", e => { const g = e.target.closest(".gallery img[data-full]"); if (g) return zoom(g.dataset.full); if (e.target.id === "modal" || e.target.closest(".x")) setModal(false); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") { const l = document.querySelector(".lightbox"); l ? l.remove() : setModal(false); } });
+$("#modal").addEventListener("click", e => { const g = e.target.closest(".gallery img[data-full]"); if (g) { const all = [...g.closest(".gallery").querySelectorAll("img[data-full]")]; return zoom(all.map(i => i.dataset.full), all.indexOf(g)); } if (e.target.id === "modal" || e.target.closest(".x")) setModal(false); });
+document.addEventListener("keydown", e => { const l = document.querySelector(".lightbox"); if (e.key === "Escape") { l ? l.remove() : setModal(false); } else if (l && l._go && (e.key === "ArrowRight" || e.key === "ArrowLeft")) l._go(l._idx() + (e.key === "ArrowRight" ? 1 : -1)); });
 
 const formNote = $("#formstatus").textContent;
 function resetFormNote() { $("#formstatus").className = "fine"; $("#formstatus").textContent = formNote; }
