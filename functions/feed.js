@@ -8,7 +8,7 @@ export async function onRequestGet(ctx) {
   const cache = caches.default, origin = new URL(ctx.request.url).origin;
   const goodKey = new Request(origin + "/__feed_last_good");
   try {
-    const r = await fetch(APPS, {redirect: "follow", signal: AbortSignal.timeout(8000), cf: {cacheTtl: 45, cacheEverything: true}});   // a hung Apps Script falls back to the last good copy after 8s
+    const r = await fetch(APPS, {redirect: "follow", cf: {cacheTtl: 45, cacheEverything: true}});
     if (!r.ok) throw new Error("upstream " + r.status);
     const body = await r.text();
     const d = JSON.parse(body);
