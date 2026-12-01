@@ -118,12 +118,14 @@ function openWatch(w) {
     .filter(r => r[1]).map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join("");
   const hl = w.coming ? [] : String(w.description || "").split(/\r?\n/).map(x => x.replace(/^[\s\-\u2022*]+/, "").trim()).filter(Boolean).slice(0, 8);
   const comingNote = w.coming ? `<p>This watch is on its way to us. Ask about it now and we'll follow up. Condition and what's included will be listed after it arrives and we've checked it.</p>` : "";
-  $("#modal-body").innerHTML = `<div class="detail"><div class="gallery">${pics}</div><div class="dinfo">
+  $("#modal-body").innerHTML = `<div class="detail"><div class="gwrap"><div class="gallery">${pics}</div>${w.photos && w.photos.length > 1 ? `<span class="gcount" aria-hidden="true">1 / ${w.photos.length}</span>` : ""}</div><div class="dinfo">
     ${w.coming ? `<span class="comingnote">Coming soon</span>` : ""}<span class="brandname">${esc(w.brand)}</span><h2>${esc(w.model)}</h2>
     <div class="dprice"><small>${w.wasSold ? "Status" : "Price"}</small><b>${w.wasSold ? (w.sold ? "Sold " + esc(new Date(w.sold + "-15T12:00:00").toLocaleDateString(undefined, {month: "long", year: "numeric"})) : "Sold") : price(w)}</b></div>
     ${comingNote}<table>${rows}</table>${hl.length ? `<div class="hlbox"><h4>Highlights</h4><ul class="hl">${hl.map(x => { const m = x.match(/^([^:]{2,26}):\s+(.+)$/); return m ? `<li><b>${esc(m[1])}</b><span>${esc(m[2])}</span></li>` : `<li>${esc(x)}</li>`; }).join("")}</ul></div>` : ""}
     <div class="actions">${w.wasSold ? `<a class="cta" href="#sell" data-intent="Find a specific watch">Find me a similar watch</a>` : `<a class="cta" href="#sell" data-ask="${WATCHES.indexOf(w)}">Ask about this watch</a>`}<a class="cta ghost" href="${IG}" target="_blank" rel="noopener">DM @gfvault</a></div>
   </div></div>`;
+  { const g = $("#modal-body .gallery"), c = $("#modal-body .gcount"), n = w.photos ? w.photos.length : 0;
+    if (g && c) g.addEventListener("scroll", () => { c.textContent = (Math.min(n, Math.round(g.scrollLeft / Math.max(1, g.clientWidth)) + 1)) + " / " + n; }, {passive: true}); }
   setModal(true);
 }
 ["#soldgrid", "#homesoldgrid"].forEach(id => {
