@@ -30,6 +30,11 @@ function route() {
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + name));
   document.title = (name === "home" ? "" : {inventory: "Inventory", sold: "Sold", sell: "Inquire", review: "Leave a review", about: "About", contact: "Contact", founders: "Founders", faq: "FAQ", terms: "Terms of Service", privacy: "Privacy Policy"}[name] + " · ") + "GF Vault · Luxury Watch Company";
   if (name === "founders") { const f = $("#portal"); if (!f.src) f.src = FEED_URL; }
+  if (name === "founders") document.querySelector("#fbar").onclick = e => {   // Portal / Net calculator toggle; calc.js loads only here, never for visitors
+    const b = e.target.closest("button"); if (!b) return; const calc = b.dataset.f === "calc";
+    document.querySelectorAll("#fbar button").forEach(x => x.classList.toggle("on", x === b)); $("#portal").hidden = calc; $("#netcalc").hidden = !calc;
+    if (calc) { const go = () => window.GFCalc($("#netcalc")); if (window.GFCalc) go(); else { const s = document.createElement("script"); s.src = "calc.js?v=6409ab15"; s.onload = go; document.head.appendChild(s); } }
+  };
   setModal(false); closeMenu(); scrollTo(0, 0);
 }
 function closeMenu() { $(".top").classList.remove("open"); $(".menu").setAttribute("aria-expanded", "false"); }
