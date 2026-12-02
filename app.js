@@ -6,7 +6,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 let WATCHES = [], SOLD = [], brandFilter = "All", query = "";
 
-const VIEWS = ["home", "inventory", "sold", "sell", "review", "about", "contact", "founders", "terms", "privacy"];
+const VIEWS = ["home", "inventory", "sold", "sell", "review", "about", "contact", "founders", "terms", "privacy", "faq"];
 let REVIEWS_LIVE = false, FEED_READY = false;   // the review page and home section only appear once reviews are switched on in the founders portal
 const setModal = open => { $("#modal").hidden = !open; document.body.classList.toggle("lock", open); if (!open) document.querySelectorAll(".lightbox").forEach(l => l.remove()); };
 function zoom(srcs, start) {
@@ -28,7 +28,7 @@ function route() {
   if (name === "review" && !REVIEWS_LIVE) { if (FEED_READY) name = "home"; else { document.querySelectorAll(".view").forEach(v => v.hidden = true); return; } }
   document.querySelectorAll(".view").forEach(v => v.hidden = v.dataset.view !== name);
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + name));
-  document.title = (name === "home" ? "" : {inventory: "Inventory", sold: "Sold", sell: "Inquire", review: "Leave a review", about: "About", contact: "Contact", founders: "Founders"}[name] + " · ") + "GF Vault · Luxury Watch Company";
+  document.title = (name === "home" ? "" : {inventory: "Inventory", sold: "Sold", sell: "Inquire", review: "Leave a review", about: "About", contact: "Contact", founders: "Founders", faq: "FAQ", terms: "Terms of Service", privacy: "Privacy Policy"}[name] + " · ") + "GF Vault · Luxury Watch Company";
   if (name === "founders") { const f = $("#portal"); if (!f.src) f.src = FEED_URL; }
   setModal(false); closeMenu(); scrollTo(0, 0);
 }
