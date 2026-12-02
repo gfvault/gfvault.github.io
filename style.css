@@ -288,3 +288,8 @@ footer .ig{width:15px;height:15px;vertical-align:-2px;margin-right:5px;fill:none
 .lbcount{position:absolute;z-index:2;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(0,0,0,.45);color:#fff;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px}
 @media (max-width:760px){.lbnav{display:none}}
 .lightbox{background:rgba(7,22,50,.985)}
+/* fan light behind the hero badge (same artwork as the business cards) */
+.hero{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(150deg,#071938,var(--navy) 55%,#143765)}
+.hero .dialwrap{position:relative}
+.hero .dialwrap::before{content:"";position:absolute;z-index:-1;pointer-events:none;width:1700px;height:1020px;left:calc(50% - 1326px);top:calc(50% - 331px);background:url(assets/fan-wide.webp) 0 0/100% 100% no-repeat;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 14%,#000 86%,transparent 100%)}
+@media (max-width:760px){.hero .dialwrap::before{width:1100px;height:660px;left:calc(50% - 550px);top:calc(50% - 310px);background-image:url(assets/fan-center.webp);-webkit-mask-image:radial-gradient(ellipse 50% 70% at 50% 47%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 50% 70% at 50% 47%,#000 55%,transparent 100%)}}
