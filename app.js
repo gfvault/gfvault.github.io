@@ -29,9 +29,7 @@ function route() {
   document.querySelectorAll(".view").forEach(v => v.hidden = v.dataset.view !== name);
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + name));
   document.title = (name === "home" ? "" : {inventory: "Inventory", sold: "Sold", sell: "Inquire", review: "Leave a review", about: "About", contact: "Contact", founders: "Founders", faq: "FAQ", terms: "Terms of Service", privacy: "Privacy Policy"}[name] + " · ") + "GF Vault · Luxury Watch Company";
-  if (name === "founders") { const f = $("#portal"); if (!f.src) f.src = FEED_URL; }
-  if (name === "founders" && !window.__fRefresh) { window.__fRefresh = 1;   // coming back to this tab re-reads the sheet, unless you are typing in the portal
-    document.addEventListener("visibilitychange", () => { const f = $("#portal"); if (!document.hidden && location.hash === "#founders" && f && f.src && !f.hidden && document.activeElement !== f) f.src = FEED_URL; }); }
+  if (name === "founders") { const f = $("#portal"); if (!f.src) { ["https://script.google.com", "https://script.googleusercontent.com"].forEach(h => { const l = document.createElement("link"); l.rel = "preconnect"; l.href = h; document.head.appendChild(l); }); f.src = FEED_URL; } }   // preconnect only for founders, so visitors pay nothing
   if (name === "founders") document.querySelector("#fbar").onclick = e => {   // Portal / Net calculator toggle; calc.js loads only here, never for visitors
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.f === "refresh") { const f = $("#portal"); if (f.src) f.src = FEED_URL; f.hidden = false; $("#netcalc").hidden = true; document.querySelectorAll("#fbar button").forEach(x => x.classList.toggle("on", x.dataset.f === "portal")); return; }   // reload the portal: sign-in is kept, so it shows the latest sheet data
