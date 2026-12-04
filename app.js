@@ -58,9 +58,11 @@ const title = w => [w.brand, w.model].filter(Boolean).join(" ");
 const specs = w => [w.ref, w.year, w.dial && w.dial + " dial", w.condition, w.set].filter(Boolean).join(" · ");
 const price = w => w.price ? "$" + Number(w.price).toLocaleString() : "Inquire";
 const thumb = (u, n) => String(u).replace(/=w\d+$/, "=w" + n);
+// sharp on retina screens: the browser picks the 1400px file only when the card needs it (1x screens keep the 800px file)
+const set = u => `srcset="${esc(thumb(u, 800))} 800w, ${esc(thumb(u, 1400))} 1400w" sizes="(max-width:640px) 50vw, 300px"`;
 const photo = (w, i = 0, hover = false) => w.photos && w.photos[i]
-  ? `<img src="${esc(thumb(w.photos[i], 800))}" alt="${esc(title(w))}" loading="lazy" decoding="async">`
-    + (hover && w.photos[i + 1] ? `<img class="alt" src="${esc(thumb(w.photos[i + 1], 800))}" alt="" loading="lazy" decoding="async" aria-hidden="true">` : "")
+  ? `<img src="${esc(thumb(w.photos[i], 800))}" ${set(w.photos[i])} alt="${esc(title(w))}" loading="lazy" decoding="async">`
+    + (hover && w.photos[i + 1] ? `<img class="alt" src="${esc(thumb(w.photos[i + 1], 800))}" ${set(w.photos[i + 1])} alt="" loading="lazy" decoding="async" aria-hidden="true">` : "")
   : `<div class="soon"><img class="badge" src="assets/badge.webp?v=2" alt=""><span>Image coming soon</span></div>`;
 
 const card = w => `
