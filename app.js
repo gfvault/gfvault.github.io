@@ -1,7 +1,7 @@
 // GF Vault site: hash-routed pages, inventory from data/inventory.json (built from the sheet by scripts/site_inventory.py), inquiries by email.
 const EMAIL = "gfvaultco@gmail.com", IG = "https://instagram.com/gfvault";
 // Live inventory: the dealer portal's public feed (Apps Script web app, ?feed=1). Fallback: data/inventory.json.
-const PORTAL_URL = "portal.html?v=f68ed49e";   // the founders screen is a static page on this site (instant); it fetches its data from the Apps Script web app
+const PORTAL_URL = "portal.html?v=ff51bffd";   // the founders screen is a static page on this site (instant); it fetches its data from the Apps Script web app
 const FEED_URL = "https://script.google.com/macros/s/AKfycbyXfGhkw1ClKhTPCar8ZsOjcPztJA4rVSXvnFUQ8IM5S0x6xQpGHIVui6Ykbf-GOIoa/exec";
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
@@ -135,7 +135,7 @@ $("#searchform").addEventListener("submit", e => { e.preventDefault(); $("#searc
 $("#filters").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { brandFilter = b.dataset.b; filters(); render(); } });
 
 function openWatch(w) {
-  const pics = w.photos && w.photos.length ? w.photos.map((p, k) => `<img src="${esc(thumb(p, 2400))}" data-full="${esc(thumb(p, 4096))}" alt="${esc(title(w))}" decoding="async"${k ? ' loading="lazy"' : ""}>`).join("") : `<div class="soon big"><img class="badge" src="assets/badge.webp?v=2" alt=""><span>Image coming soon</span></div>`;
+  const pics = w.photos && w.photos.length ? w.photos.map((p, k) => `<img src="${esc(thumb(p, 1200))}" srcset="${esc(thumb(p, 1200))} 1200w, ${esc(thumb(p, 2400))} 2400w" sizes="(max-width:900px) 100vw, 700px" data-full="${esc(thumb(p, 4096))}" alt="${esc(title(w))}" decoding="async"${k ? ' loading="lazy"' : ' fetchpriority="high"'}>`).join("") : `<div class="soon big"><img class="badge" src="assets/badge.webp?v=2" alt=""><span>Image coming soon</span></div>`;
   const rows = [["Reference", w.ref], ["Year", w.year], ["Dial", w.dial], ["Condition", w.condition], ["Box & papers", w.set], ["Stock #", w.stock]]
     .filter(r => r[1]).map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join("");
   const hl = w.coming ? [] : String(w.description || "").split(/\r?\n/).map(x => x.replace(/^[\s\-\u2022*]+/, "").trim()).filter(Boolean).slice(0, 8);
