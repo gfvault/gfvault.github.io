@@ -138,7 +138,7 @@ function openWatch(w) {
   const pics = w.photos && w.photos.length ? w.photos.map((p, k) => `<img src="${esc(thumb(p, 1200))}" srcset="${esc(thumb(p, 1200))} 1200w, ${esc(thumb(p, 2400))} 2400w" sizes="(max-width:900px) 100vw, 700px" data-full="${esc(thumb(p, 4096))}" alt="${esc(title(w))}" decoding="async"${k ? ' loading="lazy"' : ' fetchpriority="high"'}>`).join("") : `<div class="soon big"><img class="badge" src="assets/badge.webp?v=2" alt=""><span>Image coming soon</span></div>`;
   const rows = [["Reference", w.ref], ["Year", w.year], ["Dial", w.dial], ["Condition", w.condition], ["Box & papers", w.set], ["Stock #", w.stock]]
     .filter(r => r[1]).map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join("");
-  const hl = w.coming ? [] : String(w.description || "").split(/\r?\n/).map(x => x.replace(/^[\s\-\u2022*]+/, "").trim()).filter(Boolean).slice(0, 8);
+  const hl = w.coming ? [] : String(w.description || "").split(/\r?\n/).map(x => x.replace(/^[\s\-\u2022*]+/, "").trim()).filter(Boolean).slice(0, 16);
   const comingNote = w.coming ? `<p>This watch is on its way to us. Ask about it now and we'll follow up. Condition and what's included will be listed after it arrives and we've checked it.</p>` : "";
   $("#modal-body").innerHTML = `<div class="detail"><div class="gwrap"><div class="gallery">${pics}</div>${w.photos && w.photos.length > 1 ? `<span class="gcount" aria-hidden="true">1 / ${w.photos.length}</span>` : ""}</div><div class="dinfo">
     ${w.coming ? `<span class="comingnote">Coming soon</span>` : ""}<span class="brandname">${esc(w.brand)}</span><h2>${esc(w.model)}</h2>
