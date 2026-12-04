@@ -55,10 +55,15 @@ let TOKEN='';try{TOKEN=localStorage.getItem('gft')||''}catch(e){}
 let BUSY=0,LASTB=null,LASTT=0;
 document.addEventListener('click',e=>{LASTB=e.target.closest('button');LASTT=Date.now()},true);
 const API='https://script.google.com/macros/s/AKfycbyXfGhkw1ClKhTPCar8ZsOjcPztJA4rVSXvnFUQ8IM5S0x6xQpGHIVui6Ykbf-GOIoa/exec';
+/* Google's servers sometimes stall a request for 20+ seconds. Reads are therefore sent again after 2.5 s and 6 s (first answer wins); saves are sent once so nothing is ever saved twice. */
+const READS={portalData:1,booksData:1,dashboard:1,taxData:1,payoutsData:1,leadsData:1,reviewsData:1,safetyData:1};
+function post(fn,a,ms){return fetch(API,{method:'POST',body:JSON.stringify({fn:fn,args:a}),signal:AbortSignal.timeout(ms)}).then(r=>r.json())}
+function send(fn,a){if(!READS[fn])return post(fn,a,fn==='uploadPhoto'?180000:60000);
+ return new Promise((ok,no)=>{let n=0,fails=0,done=false;const go=()=>{if(done||n>=3)return;n++;post(fn,a,45000).then(j=>{if(!done){done=true;ok(j)}},()=>{fails++;if(!done&&fails>=3){done=true;no(new Error('x'))}})};go();setTimeout(go,2500);setTimeout(go,6000)})}
 function call(fn,...a){const btn=LASTB&&Date.now()-LASTT<400?LASTB:null,bar=$('#bar');if(btn)btn.classList.add('busy');BUSY++;bar.className='on';
  const fin=()=>{BUSY--;if(btn)btn.classList.remove('busy');if(BUSY<=0){BUSY=0;bar.className=''}};
  if(fn!=='login'&&fn!=='logout'||fn==='logout')a.unshift(TOKEN);
- return fetch(API,{method:'POST',body:JSON.stringify({fn:fn,args:a}),signal:AbortSignal.timeout(fn==='uploadPhoto'?180000:60000)}).then(r=>r.json(),()=>{throw new Error('Connection problem. Try again.')})
+ return send(fn,a).catch(()=>{throw new Error('Connection problem. Try again.')})
   .then(j=>{if(j.e)throw new Error(j.e);return j.r}).then(r=>{fin();return r},e=>{fin();if(!/LOCKED/.test(e.message))toast(e.message);if(/LOCKED/.test(e.message)&&fn!=='portalData')lock();throw e})}
 let TOUCH=false;document.addEventListener('pointerdown',()=>{TOUCH=true},true);document.addEventListener('keydown',()=>{TOUCH=true},true);
 function show(d){D=d;$('#who').textContent=d.user;$('#out').style.display='inline-block';document.querySelector('.tabs').style.display='flex'}
