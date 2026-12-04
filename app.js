@@ -1,7 +1,7 @@
 // GF Vault site: hash-routed pages, inventory from data/inventory.json (built from the sheet by scripts/site_inventory.py), inquiries by email.
 const EMAIL = "gfvaultco@gmail.com", IG = "https://instagram.com/gfvault";
 // Live inventory: the dealer portal's public feed (Apps Script web app, ?feed=1). Fallback: data/inventory.json.
-const PORTAL_URL = "portal.html?v=e7d2ca95";   // the founders screen is a static page on this site (instant); it fetches its data from the Apps Script web app
+const PORTAL_URL = "portal.html?v=f68ed49e";   // the founders screen is a static page on this site (instant); it fetches its data from the Apps Script web app
 const FEED_URL = "https://script.google.com/macros/s/AKfycbyXfGhkw1ClKhTPCar8ZsOjcPztJA4rVSXvnFUQ8IM5S0x6xQpGHIVui6Ykbf-GOIoa/exec";
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
@@ -59,8 +59,8 @@ const title = w => [w.brand, w.model].filter(Boolean).join(" ");
 const specs = w => [w.ref, w.year, w.dial && w.dial + " dial", w.condition, w.set].filter(Boolean).join(" · ");
 const price = w => w.price ? "$" + Number(w.price).toLocaleString() : "Inquire";
 const thumb = (u, n) => String(u).replace(/=w\d+$/, "=w" + n);
-// sharp on retina screens: the browser picks the 1400px file only when the card needs it (1x screens keep the 800px file)
-const set = u => `srcset="${esc(thumb(u, 800))} 800w, ${esc(thumb(u, 1400))} 1400w" sizes="(max-width:640px) 50vw, 300px"`;
+// sharp on retina screens: the browser picks the 1200 / 2400px file only when the card and screen need it
+const set = u => `srcset="${esc(thumb(u, 800))} 800w, ${esc(thumb(u, 1200))} 1200w, ${esc(thumb(u, 2400))} 2400w" sizes="(max-width:640px) 50vw, 300px"`;
 const photo = (w, i = 0, hover = false) => w.photos && w.photos[i]
   ? `<img src="${esc(thumb(w.photos[i], 800))}" ${set(w.photos[i])} alt="${esc(title(w))}" loading="lazy" decoding="async">`
     + (hover && w.photos[i + 1] ? `<img class="alt" src="${esc(thumb(w.photos[i + 1], 800))}" ${set(w.photos[i + 1])} alt="" loading="lazy" decoding="async" aria-hidden="true">` : "")
@@ -135,7 +135,7 @@ $("#searchform").addEventListener("submit", e => { e.preventDefault(); $("#searc
 $("#filters").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { brandFilter = b.dataset.b; filters(); render(); } });
 
 function openWatch(w) {
-  const pics = w.photos && w.photos.length ? w.photos.map((p, k) => `<img src="${esc(thumb(p, 1400))}" data-full="${esc(thumb(p, 2400))}" alt="${esc(title(w))}" decoding="async"${k ? ' loading="lazy"' : ""}>`).join("") : `<div class="soon big"><img class="badge" src="assets/badge.webp?v=2" alt=""><span>Image coming soon</span></div>`;
+  const pics = w.photos && w.photos.length ? w.photos.map((p, k) => `<img src="${esc(thumb(p, 2400))}" data-full="${esc(thumb(p, 4096))}" alt="${esc(title(w))}" decoding="async"${k ? ' loading="lazy"' : ""}>`).join("") : `<div class="soon big"><img class="badge" src="assets/badge.webp?v=2" alt=""><span>Image coming soon</span></div>`;
   const rows = [["Reference", w.ref], ["Year", w.year], ["Dial", w.dial], ["Condition", w.condition], ["Box & papers", w.set], ["Stock #", w.stock]]
     .filter(r => r[1]).map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join("");
   const hl = w.coming ? [] : String(w.description || "").split(/\r?\n/).map(x => x.replace(/^[\s\-\u2022*]+/, "").trim()).filter(Boolean).slice(0, 8);
