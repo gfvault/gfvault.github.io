@@ -44,7 +44,7 @@ button:active:not(:disabled),.card:active{transform:scale(.97);filter:brightness
 #bar.on{opacity:1;width:80%;transition:width 8s cubic-bezier(.1,.8,.2,1)}
 </style></head><body><div id="bar"></div>
 <header><div class="br"><img src="https://gfvaultco.com/assets/badge.webp" alt=""><span>GF VAULT</span><em>Founders</em></div><div><small id="who"></small><button id="out">Sign out</button></div></header>
-<div class="tabs"><button data-v="dash">Dashboard</button><button data-v="inv" class="on">Inventory</button><button data-v="add">+ Add watch</button><button data-v="sold">Sold</button><button data-v="leads">Leads</button><button data-v="rev">Reviews</button><button data-v="pay">Payouts</button><button data-v="books">Books</button></div>
+<div class="tabs"><button data-v="dash">Dashboard</button><button data-v="inv" class="on">Inventory</button><button data-v="add">+ Add watch</button><button data-v="sold">Sold</button><button data-v="src">Sourcing</button><button data-v="leads">Leads</button><button data-v="rev">Reviews</button><button data-v="pay">Payouts</button><button data-v="books">Books</button></div>
 <main id="view"><p class="muted">Loading…</p></main><div id="msg"></div>
 <script>
 let D=null,VIEW='inv';
@@ -56,7 +56,7 @@ let BUSY=0,LASTB=null,LASTT=0;
 document.addEventListener('click',e=>{LASTB=e.target.closest('button');LASTT=Date.now()},true);
 const API='https://script.google.com/macros/s/AKfycbyXfGhkw1ClKhTPCar8ZsOjcPztJA4rVSXvnFUQ8IM5S0x6xQpGHIVui6Ykbf-GOIoa/exec';
 /* Google's servers sometimes stall a request for 20+ seconds. Reads are therefore sent again after 2.5 s and 6 s (first answer wins); saves are sent once so nothing is ever saved twice. */
-const READS={portalData:1,booksData:1,dashboard:1,taxData:1,payoutsData:1,leadsData:1,reviewsData:1,safetyData:1};
+const READS={portalData:1,booksData:1,dashboard:1,taxData:1,payoutsData:1,leadsData:1,reviewsData:1,safetyData:1,sourcingData:1};
 function post(fn,a,ms){return fetch(API,{method:'POST',body:JSON.stringify({fn:fn,args:a}),signal:AbortSignal.timeout(ms)}).then(r=>r.json())}
 function send(fn,a){if(!READS[fn])return post(fn,a,fn==='uploadPhoto'?180000:60000);
  return new Promise((ok,no)=>{let n=0,fails=0,done=false;const go=()=>{if(done||n>=3)return;n++;post(fn,a,45000).then(j=>{if(!done){done=true;ok(j)}},()=>{fails++;if(!done&&fails>=3){done=true;no(new Error('x'))}})};go();setTimeout(go,2500);setTimeout(go,6000)})}
@@ -92,6 +92,7 @@ function render(){if(!D)return;const v=$('#view');
  if(VIEW==='leads')return leadsView();
  if(VIEW==='rev')return revView();
  if(VIEW==='pay')return payView();
+ if(VIEW==='src')return srcView();
  if(VIEW==='add')return form({});
  const list=D.watches.filter(w=>VIEW==='sold'?w.status==='Sold':w.status!=='Sold');
  v.innerHTML='<input id="q" placeholder="Search model, ref, stock #">'+'<p class="muted">'+list.length+' watch(es). Tap one to edit, add photos or log the sale.</p><div id="list">'+list.map(card).join('')+'</div>';
@@ -274,12 +275,36 @@ function leadDetail(r){const x=LD.leads.find(l=>String(l.row)===String(r)),v=$('
  '<label>Their message</label><div class="sheetbox" style="white-space:pre-wrap;background:var(--ice)">'+esc(x.notes||'No extra details.')+'</div>'+
  '<label>Status</label>'+sel('status',LD.statuses,x.status)+'<label>Follow-up note (private)</label><textarea name="note" rows="2">'+esc(x.note)+'</textarea>'+
  '<button class="btn" id="lsave">Save</button>'+(isMail?'<a class="btn ghost" style="display:block;text-align:center;text-decoration:none" href="mailto:'+esc(x.contact)+'?subject='+encodeURIComponent('Your '+x.watch+' - GF Vault')+'">Reply by email</a>':'')+
- (can?'<button class="btn ghost" id="lbuy">Start a Buy entry from this</button>':'')+'<button class="btn ghost" id="lback">Back</button></div>';
+ (can?'<button class="btn ghost" id="lbuy">Start a Buy entry from this</button>':'')+'<button class="btn ghost" id="lsrc">Start a sourcing request</button>'+'<button class="btn ghost" id="lback">Back</button></div>';
  $('#lback').onclick=()=>{LSEL=null;leadsRender()};
  $('#lsave').onclick=()=>{const b=$('#lsave');b.disabled=true;call('setLead',x.row,v.querySelector('[name=status]').value,v.querySelector('[name=note]').value).then(()=>{toast('Saved');leadsView()}).catch(()=>b.disabled=false)};
+ $('#lsrc').onclick=()=>{VIEW='src';document.querySelectorAll('.tabs button').forEach(t=>t.classList.toggle('on',t.dataset.v==='src'));call('sourcingData').then(d=>{SR=d;srcForm({client:x.name,contact:x.contact,watch:x.watch,notes:'From website lead: '+x.notes})})};
  if(can)$('#lbuy').onclick=()=>{const w=x.watch,lc=w.toLowerCase();let br=D.lists.brands.filter(b=>lc.indexOf(b.toLowerCase())===0).sort((a,b)=>b.length-a.length)[0]||w.split(' ')[0];
   VIEW='add';document.querySelectorAll('.tabs button').forEach(t=>t.classList.toggle('on',t.dataset.v==='add'));
   form({brand:br,model:w.slice(br.length).trim(),watch_date:/^[0-9]{4}$/.test(x.year)?x.year+'-01-01':x.year,set:x.set,seller:x.name,seller_contact:x.contact,notes:'From website lead: '+x.notes})}}
+let SR=null,SF='open';
+const SROPEN=['Looking','Offered','Deal agreed'];
+function srcView(){$('#view').innerHTML='<p class="muted">Loading…</p>';call('sourcingData').then(d=>{SR=d;srcRender()})}
+function srcRender(){const v=$('#view'),open=SR.items.filter(x=>SROPEN.includes(x.status)),list=SR.items.filter(x=>(SF==='open')===SROPEN.includes(x.status));
+ v.innerHTML='<button class="btn" id="srnew" type="button" style="margin:0 0 12px">+ New sourcing request</button><div class="subtabs"><button data-f="open"'+(SF==='open'?' class="on"':'')+'>Open ('+open.length+')</button><button data-f="done"'+(SF==='done'?' class="on"':'')+'>Closed ('+(SR.items.length-open.length)+')</button></div>'+
+ (list.length?list.map(x=>'<div class="card" data-r="'+x.row+'" style="cursor:pointer"><div class="t"><b>'+esc(x.watch)+'</b><span>'+esc(x.client)+' · '+esc(x.type)+(x.profit!==''?' · profit '+money(x.profit):x.fee?' · fee '+money(x.fee):'')+'</span><br><span>'+esc(x.id)+' · asked '+esc(x.asked)+'</span></div><span class="pill">'+esc(x.status)+'</span></div>').join(''):'<p class="muted">Nothing here yet.</p>');
+ $('#srnew').onclick=()=>srcForm({});
+ v.querySelector('.subtabs').onclick=e=>{const b=e.target.closest('button');if(b){SF=b.dataset.f;srcRender()}};
+ v.querySelectorAll('.card').forEach(c=>c.onclick=()=>srcForm(SR.items.find(x=>String(x.row)===c.dataset.r)))}
+function srcForm(x){const v=$('#view'),today=new Date().toISOString().slice(0,10),stocks=D.watches.map(w=>w.stock);
+ v.innerHTML='<form class="sheetbox" id="srf"><h3>'+(x.id?esc(x.id):'New sourcing request')+'</h3>'+
+ fld('client','Client',x.client||'')+fld('contact','Client contact',x.contact||'')+fld('watch','Watch wanted',x.watch||'')+
+ '<div class="g2"><div>'+fld('asked','Asked on',x.asked||today,'date')+'</div><div>'+fld('budget','Client budget',x.budget||'','number')+'</div></div>'+
+ '<div class="g2"><div><label>Status</label>'+sel('status',SR.statuses,x.status||'Looking')+'</div><div><label>Deal type</label>'+sel('type',SR.types,x.type||'Finder fee')+'</div></div>'+
+ fld('found','Found at (seller or link)',x.found||'')+fld('price','Watch price',x.price||'','number')+
+ '<div data-t="Finder fee"><p class="muted">The client pays the seller. Only your fee is your money.</p><div class="g2"><div>'+fld('fee','Your finder fee',x.fee||'','number')+'</div><div>'+fld('costs','Your costs',x.costs||'','number')+'</div></div><div class="g2"><div>'+fld('paid','Paid on',x.paid||'','date')+'</div><div><label>Paid by</label>'+sel('paid_by',D.lists.payments,x.paid_by||'')+'</div></div></div>'+
+ '<div data-t="Buy & resell"><p class="muted">You buy the watch and sell it to the client. Log the buy and the sale as usual, then pick the stock # here. Profit fills in by itself.</p><label>Stock #</label>'+sel('stock',stocks,x.stock||'')+'<button class="btn ghost" type="button" id="srbuy">Start the Buy entry</button></div>'+
+ '<label>Notes</label><textarea name="notes" rows="2">'+esc(x.notes||'')+'</textarea><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" id="srback">Back</button></form>';
+ const f=$('#srf'),show=()=>f.querySelectorAll('[data-t]').forEach(d=>d.style.display=d.dataset.t===f.elements.type.value?'':'none');
+ show();f.elements.type.onchange=show;$('#srback').onclick=srcRender;
+ $('#srbuy').onclick=()=>{const w=f.elements.watch.value.trim(),c=f.elements.client.value.trim(),br=D.lists.brands.filter(b=>w.toLowerCase().indexOf(b.toLowerCase())===0).sort((a,b)=>b.length-a.length)[0]||'';
+  VIEW='add';document.querySelectorAll('.tabs button').forEach(t=>t.classList.toggle('on',t.dataset.v==='add'));form({brand:br,model:w.slice(br.length).trim(),buy_price:f.elements.price.value,seller:f.elements.found.value,notes:'Sourced for '+c+(x.id?' ('+x.id+')':'')})};
+ f.onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(new FormData(f));o.row=x.row||'';const b=f.querySelector('[type=submit]');b.disabled=true;call('saveSourcing',o).then(r=>{toast('Saved '+r.id);srcView()}).catch(()=>b.disabled=false)}}
 function payView(){$('#view').innerHTML='<p class="muted">Loading…</p>';call('payoutsData').then(d=>{const v=$('#view'),today=new Date().toISOString().slice(0,10);
  v.innerHTML='<div class="kpis"><div class="kpi"><span>Pending payouts</span><b>'+money(d.total)+'</b></div><div class="kpi"><span>Waiting</span><b>'+d.pending.length+'</b></div><div class="kpi"><span>Avg days to cash</span><b>'+(d.avgCash===null?'-':d.avgCash)+'</b></div><div class="kpi"><span>Longest wait</span><b>'+(d.pending.length?d.pending[0].waiting+' d':'-')+'</b></div></div>'+
  '<p class="muted" style="margin-top:10px">Expected = sale + shipping charged - platform fee. Enter the date the money landed and tap Mark received. Older sales you already collected can be cleared the same way.</p>'+

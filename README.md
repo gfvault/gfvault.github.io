@@ -16,7 +16,7 @@ Contact: gfvaultco@gmail.com · Instagram @gfvault
 Every In Stock watch shows; a watch with no Delivered date shows as Coming soon. Blank website price shows "Inquire".
 
 ## Founders portal
-Hidden `#founders` view frames the Apps Script portal (email plus shared founder password): Dashboard, Inventory, Add watch, Sold, Books (expenses, owner draws, cash and debts). Portal code and deploy notes live in `gf-vault/scripts/dealer_portal.gs`; the repo copy has placeholder password values.
+Hidden `#founders` view frames the Apps Script portal (email plus shared founder password): Dashboard, Inventory, Add watch, Sold, Sourcing, Books (expenses, owner draws, cash and debts). Portal code and deploy notes live in `gf-vault/scripts/dealer_portal.gs`; the repo copy has placeholder password values.
 
 ## Checks
 `tests/feed.test.mjs` covers the feed function (ok, down with cache, junk with cache, down with no cache). `.github/workflows/check.yml` runs syntax checks, that test, and confirms the versioned files exist on every push.
