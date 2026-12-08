@@ -95,8 +95,10 @@ function render(){if(!D)return;const v=$('#view');
  if(VIEW==='pay')return payView();
  if(VIEW==='src')return srcView();
  if(VIEW==='add')return form({});
- const list=D.watches.filter(w=>VIEW==='sold'?w.status==='Sold':w.status!=='Sold');
- v.innerHTML='<input id="q" placeholder="Search model, ref, stock #">'+'<p class="muted">'+list.length+' watch(es). Tap one to edit, add photos or log the sale.</p><div id="list">'+list.map(card).join('')+'</div>';
+ const ret=w=>/return|refund/i.test(w.status||'')||(!!w.return_date&&w.status!=='Sold');
+ const list=D.watches.filter(w=>VIEW==='sold'?w.status==='Sold':w.status!=='Sold'&&!ret(w)),rl=VIEW==='sold'?[]:D.watches.filter(ret);
+ v.innerHTML='<input id="q" placeholder="Search model, ref, stock #">'+'<p class="muted">'+list.length+' watch(es). Tap one to edit, add photos or log the sale.</p><div id="list">'+list.map(card).join('')+
+ (rl.length?'<h3 style="margin-top:18px">Returns</h3><p class="muted">Sent back to the seller. Open one to enter the refund date when it lands.</p>'+rl.map(w=>card(Object.assign({},w,{status:w.refund_date?'Refunded '+w.refund_date:'Waiting on refund'}))).join(''):'')+'</div>';
  $('#q').oninput=e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#list .card').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(q)?'':'none')};
  v.querySelectorAll('.card').forEach(c=>c.onclick=()=>form(D.watches.find(w=>w.stock===c.dataset.s)))}
 function sel(name,opts,val,blank){return '<select name="'+name+'"><option value="">'+esc(blank||'')+'</option>'+opts.map(o=>'<option'+(String(o)===String(val)?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>'}
@@ -112,6 +114,7 @@ function form(w){const L=D.lists,isNew=!w.row,v=$('#view'),today=new Date().toIS
  '<div class="g2"><div>'+fld('dial','Dial',w.dial)+'</div><div><label>Condition</label>'+sel('condition',L.conditions,w.condition)+'</div></div>'+
  '<label>Box &amp; papers (contents)</label>'+sel('set',L.sets,w.set)+
  '<div class="g2"><div>'+fld('buy_date','Buy date',w.buy_date||today,'date')+'</div><div>'+fld('delivered','Delivered (blank = in transit)',w.delivered,'date')+'</div></div>'+
+ (isNew?'':'<div class="g2"><div>'+fld('return_date','Return started (blank = none)',w.return_date,'date')+'</div><div>'+fld('refund_date','Refund received',w.refund_date,'date')+'</div></div>')+
  '<div class="g2"><div>'+fld('buy_price','Buy price',w.buy_price,'number')+'</div><div>'+fld('ship_in','Ship in',w.ship_in,'number')+'</div></div>'+
  '<div class="g2"><div><label>Bought on</label>'+sel('bought_on',L.platforms,w.bought_on)+'</div><div><label>Paid with</label>'+sel('paid_with',L.payments,w.paid_with)+'</div></div>'+
  '<div class="g2"><div>'+fld('seller','Seller',w.seller)+'</div><div>'+fld('seller_contact','Seller contact (phone / email)',w.seller_contact)+'</div></div>'+
