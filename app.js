@@ -1,7 +1,7 @@
 // GF Vault site: hash-routed pages, inventory from data/inventory.json (built from the sheet by scripts/site_inventory.py), inquiries by email.
 const EMAIL = "gfvaultco@gmail.com", IG = "https://instagram.com/gfvault";
 // Live inventory: the dealer portal's public feed (Apps Script web app, ?feed=1). Fallback: data/inventory.json.
-const PORTAL_URL = "portal.html?v=3a8da198";   // the founders screen is a static page on this site (instant); it fetches its data from the Apps Script web app
+const PORTAL_URL = "portal.html?v=18e0c1cd";   // the founders screen is a static page on this site (instant); it fetches its data from the Apps Script web app
 const FEED_URL = "https://script.google.com/macros/s/AKfycbyXfGhkw1ClKhTPCar8ZsOjcPztJA4rVSXvnFUQ8IM5S0x6xQpGHIVui6Ykbf-GOIoa/exec";
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
@@ -134,6 +134,14 @@ $("#search").addEventListener("input", e => { query = e.target.value; render(); 
 $("#searchform").addEventListener("submit", e => { e.preventDefault(); $("#search").blur(); });
 $("#filters").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { brandFilter = b.dataset.b; filters(); render(); } });
 
+// Phone swipe gallery: match the frame to the photo on screen, so tall and wide shots both fill it with no bars.
+function fitGallery() {
+  const g = $("#modal-body .gallery"); if (!g) return;
+  const s = g.children[Math.round(g.scrollLeft / Math.max(1, g.clientWidth))];
+  g.style.height = matchMedia("(max-width:760px)").matches && s && s.offsetHeight ? s.offsetHeight + "px" : "";
+}
+addEventListener("resize", fitGallery, {passive: true});
+
 function openWatch(w) {
   const pics = w.photos && w.photos.length ? w.photos.map((p, k) => `<img src="${esc(thumb(p, 1200))}" srcset="${esc(thumb(p, 1200))} 1200w, ${esc(thumb(p, 2400))} 2400w" sizes="(max-width:900px) 100vw, 700px" data-full="${esc(thumb(p, 4096))}" alt="${esc(title(w))}" decoding="async"${k ? ' loading="lazy"' : ' fetchpriority="high"'}>`).join("") : `<div class="soon big"><img class="badge" src="assets/badge.webp?v=3" alt=""><span>Image coming soon</span></div>`;
   const rows = [["Reference", w.ref], ["Year", w.year], ["Dial", w.dial], ["Condition", w.condition], ["Box & papers", w.set], ["Stock #", w.stock]]
@@ -147,8 +155,10 @@ function openWatch(w) {
     <div class="actions">${w.wasSold ? `<a class="cta" href="#sell" data-intent="Find a specific watch">Find me a similar watch</a>` : `<a class="cta" href="#sell" data-ask="${WATCHES.indexOf(w)}">Ask about this watch</a>`}<a class="cta ghost" href="${IG}" target="_blank" rel="noopener">DM @gfvault</a></div>
   </div></div>`;
   { const g = $("#modal-body .gallery"), c = $("#modal-body .gcount"), n = w.photos ? w.photos.length : 0;
-    if (g && c) g.addEventListener("scroll", () => { c.textContent = (Math.min(n, Math.round(g.scrollLeft / Math.max(1, g.clientWidth)) + 1)) + " / " + n; }, {passive: true}); }
+    if (g && c) g.addEventListener("scroll", () => { c.textContent = (Math.min(n, Math.round(g.scrollLeft / Math.max(1, g.clientWidth)) + 1)) + " / " + n; fitGallery(); }, {passive: true});
+    g.addEventListener("load", fitGallery, true); }
   setModal(true);
+  fitGallery();
 }
 ["#soldgrid", "#homesoldgrid"].forEach(id => {
   const open = c => { const s = c && SOLD[c.dataset.s]; if (s) openWatch(Object.assign({}, s, {wasSold: true})); };
