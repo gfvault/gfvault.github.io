@@ -155,8 +155,12 @@ function openWatch(w) {
     <div class="actions">${w.wasSold ? `<a class="cta" href="#sell" data-intent="Find a specific watch">Find me a similar watch</a>` : `<a class="cta" href="#sell" data-ask="${WATCHES.indexOf(w)}">Ask about this watch</a>`}<a class="cta ghost" href="${IG}" target="_blank" rel="noopener">DM @gfvault</a></div>
   </div></div>`;
   { const g = $("#modal-body .gallery"), c = $("#modal-body .gcount"), n = w.photos ? w.photos.length : 0;
-    if (g && c) g.addEventListener("scroll", () => { c.textContent = (Math.min(n, Math.round(g.scrollLeft / Math.max(1, g.clientWidth)) + 1)) + " / " + n; fitGallery(); }, {passive: true});
-    g.addEventListener("load", fitGallery, true); }
+    // Resize only after the swipe settles, then snap squarely onto one photo (resizing mid-swipe left iPhones stuck between two photos).
+    let t = 0; const idx = () => Math.min(Math.max(n, 1) - 1, Math.round(g.scrollLeft / Math.max(1, g.clientWidth)));
+    const settle = () => { clearTimeout(t); const x = idx() * g.clientWidth; if (Math.abs(g.scrollLeft - x) > 1) g.scrollTo({left: x, behavior: "smooth"}); fitGallery(); };
+    if (g) { g.addEventListener("scroll", () => { if (c) c.textContent = (idx() + 1) + " / " + n; clearTimeout(t); t = setTimeout(settle, 140); }, {passive: true});
+      if ("onscrollend" in window) g.addEventListener("scrollend", settle, {passive: true});
+      g.addEventListener("load", fitGallery, true); } }
   setModal(true);
   fitGallery();
 }
