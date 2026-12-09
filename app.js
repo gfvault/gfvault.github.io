@@ -28,6 +28,7 @@ function route() {
   if (!VIEWS.includes(name)) name = "home";
   if (name === "review" && !REVIEWS_LIVE) { if (FEED_READY) name = "home"; else { document.querySelectorAll(".view").forEach(v => v.hidden = true); return; } }
   document.querySelectorAll(".view").forEach(v => v.hidden = v.dataset.view !== name);
+  const nt = $("#notify"); if (nt) nt.hidden = name === "founders";
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + name));
   document.title = (name === "home" ? "" : {inventory: "Inventory", sold: "Sold", sell: "Inquire", review: "Leave a review", about: "About", contact: "Contact", founders: "Founders", faq: "FAQ", terms: "Terms of Service", privacy: "Privacy Policy"}[name] + " · ") + "GF Vault · Luxury Watch Company";
   if (name === "founders") { const f = $("#portal"); if (!f.src) { ["https://script.google.com"].forEach(h => { const l = document.createElement("link"); l.rel = "preconnect"; l.href = h; document.head.appendChild(l); }); f.src = PORTAL_URL; } }   // preconnect only for founders, so visitors pay nothing
@@ -375,3 +376,16 @@ document.addEventListener("error", e => {
 }, true);
 
 try{document.getElementById("yr").textContent=new Date().getFullYear()}catch(e){}
+
+// New-arrivals signup: one email field, saved to the Subscribers tab
+$("#notifyform").addEventListener("submit", async e => {
+  e.preventDefault(); const f = e.target, st = $("#notifystatus"), b = f.querySelector("button"), email = f.email.value.trim();
+  if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)) { st.textContent = "Enter a valid email address."; f.email.focus(); return; }
+  b.disabled = true; b.textContent = "Signing up…"; st.textContent = "";
+  try {
+    const r = await fetch(FEED_URL, {method: "POST", body: JSON.stringify({intent: "Subscribe", email, website: f.website.value, source: "Website"}), signal: AbortSignal.timeout(20000)});
+    const d = await r.json(); if (!d.ok) throw 0;
+    f.reset(); st.textContent = d.already ? "You're already on the list." : "You're on the list. Check your inbox for a confirmation.";
+  } catch (x) { st.textContent = "That didn't go through. Try again, or email gfvaultco@gmail.com."; }
+  b.disabled = false; b.textContent = "Sign up";
+});
