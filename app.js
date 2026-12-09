@@ -7,7 +7,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 let WATCHES = [], SOLD = [], brandFilter = "All", query = "";
 
-const VIEWS = ["home", "inventory", "sold", "sell", "review", "about", "contact", "founders", "terms", "privacy", "faq"];
+const VIEWS = ["home", "inventory", "sold", "sell", "review", "about", "contact", "founders", "terms", "privacy", "faq", "unsubscribe"];
 let REVIEWS_LIVE = false, FEED_READY = false;   // the review page and home section only appear once reviews are switched on in the founders portal
 const setModal = open => { $("#modal").hidden = !open; document.body.classList.toggle("lock", open); if (!open) document.querySelectorAll(".lightbox").forEach(l => l.remove()); };
 function zoom(srcs, start) {
@@ -24,13 +24,14 @@ function zoom(srcs, start) {
   document.body.appendChild(d); t.scrollLeft = start * t.clientWidth;
 }
 function route() {
-  let name = location.hash.slice(1);
+  let name = location.hash.slice(1).split("?")[0];
   if (!VIEWS.includes(name)) name = "home";
   if (name === "review" && !REVIEWS_LIVE) { if (FEED_READY) name = "home"; else { document.querySelectorAll(".view").forEach(v => v.hidden = true); return; } }
   document.querySelectorAll(".view").forEach(v => v.hidden = v.dataset.view !== name);
-  const nt = $("#notify"); if (nt) nt.hidden = name === "founders";
+  const nt = $("#notify"); if (nt) nt.hidden = name === "founders" || name === "unsubscribe";
+  if (name === "unsubscribe") unsub();
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + name));
-  document.title = (name === "home" ? "" : {inventory: "Inventory", sold: "Sold", sell: "Inquire", review: "Leave a review", about: "About", contact: "Contact", founders: "Founders", faq: "FAQ", terms: "Terms of Service", privacy: "Privacy Policy"}[name] + " · ") + "GF Vault · Luxury Watch Company";
+  document.title = (name === "home" ? "" : {inventory: "Inventory", sold: "Sold", sell: "Inquire", review: "Leave a review", about: "About", contact: "Contact", founders: "Founders", faq: "FAQ", terms: "Terms of Service", privacy: "Privacy Policy", unsubscribe: "Unsubscribe"}[name] + " · ") + "GF Vault · Luxury Watch Company";
   if (name === "founders") { const f = $("#portal"); if (!f.src) { ["https://script.google.com"].forEach(h => { const l = document.createElement("link"); l.rel = "preconnect"; l.href = h; document.head.appendChild(l); }); f.src = PORTAL_URL; } }   // preconnect only for founders, so visitors pay nothing
   if (name === "founders") document.querySelector("#fbar").onclick = e => {   // Portal / Net calculator toggle; calc.js loads only here, never for visitors
     const b = e.target.closest("button"); if (!b) return;
@@ -389,3 +390,15 @@ $("#notifyform").addEventListener("submit", async e => {
   } catch (x) { st.textContent = "That didn't go through. Try again, or email gfvaultco@gmail.com."; }
   b.disabled = false; b.textContent = "Sign up";
 });
+
+// One-tap unsubscribe from the new-arrivals emails (link carries the address and its key)
+async function unsub() {
+  const q = new URLSearchParams(location.hash.split("?")[1] || ""), m = $("#unsubmsg"), email = q.get("e") || "", k = q.get("k") || "";
+  if (!email || !k) { m.textContent = "This unsubscribe link is incomplete. Reply \"unsubscribe\" to any of our emails, or write to gfvaultco@gmail.com, and we will remove you."; return; }
+  $("#unsubemail").textContent = email; m.textContent = "Removing you from the list\u2026";
+  try {
+    const r = await fetch(FEED_URL, {method: "POST", body: JSON.stringify({intent: "Unsubscribe", email, k}), signal: AbortSignal.timeout(20000)});
+    const d = await r.json(); if (!d.ok) throw 0;
+    m.textContent = "Done. You will not receive any more new-arrival emails from GF Vault.";
+  } catch (x) { m.textContent = "That didn't go through. Reply \"unsubscribe\" to any of our emails, or write to gfvaultco@gmail.com, and we will remove you."; }
+}
