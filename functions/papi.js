@@ -5,7 +5,7 @@
 // Only a sign-in token the Apps Script web app has accepted can read a copy. If anything here fails, the portal talks
 // to Apps Script directly, exactly as before.
 const APPS = "https://script.google.com/macros/s/AKfycbyXfGhkw1ClKhTPCar8ZsOjcPztJA4rVSXvnFUQ8IM5S0x6xQpGHIVui6Ykbf-GOIoa/exec";
-const READS = new Set(["portalData", "dashboard", "analytics", "payoutsData", "booksData", "leadsData", "sourcingData", "reviewsData", "settingsData", "taxData", "safetyData"]);
+const READS = new Set(["portalData", "dashboard", "analytics", "payoutsData", "booksData", "leadsData", "sourcingData", "reviewsData", "settingsData", "taxData", "safetyData", "calcWatch"]);
 const AFTER = {   // which copies to rebuild right after each kind of save
   saveWatch: ["portalData", "dashboard"], uploadPhoto: ["portalData"], reorderPhotos: ["portalData"], removePhoto: ["portalData"],
   logSale: ["portalData", "dashboard", "payoutsData"], updateSale: ["portalData", "dashboard", "payoutsData"],

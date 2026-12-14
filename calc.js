@@ -31,6 +31,7 @@ window.GFCalc = function (root, opts) {
 .gfc summary:before{content:"+ "}.gfc details[open]>summary:before{content:"\\2212 "}
 .gfc details .note{font-size:12.5px;color:var(--s);margin:6px 0 10px}
 .gfc-btn{border:1px solid var(--v);background:#fff;color:var(--n);border-radius:10px;padding:9px 14px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
+.gfc-wi{font-size:12.5px;color:var(--s);margin-top:6px;line-height:1.45}.gfc-wi b{color:var(--n)}
 .gfc-src{font-size:12px;color:var(--s);margin-top:10px}
 .gfc-hero{background:var(--n);color:#fff;border-radius:16px;padding:20px 22px}
 .gfc-hero .lab{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#B9C8DA}
@@ -120,7 +121,7 @@ window.GFCalc = function (root, opts) {
   // ---------- state ----------
   const SAVED = LS("gfcalc") || {};
   const S = Object.assign({mode: "sell", price: "", want: "", shipC: "", shipM: "75", misc: "", paid: "", tax: "", ad: "", stock: ""}, SAVED);
-  const W = (opts.watches || []).filter(w => w && w.stock && w.status !== "Sold" && !/return/i.test(w.status || ""));
+  const W = (opts.watches || []).filter(w => w && w.stock && w.status !== "Sold" && !/return|refund/i.test(w.status || ""));
 
   function fee(c, P, ship, taxPct, adPct) {
     if (P <= 0) return 0;
@@ -149,8 +150,8 @@ window.GFCalc = function (root, opts) {
   root.innerHTML = '<div class="gfc"><div class="gfc-top"><div><h2>Net calculator</h2><p class="sub">What you actually keep on every channel, after fees and shipping.</p></div>' +
     '<div class="gfc-mode" role="tablist"><button type="button" data-m="sell">Enter sale price</button><button type="button" data-m="want">Enter what I keep</button></div></div>' +
     '<div class="gfc-grid"><div class="gfc-in">' +
-    (W.length ? '<div class="gfc-f"><label for="gfc_w">Watch <span class="hint">(fills what you paid)</span></label><select id="gfc_w"><option value="">Any watch</option>' +
-      W.map(w => '<option value="' + esc(w.stock) + '"' + (w.stock === S.stock ? " selected" : "") + ">" + esc(w.stock + " \u00b7 " + [w.brand, w.model].filter(Boolean).join(" ")) + "</option>").join("") + "</select></div>" : "") +
+    (W.length ? '<div class="gfc-f"><label for="gfc_w">Watch <span class="hint">(fills the boxes)</span></label><select id="gfc_w"><option value="">Any watch</option>' +
+      W.map(w => '<option value="' + esc(w.stock) + '"' + (w.stock === S.stock ? " selected" : "") + ">" + esc(w.stock + " \u00b7 " + [w.brand, w.model].filter(Boolean).join(" ")) + "</option>").join("") + '</select><div class="gfc-wi" id="gfc_wi"></div></div>' : "") +
     '<div id="gfc_pricebox">' + money("price", "Sale price", "0", "", true) + '</div><div id="gfc_wantbox">' + money("want", "You want to keep", "0", "(after fees and shipping)", true) + "</div>" +
     money("paid", "What you paid", "0", "(for profit)") +
     '<div class="gfc-2">' + money("shipM", "Your shipping cost", "75") + money("shipC", "Shipping buyer pays", "0") + "</div>" +
@@ -224,9 +225,28 @@ window.GFCalc = function (root, opts) {
   });
   root.querySelectorAll(".gfc-mode button").forEach(b => b.onclick = () => { S.mode = b.dataset.m; draw(); });
   const ws = q("#gfc_w");
-  if (ws) ws.onchange = () => { S.stock = ws.value; const w = W.find(x => x.stock === ws.value); if (w && w.cost !== "" && w.cost != null) { S.paid = String(w.cost); q("#gfc_paid").value = comma(S.paid); } draw(); };
+  const setBox = (k, v) => { S[k] = v === "" || v == null ? "" : String(Math.round(v)); const e = q("#gfc_" + k); if (e) e.value = comma(S[k]); };
+  const wi = d => { const e = q("#gfc_wi"); if (!e) return; e.innerHTML = d; };
+  function pick(stock, fromUser) {
+    const w = W.find(x => x.stock === stock);
+    if (!w) { wi(""); return; }
+    if (fromUser && w.cost !== "" && w.cost != null) { setBox("paid", w.cost); setBox("want", w.cost * 1.05); }
+    wi("Looking up sold prices\u2026"); draw();
+    if (!opts.watchInfo) { wi(""); return; }
+    Promise.resolve().then(() => opts.watchInfo(stock)).then(d => {
+      if (S.stock !== stock || !d) return;
+      if (fromUser && d.cost !== "" && d.cost != null && !(w.cost > 0)) { setBox("paid", d.cost); setBox("want", d.cost * 1.05); }
+      if (d.exit > 0) {
+        if (fromUser) setBox("price", d.exit);
+        wi("Sale price is the <b>" + m0(d.exit) + "</b> sold-data exit (Grailzee, last 60 days: " + d.sales + " sales, " + esc(String(d.liq || "").toLowerCase()) + "). Keep target is what you paid + 5%.");
+      } else wi("No sold data for this reference yet, so type the sale price. Keep target is what you paid + 5%.");
+      draw();
+    }).catch(() => wi(""));
+  }
+  if (ws) ws.onchange = () => { S.stock = ws.value; pick(ws.value, true); };
+  if (ws && S.stock) pick(S.stock, false);
   q("#gfc_clear").onclick = () => { ["price", "want", "shipC", "misc", "paid", "tax", "ad", "stock"].forEach(k => S[k] = ""); S.shipM = "75";
-    root.querySelectorAll("input[data-k]").forEach(e => e.value = comma(S[e.dataset.k])); if (ws) ws.value = ""; draw(); };
+    root.querySelectorAll("input[data-k]").forEach(e => e.value = comma(S[e.dataset.k])); if (ws) ws.value = ""; wi(""); draw(); };
 
   drawRates(); draw();
   if (opts.rates) Promise.resolve().then(opts.rates).then(d => {
