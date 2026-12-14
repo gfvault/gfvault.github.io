@@ -50,6 +50,10 @@ button:active:not(:disabled),.card:active{transform:scale(.97);filter:brightness
 #askx{border:1px solid var(--silver);background:#fff;color:var(--navy);border-radius:10px;padding:8px 12px;font-weight:600;min-height:40px}
 .askq{display:flex;flex-direction:column;gap:8px;margin:14px 0}.aq{text-align:left;border:0;background:var(--ice);color:var(--navy);border-radius:10px;padding:13px 14px;font:600 14px Inter,Arial,sans-serif;min-height:46px}
 #askt{font:15px Inter,Arial,sans-serif;resize:vertical}
+.ibb{display:flex;gap:8px;margin-top:8px}.ibb .btn{width:auto;margin:0;padding:7px 12px;min-height:36px;font-size:13px;text-decoration:none;display:inline-flex;align-items:center}
+#asklog{display:flex;flex-direction:column;gap:10px;margin:6px 0 14px}.am{border-radius:12px;padding:11px 13px;font:14px/1.5 Inter,Arial,sans-serif;max-width:92%;overflow-wrap:anywhere}.am.me{align-self:flex-end;background:var(--navy);color:#fff}.am.ai{align-self:flex-start;background:var(--ice);color:var(--gun)}.am.wait{color:var(--slate)}
+.aacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.aact{border:1px solid var(--atl);background:#fff;color:var(--atl);border-radius:8px;padding:7px 10px;font:600 13px Inter,Arial,sans-serif;min-height:36px}.aact.ok{border-color:#BFD9C7;background:#E3F1E7;color:#1D5B33}
+.aalt{display:block;margin-top:10px;font-size:13px;color:var(--atl)}.amodel{font-size:11px;color:var(--slate);margin-top:6px}
 @media(max-width:860px){#askfab{right:14px;bottom:14px}}
 .site{display:table;margin-top:8px;border:1px solid #BFD9C7;background:#E3F1E7;color:#1D5B33;border-radius:8px;padding:6px 10px;font:600 12px Inter,Arial,sans-serif;min-height:32px}.site.off{background:#fff;border-color:var(--silver);color:var(--slate)}
 .live{background:#E3F1E7;color:#1D5B33;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:600;white-space:nowrap}
@@ -92,9 +96,9 @@ header{padding:16px 14px 0}header h1{font-size:22px}main{padding:12px 14px 40px}
 <div class="mainc"><header><div class="hd"><small id="pdate"></small><h1 id="ptitle">Dashboard</h1></div><div class="acts"><span id="live" class="live">Connecting…</span><small id="who"></small><button id="out" class="btn ghost" style="width:auto;margin:0">Sign out</button></div></header>
 <main id="view"><p class="muted">Loading…</p></main></div></div><button id="askfab" type="button" aria-label="Ask GF Vault assistant">Ask GF Vault</button>
 <div id="askdr" hidden><div class="askin"><div class="askhd"><div><small>Assistant</small><h2>Ask GF Vault</h2></div><button type="button" id="askx" aria-label="Close">Close</button></div>
-<p class="muted" id="askctx">Opens Claude with your sheet, your buy ladder and your templates, so it can do anything you would ask me in chat.</p>
-<div class="askq" id="askq"></div>
-<form id="askf"><label for="askt">Or ask anything</label><textarea id="askt" rows="4" placeholder="e.g. Price a Black Bay 58 79030N, full set, 2022, asking $3,100 on eBay"></textarea><button class="btn" type="submit">Ask in Claude</button></form>
+<p class="muted" id="askctx">Answers right here from your live sheet, listings and inbox.</p>
+<div class="askq" id="askq"></div><div id="asklog" aria-live="polite"></div>
+<form id="askf"><label for="askt">Ask anything</label><textarea id="askt" rows="3" placeholder="e.g. Price a Black Bay 58 79030N, full set, 2022, asking $3,100 on eBay"></textarea><button class="btn" type="submit">Ask</button><a class="aalt" id="askalt" href="#" target="_blank" rel="noopener">Open this in Claude instead ↗</a></form>
 </div></div><div id="msg"></div>
 <script>
 let D=null,VIEW='dash';
@@ -142,17 +146,31 @@ function askActs(){const w=CURW,a=[];
   a.push(['Should I drop the price?','My '+wtxt(w)+' is still in stock. Using sold data and my 21-day dealer deadline, should I drop the price, list it on more channels or wholesale it? Give the exact numbers.'])}
  a.push(['What needs me today','Look at my sheet and tell me what needs me today: deadlines, missing details, payouts, shipping, leads. Shortest list first.']);
  a.push(['Price a watch I found','I found a watch to buy. Ask me for the listing or link, then give the ladder and a short offer message.']);
- a.push(['Log a receipt or expense','I have a receipt or charge to log. Ask me for it (screenshot or details), then put it in the right tab.']);
+ a.push(['What came in from the sites','Go through my open inbox items from Grailzee, Chrono24 and eBay: what each one is, which watch, and what I should do. Offer a Done action for anything already handled.']);
  a.push(['How is the business doing','Give me a short read on GF Vault this month: profit, cash, payouts coming, what is selling fastest and one thing to do next.']);
  a.push(['Draft a message','Help me write a message to a buyer or seller. Ask me who and what about first. Keep it short and natural, and never say I am a dealer.']);
  return a}
-function askOpen(){const q=$('#askq');$('#askctx').textContent=CURW&&CURW.stock?'About '+CURW.brand+' '+CURW.model+' ('+CURW.stock+'). Opens Claude with your sheet, ladder and templates.':'Opens Claude with your sheet, your buy ladder and your templates, so it can do anything you would ask me in chat.';
+let AIH=[];
+const nl=t=>esc(t).split(String.fromCharCode(10)).join('<br>');
+const ACTN={setChannel:a=>[a.stock,a.site,a.state],setOnSite:a=>[a.stock,!!a.on],inboxDone:a=>[+a.row]};
+function askPaint(extra){const l=$('#asklog');$('#askq').hidden=AIH.length>0;l.innerHTML=AIH.map((m,i)=>'<div class="am '+(m.r==='me'?'me':'ai')+'">'+nl(m.t)+
+  (m.acts&&m.acts.length?'<div class="aacts">'+m.acts.map((a,j)=>'<button type="button" class="aact'+(a.done?' ok':'')+'" data-i="'+i+'" data-j="'+j+'"'+(a.done?' disabled':'')+'>'+(a.done?'✓ ':'')+esc(a.label||a.type)+'</button>').join('')+'</div>':'')+
+  (m.model?'<div class="amodel">'+esc(m.model)+'</div>':'')+'</div>').join('')+(extra||'');
+ l.querySelectorAll('.aact').forEach(b=>b.onclick=()=>{const a=AIH[+b.dataset.i].acts[+b.dataset.j];if(a.done||!ACTN[a.type])return;
+  call(a.type,...ACTN[a.type](a)).then(()=>{a.done=true;askPaint();toast('Done');if(VIEW==='dash')dash(true)}).catch(()=>{})});
+ const q=AIH.filter(m=>m.r==='me').slice(-1)[0];$('#askalt').href=askClaude(ASKPRE+(CURW&&CURW.stock?'(I am looking at my '+wtxt(CURW)+') ':'')+(q?q.t:''));
+ l.lastElementChild&&l.lastElementChild.scrollIntoView({block:'nearest'})}
+function askSend(t){t=String(t||'').trim();if(!t)return;AIH.push({r:'me',t:t});askPaint('<div class="am ai wait">Thinking…</div>');
+ call('aiAsk',AIH.map(m=>({r:m.r,t:m.t})),CURW&&CURW.stock||'').then(r=>{
+  if(r.setup){AIH.pop();askPaint('<div class="am ai">The built-in assistant turns on once your free Gemini key is added to the script settings. Until then, tap “Open this in Claude instead” below.</div>');$('#askalt').href=askClaude(ASKPRE+t);return}
+  AIH.push({r:'ai',t:r.reply||'(no answer)',acts:r.actions||[],model:r.model});askPaint()}).catch(e=>{AIH.pop();askPaint('<div class="am ai">'+esc(e.message||'Something went wrong.')+' You can also open it in Claude below.</div>');$('#askalt').href=askClaude(ASKPRE+t)})}
+function askOpen(){const q=$('#askq');$('#askctx').textContent=CURW&&CURW.stock?'About '+CURW.brand+' '+CURW.model+' ('+CURW.stock+'). Answers from your live sheet, listings and inbox.':'Answers right here from your live sheet, listings and inbox.';
  q.innerHTML=askActs().map((x,i)=>'<button type="button" class="aq" data-i="'+i+'">'+esc(x[0])+'</button>').join('');
- q.querySelectorAll('.aq').forEach(b=>b.onclick=()=>{window.open(askClaude(ASKPRE+askActs()[+b.dataset.i][1]),'_blank')});
- $('#askdr').hidden=false;setTimeout(()=>$('#askt').focus(),50)}
+ q.querySelectorAll('.aq').forEach(b=>b.onclick=()=>{const x=askActs()[+b.dataset.i];askSend(x[1])});
+ askPaint();$('#askdr').hidden=false;setTimeout(()=>$('#askt').focus(),50)}
 $('#askfab').onclick=askOpen;$('#askx').onclick=()=>{$('#askdr').hidden=true};
 $('#askdr').onclick=e=>{if(e.target.id==='askdr')$('#askdr').hidden=true};
-$('#askf').onsubmit=e=>{e.preventDefault();const t=$('#askt').value.trim();if(!t)return;window.open(askClaude(ASKPRE+(CURW&&CURW.stock?'(I am looking at my '+wtxt(CURW)+') ':'')+t),'_blank');$('#askt').value=''}
+$('#askf').onsubmit=e=>{e.preventDefault();const t=$('#askt').value;$('#askt').value='';askSend(CURW&&CURW.stock&&!AIH.length?'(Looking at '+wtxt(CURW)+') '+t:t)}
 let DASH=null,SYNCED=0;try{DASH=JSON.parse(localStorage.getItem('gfdash')||'null')}catch(e){}
 const CHS=['Not listed','Listed','Boosted','Sold'],CHC={'Not listed':'#EEF2F6;color:#56606C','Listed':'#E3F1E7;color:#1D5B33','Boosted':'#E3ECF8;color:#1A4F86','Sold':'#0A2148;color:#fff','Live':'#E3F1E7;color:#1D5B33','Live · Inquire':'#E3F1E7;color:#1D5B33','Coming soon':'#FFF3E6;color:#8A4B00'};
 const tag=s=>'<span class="tag" style="background:'+(CHC[s]||'#EEF2F6;color:#56606C')+'">'+esc(s)+'</span>';
@@ -163,7 +181,7 @@ setInterval(()=>{if(document.visibilityState!=='visible'||!D)return;const a=docu
 function dash(quiet){const v=$('#view');if(DASH)paintDash(DASH);else if(!quiet)v.innerHTML='<p class="muted">Loading dashboard…</p>';
  call('dashboard').then(d=>{DASH=d;synced();try{localStorage.setItem('gfdash',JSON.stringify(d))}catch(e){}if(VIEW==='dash')paintDash(d)}).catch(()=>{})}
 function paintDash(d){const v=$('#view'),M=d.months||[],mx=Math.max(1,...M.map(x=>Math.abs(x))),MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
- const needs=(d.needs||[]).map(n=>'<button class="need'+(n.hot?' hot':'')+'" data-s="'+esc(n.s)+'"><b>'+esc(n.t)+'</b><span>'+esc(n.d)+'</span></button>').join('')||'<p class="muted">Nothing needs you right now.</p>';
+ const needs=(d.needs||[]).map(n=>n.row?'<div class="need hot ibx"><b>'+esc(n.t)+'</b><span>'+esc(n.d)+'</span><span class="ibb"><a class="btn ghost" href="'+esc(n.link)+'" target="_blank" rel="noopener">Open email</a><button type="button" class="btn ghost ibd" data-r="'+esc(n.row)+'">Done</button></span></div>':'<button class="need'+(n.hot?' hot':'')+'" data-s="'+esc(n.s)+'"><b>'+esc(n.t)+'</b><span>'+esc(n.d)+'</span></button>').join('')||'<p class="muted">Nothing needs you right now.</p>';
  const when=x=>{const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];let m=String(x).match(/^[A-Za-z]{3} ([A-Za-z]{3}) ([0-9]{1,2}) [0-9]{4} ([0-9]{1,2}):([0-9]{2})/),mo;if(m)mo=m[1];else{m=String(x).match(/^[0-9]{4}-([0-9]{2})-([0-9]{2})[ T]([0-9]{2}):([0-9]{2})/);if(!m)return x;mo=MO[+m[1]-1]}const h=+m[3];return mo+' '+(+m[2])+', '+((h%12)||12)+':'+m[4]+(h<12?' AM':' PM')};
  const act=(d.act||[]).map(a=>'<div class="act"><span>'+esc(when(a.when))+'</span>'+esc(a.what)+'</div>').join('')||'<p class="muted">No changes logged yet.</p>';
  const rows=(d.inv||[]).map(w=>'<tr><td style="text-align:left"><b class="nm" data-s="'+esc(w.stock)+'">'+esc(w.name)+'</b><br><span class="muted">'+esc(w.stock+' · '+w.ref)+'</span></td><td>'+money(w.cost)+'</td><td>'+(Number(w.days)>=14?'<b style="color:#8A4B00">'+esc(w.days)+'</b>':esc(w.days))+'</td><td>'+tag(w.web)+'</td>'+
@@ -177,7 +195,8 @@ function paintDash(d){const v=$('#view'),M=d.months||[],mx=Math.max(1,...M.map(x
  '<h3 style="margin-top:16px">Where to sell</h3><table class="t"><tr><th>Platform</th><th>Sold</th><th>Sales</th><th>Profit</th><th>Margin</th><th>Days</th></tr>'+d.plat.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table>'+
  (d.insights.length?'<h3 style="margin-top:16px">Insights</h3>'+d.insights.map(i=>'<p class="muted">'+esc(i)+'</p>').join(''):'');
  v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.b)BKT=b.dataset.b;goTab(b.dataset.go)});
- v.querySelectorAll('.need,.nm').forEach(b=>b.onclick=()=>{const w=D&&D.watches.find(x=>x.stock===b.dataset.s);if(!w)return goTab('inv');VIEW='inv';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v==='inv'));heading();form(w)});
+ v.querySelectorAll('.ibd').forEach(b=>b.onclick=()=>{const r=+b.dataset.r;b.closest('.ibx').remove();if(DASH)DASH.needs=(DASH.needs||[]).filter(n=>n.row!==r);call('inboxDone',r).catch(()=>dash(true))});
+ v.querySelectorAll('button.need,.nm').forEach(b=>b.onclick=()=>{const w=D&&D.watches.find(x=>x.stock===b.dataset.s);if(!w)return goTab('inv');VIEW='inv';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v==='inv'));heading();form(w)});
  v.querySelectorAll('.chb').forEach(b=>b.onclick=()=>{const old=b.dataset.v,nv=CHS[(CHS.indexOf(old)+1)%CHS.length];b.dataset.v=nv;b.innerHTML=tag(nv);
   const w=(DASH.inv||[]).find(x=>x.stock===b.dataset.s);if(w)w[b.dataset.k]=nv;
   call('setChannel',b.dataset.s,b.dataset.k,nv).then(synced).catch(()=>{b.dataset.v=old;b.innerHTML=tag(old);if(w)w[b.dataset.k]=old})});
