@@ -3,7 +3,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Inter,"Inter Fallback",Arial,sans-serif;color:var(--gun);background:#fff;-webkit-font-smoothing:antialiased;line-height:1.55}
 a{color:var(--atl)}
-.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px clamp(16px,4vw,48px);background:rgba(255,255,255,.97);border-bottom:1px solid var(--ice)}
+.top{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px clamp(16px,4vw,48px);background:rgba(255,255,255,.97);border-bottom:1px solid var(--ice)}
 .brand,.flogo{display:inline-flex;align-items:center;gap:10px}.brand img,.flogo img{display:block}.brand .word{height:clamp(52px,7.9vw,96px)}.flogo .dial{height:54px;width:54px}.flogo .word{height:30px}
 nav{display:flex;gap:2px}
 nav a{padding:8px 13px;border-radius:999px;text-decoration:none;color:var(--slate);font-weight:600;font-size:14px;white-space:nowrap}
