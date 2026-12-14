@@ -154,7 +154,7 @@ function heading(){const b=document.querySelector('.tabs button[data-v="'+VIEW+'
  t.textContent=VIEW==='dash'?(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Griffin':(b?b.textContent:'')}
 function render(){if(!D)return;const v=$('#view');heading();
  if(VIEW==='dash')return dash();
- if(VIEW==='calc'){v.innerHTML='<div id="netcalc" class="sheetbox"></div>';const go=()=>window.GFCalc($('#netcalc'));if(window.GFCalc)return go();const sc=document.createElement('script');sc.src='calc.js';sc.onload=go;document.head.appendChild(sc);return}
+ if(VIEW==='calc'){v.innerHTML='<div id="netcalc" class="sheetbox"></div>';const go=()=>window.GFCalc($('#netcalc'));if(window.GFCalc)return go();const sc=document.createElement('script');sc.src='calc.js?v=695';sc.onload=go;document.head.appendChild(sc);return}
  if(VIEW==='books')return books();
  if(VIEW==='leads')return leadsView();
  if(VIEW==='rev')return revView();

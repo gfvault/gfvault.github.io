@@ -1,7 +1,7 @@
 // Founders net calculator: what each sales channel leaves you. Loaded only when the Founders view opens it. Rates checked Dec 2, 2026; every rate is editable on screen.
 window.GFCalc = function (root) {
   if (root.dataset.on) return; root.dataset.on = "1";
-  const FEE0 = {ebay1: 15, ebay2: 6.5, ebay3: 3, ebayOrder: 0.4, c24p: 6.5, c24d: 5, gz: 49, fb: 10, fbmin: 0.8, pp: 3.49, ppfix: 0.49};
+  const FEE0 = {ebay1: 15, ebay2: 6.5, ebay3: 3, ebayOrder: 0.4, c24p: 6.95, c24d: 5, gz: 49, fb: 10, fbmin: 0.8, pp: 3.49, ppfix: 0.49};
   const FEE = Object.assign({}, FEE0), IN = {price: "", shipC: "", shipM: "", misc: "", paid: "", tax: "", ad: ""};
   const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
   const m2 = n => (n < 0 ? "-" : "") + "$" + Math.abs(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
