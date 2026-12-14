@@ -1,52 +1,236 @@
-// Founders net calculator: what each sales channel leaves you. Loaded only when the Founders view opens it. Rates checked Dec 2, 2026; every rate is editable on screen.
-window.GFCalc = function (root) {
+// Founders net calculator (Dec 14, 2026 redesign). Loaded only when the portal's Net calculator tab opens.
+// Rates come from the Settings tab (opts.rates), cached on this device; the built-in rates below are only a fallback.
+window.GFCalc = function (root, opts) {
+  opts = opts || {};
   if (root.dataset.on) return; root.dataset.on = "1";
-  const FEE0 = {ebay1: 15, ebay2: 6.5, ebay3: 3, ebayOrder: 0.4, c24p: 6.95, c24d: 5, gz: 49, fb: 10, fbmin: 0.8, pp: 3.49, ppfix: 0.49};
-  const FEE = Object.assign({}, FEE0), IN = {price: "", shipC: "", shipM: "", misc: "", paid: "", tax: "", ad: ""};
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
-  const m2 = n => (n < 0 ? "-" : "") + "$" + Math.abs(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
-  const inp = (id, lab, ph, pre) => '<div><label for="' + (pre || "") + id + '">' + lab + '</label><input id="' + (pre || "") + id + '" inputmode="decimal" type="number" step="any" min="0" placeholder="' + ph + '" value="' + esc(pre ? FEE[id] : IN[id]) + '"></div>';
-  const rate = (id, lab) => inp(id, lab, "", "r_");
-  root.innerHTML = '<div class="nc"><h2>Net calculator</h2><p class="nm">Enter the sale price and your costs to see what you keep on each channel, best first.</p>' +
-    '<div class="g2">' + inp("price", "Sale price ($)", "0") + inp("shipC", "Shipping charged to buyer ($)", "0") + '</div>' +
-    '<div class="g2">' + inp("shipM", "Your shipping cost, FedEx insured ($)", "0") + inp("misc", "Misc ($)", "packaging, wire fee") + '</div>' +
-    '<div class="g2">' + inp("paid", "What you paid, for profit (optional)", "0") + inp("tax", "Buyer sales tax % (optional)", "0") + '</div>' +
-    '<details><summary>Fee rates (tap to edit)</summary><p class="nm">Checked Dec 2, 2026 from each site\'s published fee page. Change a rate here if a site changes it.</p>' +
-    '<div class="g2">' + rate("ebay1", "eBay % up to $1,000") + rate("ebay2", "eBay % from $1,000 to $7,500") + '</div>' +
-    '<div class="g2">' + rate("ebay3", "eBay % above $7,500") + rate("ebayOrder", "eBay per-order fee ($)") + '</div>' +
-    '<div class="g2">' + inp("ad", "eBay promoted listing % (optional)", "0") + rate("c24p", "Chrono24 private-seller %") + '</div>' +
-    '<div class="g2">' + rate("c24d", "Chrono24 dealer %") + rate("gz", "Grailzee flat fee ($)") + '</div>' +
-    '<div class="g2">' + rate("fb", "Facebook shipped %") + rate("fbmin", "Facebook minimum ($)") + '</div>' +
-    '<div class="g2">' + rate("pp", "PayPal %") + rate("ppfix", "PayPal fixed fee ($)") + '</div>' +
-    '<button type="button" class="nb" id="nc_reset">Reset rates</button></details><div id="nc_out"></div></div>';
+
+  // ---------- styles (self-contained so the portal needs nothing else) ----------
+  if (!document.getElementById("gfc-css")) {
+    const st = document.createElement("style"); st.id = "gfc-css";
+    st.textContent = `
+.gfc{--n:#0A2148;--a:#1A4F86;--s:#667484;--g:#353E4A;--v:#C4CDD6;--i:#EEF2F6;--ok:#1D7A46;--bad:#B3261E;color:var(--g);font-family:Inter,system-ui,sans-serif}
+.gfc *{box-sizing:border-box}
+.gfc-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px}
+.gfc h2{margin:0;font-size:24px;color:var(--n);letter-spacing:-.01em}.gfc .sub{margin:4px 0 0;color:var(--s);font-size:14px}
+.gfc-mode{display:inline-flex;background:var(--i);border-radius:999px;padding:4px}
+.gfc-mode button{border:0;background:none;font:600 14px Inter,system-ui,sans-serif;color:var(--s);padding:9px 16px;border-radius:999px;cursor:pointer}
+.gfc-mode button.on{background:#fff;color:var(--n);box-shadow:0 1px 3px rgba(10,33,72,.15)}
+.gfc-grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:start}
+.gfc-in{background:#F7F9FB;border-radius:14px;padding:18px;position:sticky;top:12px}
+.gfc-f{margin-bottom:12px}.gfc-f label{display:block;font-size:12.5px;font-weight:700;color:var(--n);margin-bottom:5px}
+.gfc-f .hint{font-weight:500;color:var(--s)}
+.gfc-m{position:relative}.gfc-m span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--s);font-weight:600;pointer-events:none}
+.gfc-m.pct span{left:auto;right:12px}
+.gfc input,.gfc select{width:100%;font:500 16px Inter,system-ui,sans-serif;padding:11px 12px 11px 26px;border:1px solid var(--v);border-radius:10px;background:#fff;color:var(--g);outline:0}
+.gfc .pct input{padding:11px 28px 11px 12px}.gfc select{padding-left:12px}
+.gfc input:focus,.gfc select:focus{border-color:var(--a);box-shadow:0 0 0 3px rgba(26,79,134,.15)}
+.gfc-big input{font-size:24px;font-weight:700;color:var(--n);padding:13px 12px 13px 30px}.gfc-big .gfc-m span{font-size:22px}
+.gfc-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gfc details{border-top:1px solid #E1E7EE;margin-top:6px;padding-top:10px}
+.gfc summary{cursor:pointer;font-weight:700;color:var(--a);font-size:13.5px;list-style:none;padding:4px 0}.gfc summary::-webkit-details-marker{display:none}
+.gfc summary:before{content:"+ "}.gfc details[open]>summary:before{content:"\\2212 "}
+.gfc details .note{font-size:12.5px;color:var(--s);margin:6px 0 10px}
+.gfc-btn{border:1px solid var(--v);background:#fff;color:var(--n);border-radius:10px;padding:9px 14px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
+.gfc-src{font-size:12px;color:var(--s);margin-top:10px}
+.gfc-hero{background:var(--n);color:#fff;border-radius:16px;padding:20px 22px}
+.gfc-hero .lab{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#B9C8DA}
+.gfc-hero .ch{font-size:17px;font-weight:600;margin-top:2px}
+.gfc-hero .row{display:flex;flex-wrap:wrap;gap:18px 34px;margin-top:14px}
+.gfc-hero .k{font-size:12.5px;color:#B9C8DA}.gfc-hero .v{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.gfc-hero .v.sm{font-size:24px}.gfc-hero .v.neg{color:#FFB4AB}.gfc-hero .v.pos{color:#9BE3B5}
+.gfc-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:18px;background:rgba(255,255,255,.12)}
+.gfc-bar i{display:block;height:100%}
+.gfc-leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:12.5px;color:#DCE4EE}
+.gfc-leg b{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:0}
+.gfc-h3{font-size:13px;font-weight:700;color:var(--n);text-transform:uppercase;letter-spacing:.06em;margin:22px 0 8px}
+.gfc-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.gfc-tbl th{text-align:right;font-size:11.5px;font-weight:700;color:var(--s);text-transform:uppercase;letter-spacing:.04em;padding:8px 10px;border-bottom:1px solid #E1E7EE;white-space:nowrap}
+.gfc-tbl th:first-child,.gfc-tbl td:first-child{text-align:left}
+.gfc-tbl td{text-align:right;padding:11px 10px;border-bottom:1px solid #EEF2F6;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gfc-tbl td:first-child{white-space:normal;min-width:170px}
+.gfc-tbl tr.best td{background:#F2F7FC}
+.gfc-tbl .nm{font-weight:700;color:var(--n)}.gfc-tbl .tag{display:inline-block;font-size:10.5px;font-weight:700;background:var(--n);color:#fff;border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:1px}
+.gfc-tbl .nt{display:block;font-size:12px;color:var(--s);margin-top:3px;font-weight:400}
+.gfc-tbl .meter{display:block;height:5px;border-radius:3px;background:var(--i);margin-top:7px;overflow:hidden}.gfc-tbl .meter i{display:block;height:100%;background:var(--a)}
+.gfc-tbl .keep{font-weight:800;color:var(--n);font-size:15.5px}.gfc-tbl .diff{color:var(--s);font-size:12.5px}
+.gfc .neg{color:var(--bad)!important}.gfc .pos{color:var(--ok)}
+.gfc-empty{border:1px dashed var(--v);border-radius:16px;padding:40px 20px;text-align:center;color:var(--s)}
+.gfc-empty b{display:block;color:var(--n);font-size:17px;margin-bottom:4px}
+.gfc-cards{display:none}
+@media(max-width:900px){.gfc-grid{grid-template-columns:minmax(0,1fr)}.gfc-in{position:static}}
+@media(max-width:640px){.gfc-tbl{display:none}.gfc-cards{display:block}
+ .gfc-card{border:1px solid #E1E7EE;border-radius:12px;padding:12px 14px;margin-bottom:8px;background:#fff}
+ .gfc-card.best{border-color:var(--a);box-shadow:0 0 0 1px var(--a)}
+ .gfc-card .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+ .gfc-card .nm{font-weight:700;color:var(--n)}.gfc-card .keep{font-weight:800;font-size:19px;color:var(--n);white-space:nowrap}
+ .gfc-card .meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--s);margin-top:4px}
+ .gfc-card .meter{height:5px;border-radius:3px;background:var(--i);margin-top:8px;overflow:hidden}.gfc-card .meter i{display:block;height:100%;background:var(--a)}
+ .gfc-hero .v{font-size:28px}.gfc-hero{padding:18px}.gfc-2{grid-template-columns:1fr 1fr}}
+`;
+    document.head.appendChild(st);
+  }
+
+  // ---------- helpers ----------
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+  const num = v => { const x = parseFloat(String(v == null ? "" : v).replace(/[$,%\s]/g, "")); return isNaN(x) ? 0 : x; };
+  const m0 = n => (n < 0 ? "\u2212" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("en-US");
+  const m2 = n => (n < 0 ? "\u2212" : "") + "$" + Math.abs(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const comma = v => { const x = num(v); if (!String(v).trim()) return ""; return x.toLocaleString("en-US", {maximumFractionDigits: 2}); };
+  const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+
+  // ---------- rates (Settings tab values as of Dec 14, 2026 are the fallback) ----------
+  const FALLBACK = {
+    plat: [
+      {name: "eBay", fee: "15%", t2: "6.5%", t3: "3%", e1: "1000", e2: "7500", flat: "0.40", ship: "Yes"},
+      {name: "Chrono24", fee: "6.95%", flat: "", ship: "No"},
+      {name: "Grailzee", fee: "0%", flat: "149", ship: "No"},
+      {name: "Bezel", fee: "12%", flat: "0", ship: "No"},
+      {name: "Facebook Checkout (shipped)", fee: "10%", flat: "0", ship: "Yes"},
+      {name: "Dealer Direct", fee: "0%", flat: "0", ship: "No"}
+    ],
+    pay: [{name: "PayPal G&S \u2013 I pay the fee", fee: "2.99%", fixed: "0.49"}]
+  };
+  let RATES = LS("gfcalc_rates") || FALLBACK, SRC = LS("gfcalc_rates") ? "saved" : "built-in";
+  const MINS = {bezel: 225};   // minimum commission Bezel charges (Settings notes)
+  const NOTES = {
+    ebay: "Tiered fee on price + shipping + sales tax, plus $0.40 per order.",
+    chrono24: "Fee on the item price. Escrow included.",
+    grailzee: "Flat fee only if it sells. Buyer pays their own 5%. Final sale.",
+    bezel: "Seller-level rate, $225 minimum commission.",
+    facebook: "Meta checkout on shipped sales: fee on price + shipping.",
+    paypal: "Reddit, forums or Instagram with you paying the PayPal fee.",
+    direct: "Dealer wire, Zelle, Reddit, forums, Instagram or local. No fee."
+  };
+  const key = n => /ebay/i.test(n) ? "ebay" : /chrono/i.test(n) ? "chrono24" : /grailzee/i.test(n) ? "grailzee" : /bezel/i.test(n) ? "bezel" : /facebook/i.test(n) ? "facebook" : "";
+
+  function channels() {
+    const out = [];
+    (RATES.plat || []).forEach(p => {
+      const k = key(p.name); if (!k) return;              // fee-free platforms are grouped into "Direct" below
+      if (k === "facebook" && !/ship|checkout/i.test(p.name)) return;
+      out.push({k: k, name: p.name.replace(/ \(shipped\)/, ", shipped"), pct: num(p.fee), t2: num(p.t2), t3: num(p.t3), e1: num(p.e1) || 1e12, e2: num(p.e2) || 1e12,
+        flat: num(p.flat), onShip: /^y/i.test(p.ship || ""), min: MINS[k] || 0, note: NOTES[k]});
+    });
+    const pp = (RATES.pay || []).find(x => /paypal/i.test(x.name) && /i pay/i.test(x.name));
+    if (pp) out.push({k: "paypal", name: "PayPal G&S (you pay fee)", pct: num(pp.fee), flat: num(pp.fixed), onShip: true, payFee: true, note: NOTES.paypal});
+    out.push({k: "direct", name: "Direct: wire / Zelle", pct: 0, flat: 0, onShip: false, note: NOTES.direct});
+    return out;
+  }
+
+  // ---------- state ----------
+  const SAVED = LS("gfcalc") || {};
+  const S = Object.assign({mode: "sell", price: "", want: "", shipC: "", shipM: "75", misc: "", paid: "", tax: "", ad: "", stock: ""}, SAVED);
+  const W = (opts.watches || []).filter(w => w && w.stock && w.status !== "Sold" && !/return/i.test(w.status || ""));
+
+  function fee(c, P, ship, taxPct, adPct) {
+    if (P <= 0) return 0;
+    const base = c.onShip ? P + ship : P, taxed = c.k === "ebay" || c.k === "facebook" ? base * (1 + taxPct / 100) : base;
+    let f;
+    if (c.t2 || c.t3) f = Math.min(taxed, c.e1) * c.pct / 100 + Math.max(0, Math.min(taxed, c.e2) - c.e1) * (c.t2 || c.pct) / 100 + Math.max(0, taxed - c.e2) * (c.t3 || c.t2 || c.pct) / 100;
+    else f = taxed * c.pct / 100;
+    f += c.flat; if (c.k === "ebay") f += (P + ship) * adPct / 100;
+    return Math.max(f, c.min || 0);
+  }
+  function netAt(c, P) {
+    const ship = num(S.shipC);
+    return P + ship - fee(c, P, ship, num(S.tax), num(S.ad)) - num(S.shipM) - num(S.misc);
+  }
+  function priceFor(c, target) {      // smallest list price that leaves `target` in your pocket
+    let lo = 0, hi = Math.max(1000, target * 3);
+    while (netAt(c, hi) < target && hi < 1e8) hi *= 2;
+    for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (netAt(c, mid) >= target) hi = mid; else lo = mid; }
+    return Math.ceil(hi);
+  }
+
+  // ---------- layout ----------
+  const money = (id, lab, ph, hint, big) => '<div class="gfc-f' + (big ? " gfc-big" : "") + '"><label for="gfc_' + id + '">' + lab + (hint ? ' <span class="hint">' + hint + "</span>" : "") + '</label><div class="gfc-m"><span>$</span><input id="gfc_' + id + '" data-k="' + id + '" inputmode="decimal" autocomplete="off" placeholder="' + ph + '" value="' + esc(comma(S[id])) + '"></div></div>';
+  const pct = (id, lab, hint) => '<div class="gfc-f"><label for="gfc_' + id + '">' + lab + (hint ? ' <span class="hint">' + hint + "</span>" : "") + '</label><div class="gfc-m pct"><span>%</span><input id="gfc_' + id + '" data-k="' + id + '" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(S[id]) + '"></div></div>';
+
+  root.innerHTML = '<div class="gfc"><div class="gfc-top"><div><h2>Net calculator</h2><p class="sub">What you actually keep on every channel, after fees and shipping.</p></div>' +
+    '<div class="gfc-mode" role="tablist"><button type="button" data-m="sell">Enter sale price</button><button type="button" data-m="want">Enter what I keep</button></div></div>' +
+    '<div class="gfc-grid"><div class="gfc-in">' +
+    (W.length ? '<div class="gfc-f"><label for="gfc_w">Watch <span class="hint">(fills what you paid)</span></label><select id="gfc_w"><option value="">Any watch</option>' +
+      W.map(w => '<option value="' + esc(w.stock) + '"' + (w.stock === S.stock ? " selected" : "") + ">" + esc(w.stock + " \u00b7 " + [w.brand, w.model].filter(Boolean).join(" ")) + "</option>").join("") + "</select></div>" : "") +
+    '<div id="gfc_pricebox">' + money("price", "Sale price", "0", "", true) + '</div><div id="gfc_wantbox">' + money("want", "You want to keep", "0", "(after fees and shipping)", true) + "</div>" +
+    money("paid", "What you paid", "0", "(for profit)") +
+    '<div class="gfc-2">' + money("shipM", "Your shipping cost", "75") + money("shipC", "Shipping buyer pays", "0") + "</div>" +
+    '<details><summary>More options</summary><div class="gfc-2">' + money("misc", "Other costs", "0", "") + pct("tax", "Buyer sales tax", "") + "</div>" + pct("ad", "eBay promoted listing", "(if used)") +
+    '<p class="note">eBay and Facebook charge their fee on the sales tax too, so it lowers what you keep there.</p></details>' +
+    '<details><summary>Fee rates used</summary><div id="gfc_rates"></div><p class="note">These come from the Settings tab. Change a rate there and it shows up here.</p></details>' +
+    '<div style="margin-top:12px"><button type="button" class="gfc-btn" id="gfc_clear">Clear</button></div>' +
+    '</div><div id="gfc_out" aria-live="polite"></div></div></div>';
+
   const q = s => root.querySelector(s);
-  function calc() {
-    const n = k => { const x = parseFloat(IN[k]); return isNaN(x) ? 0 : x; }, r = k => { const x = parseFloat(FEE[k]); return isNaN(x) ? 0 : x; };
-    const P = n("price"), S = n("shipC"), SM = n("shipM"), M = n("misc"), paid = n("paid"), G = P + S, T = G * n("tax") / 100, ad = n("ad") / 100;
-    const eb = B => B <= 0 ? 0 : Math.min(B, 1000) * r("ebay1") / 100 + Math.max(0, Math.min(B, 7500) - 1000) * r("ebay2") / 100 + Math.max(0, B - 7500) * r("ebay3") / 100 + (B > 10 ? r("ebayOrder") : 0.3);
-    const rows = [
-      {n: "eBay", note: "Fee is charged on price + shipping + sales tax. Tiered: the top rate on the first $1,000, lower above.", gross: G, fee: eb(G + T) + G * ad},
-      {n: "Chrono24, private-seller rate", note: "Charged on price + shipping. Escrow included, no listing fee.", gross: G, fee: G * r("c24p") / 100},
-      {n: "Chrono24, dealer rate", note: "Your own dealer percentage (edit under Fee rates). Monthly subscription not included.", gross: G, fee: G * r("c24d") / 100},
-      {n: "Grailzee", note: "Flat fee only if it sells. The buyer pays a separate 5% and the shipping from the authenticator. Final sale. You pay to ship it to the authenticator.", gross: P, fee: P > 0 ? r("gz") : 0},
-      {n: "Facebook Marketplace, shipped", note: "Fee on price + shipping + sales tax, with a minimum. Local meet-ups are free.", gross: G, fee: G > 0 ? Math.max(r("fbmin"), (G + T) * r("fb") / 100) : 0},
-      {n: "Reddit, forums, Instagram: PayPal Goods & Services", note: "PayPal's fee is on the total received, including shipping. Many sellers pass it to the buyer, which makes it the same as Zelle.", gross: G, fee: G > 0 ? G * r("pp") / 100 + r("ppfix") : 0},
-      {n: "Reddit, forums, Instagram: Zelle or wire", note: "No fee. Bank wire fees, if any, go in Misc.", gross: G, fee: 0}
-    ];
-    rows.forEach(x => { x.net = x.gross - x.fee - (P > 0 ? SM + M : 0); x.profit = paid > 0 ? x.net - paid : null; });
-    rows.sort((a, b) => b.net - a.net);
-    return {rows: rows, P: P, cost: SM + M, paid: paid};
+
+  function drawRates() {
+    q("#gfc_rates").innerHTML = '<table class="gfc-tbl" style="display:table;font-size:13px"><tr><th>Channel</th><th>Fee</th><th>Flat</th></tr>' + channels().map(c =>
+      "<tr><td>" + esc(c.name) + "</td><td>" + (c.t2 ? c.pct + " / " + c.t2 + " / " + c.t3 + "%" : c.pct + "%") + "</td><td>" + (c.flat ? m2(c.flat) : c.min ? m0(c.min) + " min" : "\u2014") + "</td></tr>").join("") +
+      '</table><p class="gfc-src">' + (SRC === "live" ? "Live from Settings." : SRC === "saved" ? "Last saved copy from Settings." : "Built-in rates (Settings not loaded yet).") + "</p>";
   }
+
   function draw() {
-    ["price", "shipC", "shipM", "misc", "paid", "tax", "ad"].forEach(k => { IN[k] = q("#" + k).value; });
-    Object.keys(FEE0).forEach(k => { FEE[k] = q("#r_" + k).value; });
-    const c = calc(), o = q("#nc_out");
-    if (!(c.P > 0)) { o.innerHTML = '<p class="nm" style="margin-top:14px">Enter a sale price to compare channels.</p>'; return; }
-    o.innerHTML = '<div class="nchips"><span>Sale ' + m2(c.P) + '</span>' + (c.cost > 0 ? '<span>Your costs ' + m2(c.cost) + '</span>' : '') + (c.paid > 0 ? '<span>Paid ' + m2(c.paid) + '</span>' : '') + '</div>' +
-      c.rows.map((x, i) => '<div class="ncard' + (i === 0 ? " best" : "") + '"><div class="ncl"><b>' + esc(x.n) + (i === 0 ? ' <em>Best</em>' : '') + '</b><span>Fees ' + m2(x.fee) + (x.gross > 0 ? " (" + (x.fee / x.gross * 100).toFixed(1) + "%)" : "") + '</span><span>' + esc(x.note) + '</span></div>' +
-        '<div class="ncr"><b class="' + (x.net < 0 ? "neg" : "") + '">' + m2(x.net) + '</b><span>you keep</span>' + (x.profit === null ? "" : '<span>profit <i class="' + (x.profit < 0 ? "neg" : "") + '">' + m2(x.profit) + '</i></span>') + '</div></div>').join("");
+    root.querySelectorAll(".gfc-mode button").forEach(b => b.classList.toggle("on", b.dataset.m === S.mode));
+    q("#gfc_pricebox").hidden = S.mode !== "sell"; q("#gfc_wantbox").hidden = S.mode !== "want";
+    LS("gfcalc", S);
+    const o = q("#gfc_out"), paid = num(S.paid), costs = num(S.shipM) + num(S.misc);
+    const want = num(S.want), price = num(S.price);
+    if (S.mode === "sell" ? !(price > 0) : !(want > 0)) {
+      o.innerHTML = '<div class="gfc-empty"><b>' + (S.mode === "sell" ? "Type a sale price" : "Type what you want to keep") + "</b>" +
+        (S.mode === "sell" ? "Every channel is compared side by side, best first." : "You'll see the price to list at on each channel.") + "</div>";
+      return;
+    }
+    const rows = channels().map(c => {
+      const P = S.mode === "sell" ? price : priceFor(c, want), ship = num(S.shipC), f = fee(c, P, ship, num(S.tax), num(S.ad)), net = S.mode === "sell" ? P + ship - f - costs : Math.floor(P + ship - f - costs);
+      return {c: c, P: P, fee: f, net: net, profit: paid > 0 ? net - paid : null, fpct: P + ship > 0 ? f / (P + ship) * 100 : 0};
+    });
+    if (S.mode === "sell") rows.sort((a, b) => b.net - a.net); else rows.sort((a, b) => a.P - b.P);
+    const best = rows[0], maxV = Math.max.apply(null, rows.map(r => S.mode === "sell" ? r.net : r.P).concat([1]));
+
+    // hero: the best channel, with a split of where the money goes
+    const gross = best.P + num(S.shipC);
+    const segs = paid > 0
+      ? [["What you paid", Math.min(paid, gross), "#8FA6C1"], ["Fees", best.fee, "#E8A33D"], ["Shipping and other", costs, "#C4CDD6"], [best.profit >= 0 ? "Profit" : "Loss", Math.abs(best.profit), best.profit >= 0 ? "#4CC283" : "#E5484D"]]
+      : [["Fees", best.fee, "#E8A33D"], ["Shipping and other", costs, "#C4CDD6"], ["You keep", Math.max(0, best.net), "#4CC283"]];
+    const tot = segs.reduce((s, x) => s + x[1], 0) || 1;
+    let h = '<div class="gfc-hero"><div class="lab">' + (S.mode === "sell" ? "Best channel" : "Lowest price that gets you there") + '</div><div class="ch">' + esc(best.c.name) + "</div><div class=\"row\">";
+    if (S.mode === "want") h += '<div><div class="k">List at</div><div class="v">' + m0(best.P) + "</div></div>";
+    h += '<div><div class="k">You keep</div><div class="v' + (S.mode === "want" ? " sm" : "") + (best.net < 0 ? " neg" : "") + '">' + m0(best.net) + "</div></div>";
+    if (best.profit !== null) h += '<div><div class="k">Profit</div><div class="v sm ' + (best.profit < 0 ? "neg" : "pos") + '">' + m0(best.profit) + '</div></div><div><div class="k">Return on cost</div><div class="v sm">' + (best.profit / paid * 100).toFixed(1) + "%</div></div>";
+    h += '<div><div class="k">Fees</div><div class="v sm">' + m0(best.fee) + "</div></div></div>";
+    h += '<div class="gfc-bar">' + segs.filter(x => x[1] > 0).map(x => '<i style="width:' + (x[1] / tot * 100).toFixed(2) + "%;background:" + x[2] + '" title="' + esc(x[0]) + '"></i>').join("") + "</div>";
+    h += '<div class="gfc-leg">' + segs.filter(x => x[1] > 0).map(x => '<span><b style="background:' + x[2] + '"></b>' + esc(x[0]) + " " + m0(x[1]) + "</span>").join("") + "</div></div>";
+
+    // comparison table (desktop) and cards (phone)
+    h += '<div class="gfc-h3">' + (S.mode === "sell" ? "Every channel at " + m0(price) : "Price to list at to keep " + m0(want)) + "</div>";
+    const vs = r => r === best ? "" : S.mode === "sell" ? m0(r.net - best.net) + " vs best" : "+" + m0(r.P - best.P) + " vs best";
+    h += '<table class="gfc-tbl"><tr><th>Channel</th>' + (S.mode === "want" ? "<th>List at</th>" : "") + "<th>Fees</th><th>Fee %</th><th>You keep</th>" + (paid > 0 ? "<th>Profit</th>" : "") + "</tr>" +
+      rows.map((r, i) => '<tr class="' + (i ? "" : "best") + '"><td><span class="nm">' + esc(r.c.name) + "</span>" + (i ? "" : '<span class="tag">Best</span>') + '<span class="nt">' + esc(r.c.note) + '</span><span class="meter"><i style="width:' + Math.max(2, (S.mode === "sell" ? r.net / maxV : best.P / r.P) * 100).toFixed(1) + '%"></i></span></td>' +
+        (S.mode === "want" ? '<td class="keep">' + m0(r.P) + '<br><span class="diff">' + vs(r) + "</span></td>" : "") +
+        "<td>" + m2(r.fee) + "</td><td>" + r.fpct.toFixed(1) + '%</td><td><span class="keep' + (r.net < 0 ? " neg" : "") + '">' + m0(r.net) + "</span>" + (S.mode === "sell" ? '<br><span class="diff">' + vs(r) + "</span>" : "") + "</td>" +
+        (paid > 0 ? '<td class="' + (r.profit < 0 ? "neg" : "pos") + '" style="font-weight:700">' + m0(r.profit) + "</td>" : "") + "</tr>").join("") + "</table>";
+    h += '<div class="gfc-cards">' + rows.map((r, i) => '<div class="gfc-card' + (i ? "" : " best") + '"><div class="t"><span class="nm">' + esc(r.c.name) + (i ? "" : ' <span class="tag" style="font-size:10.5px;background:#0A2148;color:#fff;border-radius:999px;padding:2px 7px">Best</span>') + "</span>" +
+      '<span class="keep' + (r.net < 0 ? " neg" : "") + '">' + (S.mode === "want" ? m0(r.P) : m0(r.net)) + "</span></div>" +
+      '<div class="meta">' + (S.mode === "want" ? "<span>List at \u00b7 keep " + m0(r.net) + "</span>" : "<span>You keep</span>") + "<span>Fees " + m0(r.fee) + " (" + r.fpct.toFixed(1) + "%)</span>" +
+      (r.profit !== null ? '<span class="' + (r.profit < 0 ? "neg" : "pos") + '">Profit ' + m0(r.profit) + "</span>" : "") + (i ? "<span>" + vs(r) + "</span>" : "") + "</div>" +
+      '<div class="meta"><span>' + esc(r.c.note) + "</span></div></div>").join("") + "</div>";
+    o.innerHTML = h;
   }
-  root.querySelectorAll("input").forEach(e => e.addEventListener("input", draw));
-  q("#nc_reset").onclick = () => { Object.keys(FEE0).forEach(k => { FEE[k] = FEE0[k]; q("#r_" + k).value = FEE0[k]; }); draw(); };
-  draw();
+
+  // ---------- events ----------
+  root.querySelectorAll("input[data-k]").forEach(e => {
+    e.addEventListener("input", () => { S[e.dataset.k] = e.value.replace(/[^0-9.]/g, ""); draw(); });
+    e.addEventListener("blur", () => { if (!e.closest(".pct")) e.value = comma(S[e.dataset.k]); });
+    e.addEventListener("focus", () => { e.value = S[e.dataset.k] || ""; });
+  });
+  root.querySelectorAll(".gfc-mode button").forEach(b => b.onclick = () => { S.mode = b.dataset.m; draw(); });
+  const ws = q("#gfc_w");
+  if (ws) ws.onchange = () => { S.stock = ws.value; const w = W.find(x => x.stock === ws.value); if (w && w.cost !== "" && w.cost != null) { S.paid = String(w.cost); q("#gfc_paid").value = comma(S.paid); } draw(); };
+  q("#gfc_clear").onclick = () => { ["price", "want", "shipC", "misc", "paid", "tax", "ad", "stock"].forEach(k => S[k] = ""); S.shipM = "75";
+    root.querySelectorAll("input[data-k]").forEach(e => e.value = comma(S[e.dataset.k])); if (ws) ws.value = ""; draw(); };
+
+  drawRates(); draw();
+  if (opts.rates) Promise.resolve().then(opts.rates).then(d => {
+    if (!d || !d.plat || !d.plat.length) return;
+    RATES = {plat: d.plat, pay: d.pay || []}; SRC = "live"; LS("gfcalc_rates", RATES); drawRates(); draw();
+  }).catch(() => {});
 };
