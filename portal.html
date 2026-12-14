@@ -98,6 +98,25 @@ header .acts{display:flex;align-items:center;gap:10px}#out{display:none;border-r
 .ovnext{margin:14px 0;padding:12px 14px;border-left:4px solid var(--atl);background:#F7F9FB;border-radius:0 10px 10px 0;font-size:14px}.ovacts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.ovacts .btn{width:auto;margin:0;padding:11px 16px}
 .wpane .photos{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 textarea{min-height:110px;line-height:1.5;resize:vertical}textarea[name=description]{min-height:300px}
+.kxg{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:18px;margin-top:4px}
+.kxp{background:#fff;border-radius:16px;padding:18px 20px 20px;box-shadow:0 1px 2px rgba(10,33,72,.06);min-width:0}.kmoney{grid-column:1/-1}
+.kxp h4{margin:0 0 14px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--navy)}.kxp h4 small{font-weight:600;letter-spacing:.04em;color:var(--slate);text-transform:none;font-size:12px;margin-left:4px}
+.kxin{display:grid;grid-template-columns:minmax(190px,1fr) minmax(0,3fr);gap:12px}
+.kxc{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.kx{background:#F6F8FB;border-radius:12px;padding:14px 16px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.kx .kl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--slate);line-height:1.3;min-height:2.6em}
+.kx .kv{font-size:clamp(20px,1.9vw,26px);font-weight:800;color:var(--navy);letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.1}
+.kx .kv.neg{color:#B3261E}.kx .ks{font-size:12px;color:var(--slate)}
+.kx .kt{align-self:flex-start;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--ice);color:var(--navy)}.kx .kt.bad{background:#FDECEA;color:#B3261E}.kx .kt.ok{background:#E6F4EC;color:#1D7A46}
+.khero{background:var(--navy);justify-content:center;padding:20px}.khero .kl{color:#B9C8DA;min-height:0}.khero .kv{color:#fff;font-size:clamp(30px,3vw,40px)}.khero .ks{color:#B9C8DA}
+.kgoal{display:flex;flex-direction:column}.kgoal .gv{display:flex;align-items:baseline;gap:8px}.kgoal .gv b{font-size:44px;font-weight:800;color:var(--navy);letter-spacing:-.03em;line-height:1}.kgoal .gv span{color:var(--slate);font-weight:600}
+.gbar{height:12px;border-radius:6px;background:var(--ice);overflow:hidden;margin:14px 0 16px}.gbar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#1A4F86,#2E7BC4)}
+.kperf .kxc{display:flex;flex-wrap:wrap}.kperf .kxc .kx{flex:1 1 calc(33.33% - 12px);min-width:150px}
+.kmoney .kxc{grid-template-columns:repeat(6,minmax(0,1fr))}@media(max-width:1300px){.kmoney .kxc{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.kgoal .gls{margin-top:auto;display:flex;flex-direction:column}.kgoal .gg small{font-size:12px}
+.kgoal .gg{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:1px solid var(--ice);padding:10px 0;font-size:13px;color:var(--slate)}.kgoal .gg b.pos{color:#1D7A46}.kgoal .gg b{font-size:18px;font-weight:800;color:var(--navy);white-space:nowrap}.kgoal .gg b.neg{color:#B3261E}
+@media(max-width:1100px){.kxg{grid-template-columns:minmax(0,1fr)}.kxin{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.kmoney .kxc{grid-template-columns:repeat(2,minmax(0,1fr))}.kperf .kxc .kx{flex-basis:calc(50% - 10px);min-width:0}.kxp{padding:16px}.kxc{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kx{padding:12px}.kx .kv{font-size:20px}.kgoal .gv b{font-size:36px}}
 .g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;margin-top:18px;align-items:start}.g12>section{margin:0!important;min-width:0}.c12{grid-column:span 12}.c8{grid-column:span 8}.c6{grid-column:span 6}.c4{grid-column:span 4}@media(max-width:1100px){.c8,.c6,.c4{grid-column:span 12}}
 .g12 h3{margin:0 0 4px;font-size:17px}.g12 .sub{margin:0 0 14px;font-size:13px;color:var(--slate)}.cardx{background:#fff;border-radius:16px;padding:20px 22px;box-shadow:0 1px 2px rgba(10,33,72,.06)}.scrolly{max-height:430px;overflow-y:auto}
 .hbx{display:flex;flex-direction:column;gap:2px}.hbr{display:grid;grid-template-columns:minmax(80px,170px) 1fr minmax(70px,auto);gap:12px;align-items:center;padding:6px 0}.hbr .hl{font-size:14px;color:var(--gun);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hbr .ht{height:12px;background:var(--ice);border-radius:6px;overflow:hidden}.hbr .ht i{display:block;height:100%;border-radius:6px}.hbr b{text-align:right;font-size:14px;color:var(--navy)}.hbr small{grid-column:2/4;margin-top:-4px;font-size:12px;color:var(--slate)}
@@ -230,6 +249,31 @@ setInterval(liveTick,5000);
 setInterval(()=>{if(document.visibilityState!=='visible'||!D)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(VIEW==='dash')dash(true);else silentReload()},60000);
 function dash(quiet){const v=$('#view');if(DASH)paintDash(DASH);else if(!quiet)v.innerHTML='<p class="muted">Loading dashboard…</p>';
  call('dashboard').then(d=>{DASH=d;synced();setTimeout(prefetch,800);try{localStorage.setItem('gfdash',JSON.stringify(d))}catch(e){}if(VIEW==='dash')paintDash(d)}).catch(()=>{})}
+function kpiPanels(K){/* Dashboard numbers, grouped: Performance, Goal, Money. Labels come from the sheet; anything unknown lands in Money. */
+ const P=[],G=[],Mo=[];let goal=null,growth=null,hero=null;
+ const short=v=>{const s=String(v||'');const m=s.match(/^(-?)[$]([0-9,]+)[.][0-9]{2}$/);if(!m)return s;const n=Number(m[2].replace(/,/g,''));return n>=1000?m[1]+'$'+m[2]:s};
+ const neg=v=>/^-/.test(String(v));
+ K.forEach(k=>{const raw=String(k.label||''),ok=/✓/.test(raw),bad=/✗/.test(raw);let lab=raw.replace(/[✓✗]/g,'').trim(),sub='',tgt='';
+  const tm=lab.match(/[(]target ([^)]*)[)]/i);if(tm){tgt=tm[1];lab=lab.replace(tm[0],'').trim()}
+  const pm=lab.match(/[(]([^)]*)[)]/);if(pm){sub=pm[1];lab=lab.replace(pm[0],'').trim()}
+  lab=lab.replace(/^[+] */,'');
+  const o={lab:lab,sub:sub,tgt:tgt,ok:ok,bad:bad,v:short(k.value),neg:neg(k.value)};
+  if(/^progress to/i.test(lab)){goal=o;const gm=lab.match(/[$][0-9,]+/);o.goal=gm?gm[0]:'';return}
+  if(/^growth/i.test(lab)){growth=o;return}
+  if(/^net profit/i.test(lab)&&!hero){hero=o;return}
+  if(/sales|sold|avg|roi|days/i.test(lab)&&!/pending|cash|debt|asset/i.test(lab))P.push(o);else Mo.push(o)});
+ const cell=o=>'<div class="kx"><span class="kl">'+esc(o.lab)+'</span><b class="kv'+(o.neg?' neg':'')+'">'+esc(o.v)+'</b>'+
+  (o.tgt?'<span class="kt '+(o.bad?'bad':o.ok?'ok':'')+'">'+(o.bad?'Off target':o.ok?'On target':'Target')+' · '+esc(o.tgt)+'</span>':o.sub?'<span class="ks">'+esc(o.sub)+'</span>':'')+'</div>';
+ const ORD=['^cash$','payouts','watches at cost','^debt','net assets','cash if'],rk=o=>{const i=ORD.findIndex(r=>new RegExp(r,'i').test(o.lab));return i<0?99:i};Mo.sort((a,b)=>rk(a)-rk(b));
+ const num=s=>parseFloat(String(s).replace(/[^0-9.-]/g,''))||0,na=Mo.find(o=>/net assets/i.test(o.lab)),gN=goal?num(goal.goal):0;
+ const gl=(a,b,c)=>'<div class="gg"><span>'+a+'</span><b class="'+(c||'')+'">'+b+'</b></div>';
+ const pct=goal?Math.max(0,Math.min(100,parseFloat(String(goal.v).replace(/[^0-9.-]/g,''))||0)):0;
+ return '<div class="kxg">'+
+  '<section class="kxp kperf"><h4>Performance <small>this year</small></h4><div class="kxin">'+(hero?'<div class="kx khero"><span class="kl">'+esc(hero.lab)+'</span><b class="kv'+(hero.neg?' neg':'')+'">'+esc(hero.v)+'</b>'+(hero.sub?'<span class="ks">'+esc(hero.sub)+'</span>':'')+'</div>':'')+'<div class="kxc">'+P.map(cell).join('')+'</div></div></section>'+
+  (goal?'<section class="kxp kgoal"><h4>Goal</h4><div class="gv"><b>'+esc(goal.v)+'</b><span>of '+esc(goal.goal||'goal')+'</span></div><div class="gbar"><i style="width:'+pct+'%"></i></div><div class="gls">'+
+   (na?gl('Net assets now',esc(na.v),na.neg?'neg':''):'')+(na&&gN?gl('Still to go','$'+Math.max(0,Math.round(gN-num(na.v))).toLocaleString('en-US')):'')+
+   (growth?gl(esc(growth.lab)+(growth.sub?' <small>('+esc(growth.sub)+')</small>':''),esc(growth.v),growth.neg?'neg':'pos'):'')+'</div></section>':'')+
+  '<section class="kxp kmoney"><h4>Money <small>right now</small></h4><div class="kxc">'+Mo.map(cell).join('')+'</div></section></div>'}
 function paintDash(d){const v=$('#view'),M=d.months||[],mx=Math.max(1,...M.map(x=>Math.abs(x))),MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  const when=x=>{const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];let m=String(x).match(/^[A-Za-z]{3} ([A-Za-z]{3}) ([0-9]{1,2}) [0-9]{4} ([0-9]{1,2}):([0-9]{2})/),mo;if(m)mo=m[1];else{m=String(x).match(/^[0-9]{4}-([0-9]{2})-([0-9]{2})[ T]([0-9]{2}):([0-9]{2})/);if(!m)return x;mo=MO[+m[1]-1]}const h=+m[3];return mo+' '+(+m[2])+', '+((h%12)||12)+':'+m[4]+(h<12?' AM':' PM')};
  const NS=d.needs||[];
@@ -240,7 +284,7 @@ function paintDash(d){const v=$('#view'),M=d.months||[],mx=Math.max(1,...M.map(x
   ['grailzee','chrono24','ebay'].map(k=>'<td><button class="chb" data-s="'+esc(w.stock)+'" data-k="'+k+'" data-v="'+esc(w[k])+'" aria-label="'+esc(k+' status for '+w.stock+', tap to change')+'">'+tag(w[k])+'</button></td>').join('')+'</tr>').join('');
  const pl=(d.pl||[]).map(r=>'<div><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>').join('');
  const plat=(d.plat||[]).filter(r=>r[0]!=='All platforms');
- v.innerHTML=chips(d.alerts)+'<div class="kpis">'+d.kpis.map(k=>'<div class="kpi"><span>'+esc(k.label)+'</span><b>'+esc(k.value)+'</b></div>').join('')+'</div>'+
+ v.innerHTML=chips(d.alerts)+kpiPanels(d.kpis||[])+
  '<div class="g12"><section class="cardx c8"><h3>Needs you today'+(NS.length?' · '+NS.length:'')+'</h3><p class="sub">Check things off as you handle them. Add a note so you remember what you did.</p><div class="needs">'+needs+'</div></section>'+
  '<section class="cardx c4"><h3>Live activity</h3><p class="sub">Every change, newest first.</p><div class="scrolly">'+act+'</div></section>'+
  '<section class="cardx c12"><h3>Inventory on every channel</h3><p class="sub">Tap a Grailzee, Chrono24 or eBay tag to change it: Not listed, Listed, Boosted, Sold.</p><div style="overflow-x:auto"><table class="t ch"><tr><th>Watch</th><th>Cost</th><th>Days</th><th>Website</th><th>Grailzee</th><th>Chrono24</th><th>eBay</th></tr>'+(rows||'<tr><td colspan="7">No watches in stock.</td></tr>')+'</table></div></section>'+
