@@ -43,6 +43,16 @@ button:active:not(:disabled),.card:active{transform:scale(.97);filter:brightness
 @keyframes sp{to{transform:rotate(360deg)}}
 #bar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--atl);z-index:99;opacity:0}
 #bar.on{opacity:1;width:80%;transition:width 8s cubic-bezier(.1,.8,.2,1)}
+/* ---- Command Center v2 parts ---- */
+.site{display:table;margin-top:8px;border:1px solid #BFD9C7;background:#E3F1E7;color:#1D5B33;border-radius:8px;padding:6px 10px;font:600 12px Inter,Arial,sans-serif;min-height:32px}.site.off{background:#fff;border-color:var(--silver);color:var(--slate)}
+.live{background:#E3F1E7;color:#1D5B33;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:600;white-space:nowrap}
+.tag{display:inline-block;border-radius:6px;padding:4px 8px;font-size:12px;font-weight:600;white-space:nowrap}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px}.two h3{margin-top:0}
+.needs{display:flex;flex-direction:column;gap:8px}.need{display:block;width:100%;text-align:left;border:0;background:var(--ice);border-radius:10px;padding:12px;font:14px/1.45 Inter,Arial,sans-serif;color:var(--gun);cursor:pointer}.need b{display:block;color:var(--navy)}.need.hot{background:#FFF3E6}.need.hot b{color:#8A4B00}
+.act{padding:9px 0;border-bottom:1px solid var(--ice);font-size:14px;line-height:1.45}.act:last-child{border:0}.act span{display:block;font-size:12px;color:var(--slate)}
+table.ch td{text-align:left;white-space:nowrap}table.ch th{text-align:left}.chb{border:0;background:none;padding:6px 0;min-height:36px;cursor:pointer}.nm{cursor:pointer}
+.bars{display:grid;gap:10px;align-items:end;height:180px}.bars div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}.bars i{display:block;width:70%;border-radius:4px 4px 0 0}.bars span,.bars em{font-size:12px;font-style:normal;color:var(--slate)}
+@media(max-width:860px){header .acts{width:100%;justify-content:space-between}}
 /* ---- Command Center look (2026-12-13). Classic look kept at /portal-classic.html ---- */
 body{background:var(--ice)}
 .shell{display:flex;min-height:100vh}
@@ -72,7 +82,7 @@ header{padding:16px 14px 0}header h1{font-size:22px}main{padding:12px 14px 40px}
 <div class="shell"><aside class="side"><a class="logo" href="https://gfvaultco.com" target="_blank" rel="noopener"><img class="face" src="https://gfvaultco.com/assets/email-face.png" alt="GF Vault"><span class="wm"><img src="https://gfvaultco.com/assets/email-wordmark-white.png" alt="GF Vault"><span>Command Center</span></span></a>
 <div class="tabs"><button data-v="dash">Dashboard</button><button data-v="inv" class="on">Inventory</button><button data-v="add">+ Add watch</button><button data-v="sold">Sold</button><button data-v="pay">Payouts</button><button data-v="books">Books &amp; taxes</button><button data-v="src">Sourcing</button><button data-v="leads">Leads</button><button data-v="rev">Reviews</button></div>
 <div class="sync">Runs on your Google Sheet, backed up nightly.<br><a href="portal-classic.html">Switch to classic view</a></div></aside>
-<div class="mainc"><header><div class="hd"><small id="pdate"></small><h1 id="ptitle">Inventory</h1></div><div class="acts"><small id="who"></small><button id="out" class="btn ghost" style="width:auto;margin:0">Sign out</button></div></header>
+<div class="mainc"><header><div class="hd"><small id="pdate"></small><h1 id="ptitle">Inventory</h1></div><div class="acts"><span id="live" class="live">Connecting…</span><small id="who"></small><button id="out" class="btn ghost" style="width:auto;margin:0">Sign out</button></div></header>
 <main id="view"><p class="muted">Loading…</p></main></div></div><div id="msg"></div>
 <script>
 let D=null,VIEW='inv';
@@ -97,23 +107,47 @@ let TOUCH=false;document.addEventListener('pointerdown',()=>{TOUCH=true},true);d
 function show(d){D=d;$('#who').textContent=d.user;$('#out').style.display='inline-block';document.querySelector('.tabs').style.display='flex'}
 /* Instant open: paint the last copy of the data saved on this device right away, then refresh it in the background (re-paints only if you have not touched anything yet). */
 function boot(){let cached=false;try{const c=TOKEN&&JSON.parse(localStorage.getItem('gfd')||'null');if(c&&c.watches&&c.lists){show(c);render();cached=true}}catch(e){}
- return call('portalData').then(d=>{try{localStorage.setItem('gfd',JSON.stringify(d))}catch(e){}show(d);if(!cached||!TOUCH)render()}).catch(e=>{if(/LOCKED/.test(e.message))lock()})}
+ return call('portalData').then(d=>{synced();try{localStorage.setItem('gfd',JSON.stringify(d))}catch(e){}show(d);if(!cached||!TOUCH)render()}).catch(e=>{if(/LOCKED/.test(e.message))lock()})}
 function load(){return call('portalData').then(d=>{try{localStorage.setItem('gfd',JSON.stringify(d))}catch(e){}show(d);render()}).catch(e=>{if(/LOCKED/.test(e.message))lock()})}
 function lock(){D=null;try{localStorage.removeItem('gfd')}catch(e){}$('#out').style.display='none';document.querySelector('.tabs').style.display='none';$('#view').innerHTML='<div class="sheetbox" style="max-width:380px;margin:24px auto"><h3>Founder sign in</h3><p class="muted">GF Vault founders only.</p><form id="pw"><label>Email</label><input type="email" name="e" autocomplete="username" autocapitalize="none" required><label>Password</label><input type="password" name="p" autocomplete="current-password" required><button class="btn" type="submit">Sign in</button></form></div>';$('#pw').onsubmit=e=>{e.preventDefault();call('login',e.target.e.value,e.target.p.value).then(r=>{TOKEN=r.token;try{localStorage.setItem('gft',TOKEN)}catch(x){}load()}).catch(()=>{e.target.p.value=''})}}
 $('#out').onclick=()=>{call('logout').catch(()=>{});TOKEN='';try{localStorage.removeItem('gft')}catch(e){}lock()}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;VIEW=b.dataset.v;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));render()};
 const tw=(p,n)=>/=w[0-9]+$/.test(p)?p.split('=w')[0]+'=w'+n:p;   // ask Google for a smaller copy: lists load fast, full resolution stays on the site
+function siteTick(w){return w.status&&!/^In Stock$|^Sold$/.test(w.status)?'':'<button class="site'+(w.onsite===false?' off':'')+'" data-site="'+esc(w.stock)+'" aria-pressed="'+(w.onsite!==false)+'" aria-label="Show '+esc(w.stock)+' on the website">'+(w.onsite===false?'Hidden from site':'✓ On website')+'</button>'}
+function wireSite(v){v.querySelectorAll('.site').forEach(b=>b.onclick=e=>{e.stopPropagation();const w=D.watches.find(x=>x.stock===b.dataset.site);if(!w)return;const on=w.onsite===false;w.onsite=on;b.outerHTML=siteTick(w);wireSite(v);
+ call('setOnSite',w.stock,on).then(()=>toast(on?'Showing on the website':'Hidden from the website')).catch(()=>{w.onsite=!on;render()})})}
 function card(w){const img=w.photo_list[0]?'<img loading="lazy" decoding="async" src="'+esc(tw(w.photo_list[0],240))+'">':'<div class="ph">Image coming soon</div>';
  return '<div class="card" data-s="'+esc(w.stock)+'">'+img+'<div class="t"><b>'+esc(w.brand+' '+w.model)+'</b><span>'+esc(w.stock+' · '+w.ref)+'</span><br><span>'+
- (w.status==='Sold'?'Sold '+esc(w.sold)+' · '+money(w.sale)+' · profit '+money(w.profit):'Cost '+money(w.cost)+' · '+esc(w.days)+' days · '+w.photo_list.length+' photo(s)')+'</span></div><span class="pill '+(w.status==='Sold'?'sold':'')+'">'+esc(w.status||'')+'</span></div>'}
+ (w.status==='Sold'?'Sold '+esc(w.sold)+' · '+money(w.sale)+' · profit '+money(w.profit):'Cost '+money(w.cost)+' · '+esc(w.days)+' days · '+w.photo_list.length+' photo(s)')+'</span>'+siteTick(w)+'</div><span class="pill '+(w.status==='Sold'?'sold':'')+'">'+esc(w.status||'')+'</span></div>'}
 const askClaude=q=>'https://claude.ai/new?q='+encodeURIComponent(q);
-function dash(){const v=$('#view');v.innerHTML='<p class="muted">Loading dashboard…</p>';call('dashboard').then(d=>{
- v.innerHTML=chips(d.alerts)+(d.alert?'<div class="alert '+(/✓|all checks/i.test(d.alert)?'ok':'')+'">'+esc(d.alert)+'</div>':'')+'<h3>'+esc(d.period)+' at a glance</h3><div class="kpis">'+d.kpis.map(k=>'<div class="kpi"><span>'+esc(k.label)+'</span><b>'+esc(k.value)+'</b></div>').join('')+'</div>'+
+let DASH=null,SYNCED=0;try{DASH=JSON.parse(localStorage.getItem('gfdash')||'null')}catch(e){}
+const CHS=['Not listed','Listed','Boosted','Sold'],CHC={'Not listed':'#EEF2F6;color:#56606C','Listed':'#E3F1E7;color:#1D5B33','Boosted':'#E3ECF8;color:#1A4F86','Sold':'#0A2148;color:#fff','Live':'#E3F1E7;color:#1D5B33','Live · Inquire':'#E3F1E7;color:#1D5B33','Coming soon':'#FFF3E6;color:#8A4B00'};
+const tag=s=>'<span class="tag" style="background:'+(CHC[s]||'#EEF2F6;color:#56606C')+'">'+esc(s)+'</span>';
+function synced(){SYNCED=Date.now();liveTick()}
+function liveTick(){const l=$('#live');if(!l)return;if(!SYNCED){l.textContent='Connecting…';return}const s=Math.round((Date.now()-SYNCED)/1000);l.textContent='Live · synced '+(s<60?s+' s':Math.round(s/60)+' min')+' ago'}
+setInterval(liveTick,5000);
+setInterval(()=>{if(document.visibilityState!=='visible'||!D)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(VIEW==='dash')dash(true);else silentReload()},60000);
+function dash(quiet){const v=$('#view');if(DASH)paintDash(DASH);else if(!quiet)v.innerHTML='<p class="muted">Loading dashboard…</p>';
+ call('dashboard').then(d=>{DASH=d;synced();try{localStorage.setItem('gfdash',JSON.stringify(d))}catch(e){}if(VIEW==='dash')paintDash(d)}).catch(()=>{})}
+function paintDash(d){const v=$('#view'),M=d.months||[],mx=Math.max(1,...M.map(x=>Math.abs(x))),MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ const needs=(d.needs||[]).map(n=>'<button class="need'+(n.hot?' hot':'')+'" data-s="'+esc(n.s)+'"><b>'+esc(n.t)+'</b><span>'+esc(n.d)+'</span></button>').join('')||'<p class="muted">Nothing needs you right now.</p>';
+ const act=(d.act||[]).map(a=>'<div class="act"><span>'+esc(a.when)+'</span>'+esc(a.what)+'</div>').join('')||'<p class="muted">No changes logged yet.</p>';
+ const rows=(d.inv||[]).map(w=>'<tr><td style="text-align:left"><b class="nm" data-s="'+esc(w.stock)+'">'+esc(w.name)+'</b><br><span class="muted">'+esc(w.stock+' · '+w.ref)+'</span></td><td>'+money(w.cost)+'</td><td>'+(Number(w.days)>=14?'<b style="color:#8A4B00">'+esc(w.days)+'</b>':esc(w.days))+'</td><td>'+tag(w.web)+'</td>'+
+  ['grailzee','chrono24','ebay'].map(k=>'<td><button class="chb" data-s="'+esc(w.stock)+'" data-k="'+k+'" data-v="'+esc(w[k])+'" aria-label="'+esc(k+' status for '+w.stock+', tap to change')+'">'+tag(w[k])+'</button></td>').join('')+'</tr>').join('');
+ v.innerHTML=chips(d.alerts)+'<div class="kpis">'+d.kpis.slice(0,4).map(k=>'<div class="kpi"><span>'+esc(k.label)+'</span><b>'+esc(k.value)+'</b></div>').join('')+'</div>'+
+ '<div class="two"><section class="sheetbox"><h3>Needs you today</h3><div class="needs">'+needs+'</div></section><section class="sheetbox"><h3>Live activity</h3>'+act+'</section></div>'+
+ '<section class="sheetbox" style="margin-top:16px"><h3>Inventory on every channel</h3><p class="muted" style="margin-top:-4px">Tap a Grailzee, Chrono24 or eBay tag to change it: Not listed, Listed, Boosted, Sold.</p><div style="overflow-x:auto"><table class="t ch"><tr><th>Watch</th><th>Cost</th><th>Days</th><th>Website</th><th>Grailzee</th><th>Chrono24</th><th>eBay</th></tr>'+(rows||'<tr><td colspan="7">No watches in stock.</td></tr>')+'</table></div></section>'+
+ (M.length?'<section class="sheetbox" style="margin-top:16px"><h3>Profit by month, '+esc(d.year)+'</h3><div class="bars" style="grid-template-columns:repeat('+M.length+',minmax(0,1fr))">'+M.map((x,i)=>'<div><span'+(x<0?' style="color:#8A1F1F"':'')+'>'+(x<0?'−$':'$')+Math.abs(Math.round(x)).toLocaleString()+'</span><i style="height:'+Math.max(2,Math.round(Math.abs(x)/mx*130))+'px;background:'+(x<0?'#C4CDD6':i===M.length-1?'#0A2148':'#1A4F86')+'"></i><em>'+MN[i]+'</em></div>').join('')+'</div></section>':'')+
  '<h3 style="margin-top:16px">Price a watch with Claude</h3><form id="pc" class="sheetbox"><input name="q" placeholder="e.g. Black Bay 58 79030N, full set, 2022, asking $3,100"><button class="btn" type="submit">Open GF Vault price check in Claude</button></form>'+
- '<h3 style="margin-top:16px">Profit &amp; loss</h3><table class="t">'+d.pl.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>').join('')+'</table>'+
+ '<h3 style="margin-top:16px">Profit &amp; loss · '+esc(d.period)+'</h3><table class="t">'+d.pl.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>').join('')+'</table>'+
  '<h3 style="margin-top:16px">Where to sell</h3><table class="t"><tr><th>Platform</th><th>Sold</th><th>Sales</th><th>Profit</th><th>Margin</th><th>Days</th></tr>'+d.plat.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table>'+
  (d.insights.length?'<h3 style="margin-top:16px">Insights</h3>'+d.insights.map(i=>'<p class="muted">'+esc(i)+'</p>').join(''):'');
- v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.b)BKT=b.dataset.b;goTab(b.dataset.go)});$('#pc').onsubmit=e=>{e.preventDefault();const q=e.target.q.value.trim();if(q)window.open(askClaude('GF Vault deal analysis: '+q),'_blank')}}).catch(()=>{})}
+ v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.b)BKT=b.dataset.b;goTab(b.dataset.go)});
+ v.querySelectorAll('.need,.nm').forEach(b=>b.onclick=()=>{const w=D&&D.watches.find(x=>x.stock===b.dataset.s);if(!w)return goTab('inv');VIEW='inv';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v==='inv'));heading();form(w)});
+ v.querySelectorAll('.chb').forEach(b=>b.onclick=()=>{const old=b.dataset.v,nv=CHS[(CHS.indexOf(old)+1)%CHS.length];b.dataset.v=nv;b.innerHTML=tag(nv);
+  const w=(DASH.inv||[]).find(x=>x.stock===b.dataset.s);if(w)w[b.dataset.k]=nv;
+  call('setChannel',b.dataset.s,b.dataset.k,nv).then(synced).catch(()=>{b.dataset.v=old;b.innerHTML=tag(old);if(w)w[b.dataset.k]=old})});
+ $('#pc').onsubmit=e=>{e.preventDefault();const q=e.target.q.value.trim();if(q)window.open(askClaude('GF Vault deal analysis: '+q),'_blank')}}
 function heading(){const b=document.querySelector('.tabs button[data-v="'+VIEW+'"]'),h=new Date().getHours(),t=$('#ptitle');if(!t)return;
  $('#pdate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
  t.textContent=VIEW==='dash'?(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Griffin':(b?b.textContent:'')}
@@ -126,11 +160,11 @@ function render(){if(!D)return;const v=$('#view');heading();
  if(VIEW==='src')return srcView();
  if(VIEW==='add')return form({});
  const ret=w=>/return|refund/i.test(w.status||'')||(!!w.return_date&&w.status!=='Sold');
- const list=D.watches.filter(w=>VIEW==='sold'?w.status==='Sold':w.status!=='Sold'&&!ret(w)),rl=VIEW==='sold'?[]:D.watches.filter(ret);
+ const done=w=>ret(w)&&(!!w.refund_date||/refunded/i.test(w.status||'')),list=D.watches.filter(w=>VIEW==='sold'?w.status==='Sold':w.status!=='Sold'&&!ret(w)),rl=VIEW==='sold'?D.watches.filter(done):D.watches.filter(w=>ret(w)&&!done(w));
  v.innerHTML='<input id="q" placeholder="Search model, ref, stock #">'+'<p class="muted">'+list.length+' watch(es). Tap one to edit, add photos or log the sale.</p><div id="list">'+list.map(card).join('')+
- (rl.length?'<h3 style="margin-top:18px">Returns</h3><p class="muted">Sent back to the seller. Open one to enter the refund date when it lands.</p>'+rl.map(w=>card(Object.assign({},w,{status:w.refund_date?'Refunded '+w.refund_date:'Waiting on refund'}))).join(''):'')+'</div>';
+ (rl.length?'<h3 style="margin-top:18px">'+(VIEW==='sold'?'Returned and refunded':'Returns')+'</h3><p class="muted">'+(VIEW==='sold'?'Sent back and refunded. Not counted as sales and never shown on the website.':'Sent back to the seller. Open one to enter the refund date when it lands.')+'</p>'+rl.map(w=>card(Object.assign({},w,{status:w.refund_date?'Refunded '+w.refund_date:'Waiting on refund'}))).join(''):'')+'</div>';
  $('#q').oninput=e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#list .card').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(q)?'':'none')};
- v.querySelectorAll('.card').forEach(c=>c.onclick=()=>form(D.watches.find(w=>w.stock===c.dataset.s)))}
+ v.querySelectorAll('.card').forEach(c=>c.onclick=()=>form(D.watches.find(w=>w.stock===c.dataset.s)));wireSite(v)}
 function sel(name,opts,val,blank){return '<select name="'+name+'"><option value="">'+esc(blank||'')+'</option>'+opts.map(o=>'<option'+(String(o)===String(val)?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>'}
 function fld(name,lab,val,type){return '<label>'+lab+'</label><input name="'+name+'" type="'+(type||'text')+'" value="'+esc(val)+'"'+(type==='number'?' inputmode="decimal" step="any"':'')+'>'}
 function form(w){const L=D.lists,isNew=!w.row,v=$('#view'),today=new Date().toISOString().slice(0,10);
@@ -248,7 +282,7 @@ function autosave(form,build,fn,after){let t=null,busy=false,again=false;
   fn(o).then(r=>{toast('Saved ✓');if(after)after(r,o)}).catch(()=>{}).then(()=>{busy=false;if(again){again=false;run()}})};
  const trig=()=>{clearTimeout(t);t=setTimeout(run,900)};
  form.addEventListener('input',trig);form.addEventListener('change',trig)}
-function silentReload(){return call('portalData').then(d=>{D=d;try{localStorage.setItem('gfd',JSON.stringify(d))}catch(e){}}).catch(()=>{})}
+function silentReload(){return call('portalData').then(d=>{D=d;synced();try{localStorage.setItem('gfd',JSON.stringify(d))}catch(e){}}).catch(()=>{})}
 function expView(){const b=$('#bk'),x=BK.ed||{},today=new Date().toISOString().slice(0,10);
  b.innerHTML='<div class="sheetbox"><h3>'+(x.row?'Edit expense':'Add an expense')+'</h3><p class="muted">Business costs not tied to one watch. Watch costs go on the Add watch tab.</p><form id="ef"><input type="hidden" name="row" value="'+(x.row||'')+'">'+
  '<div class="g2"><div>'+fld('date','Date',x.date||today,'date')+'</div><div>'+fld('amount','Amount',x.amount,'number')+'</div></div>'+fld('desc','Description',x.desc)+
