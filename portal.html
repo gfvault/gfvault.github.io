@@ -111,6 +111,7 @@ details.cardx>summary{cursor:pointer;list-style:none;display:flex;justify-conten
 .ifl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}.ifl button{border:1px solid var(--silver);background:#fff;color:var(--navy);border-radius:999px;padding:7px 14px;font:600 13px Inter,Arial,sans-serif;cursor:pointer}.ifl button.on{background:var(--navy);border-color:var(--navy);color:#fff}.ifl select{width:auto;margin:0 0 0 auto;padding:8px 10px}.itop{display:flex;gap:12px;align-items:center;margin-bottom:12px}.itop input{margin:0;flex:1}
 .st td{padding:6px 6px!important}.st input{margin:0;min-width:84px;padding:8px}.sv.saving{border-color:var(--atl)}.sv.saved{border-color:#4CC38A;background:#F1FAF4}.cardx .btn.ghost{margin-top:10px}
 .split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start}.split.eq{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.split>.sheetbox{margin:0!important}@media(max-width:1000px){.split,.split.eq{grid-template-columns:minmax(0,1fr)}}
+.split .t td:nth-child(2){text-align:left}.split .t td:first-child{width:56px;color:var(--slate)}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr));gap:16px;margin-top:12px}.pgrid .sheetbox{margin:0!important}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px}.cgrid .card{margin:0!important}
 .subtabs{flex-wrap:wrap}.subtabs button{flex:0 0 auto!important;padding:9px 18px!important;cursor:pointer}
@@ -225,7 +226,7 @@ function liveTick(){const l=$('#live');if(!l)return;if(!SYNCED){l.textContent='C
 setInterval(liveTick,5000);
 setInterval(()=>{if(document.visibilityState!=='visible'||!D)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(VIEW==='dash')dash(true);else silentReload()},60000);
 function dash(quiet){const v=$('#view');if(DASH)paintDash(DASH);else if(!quiet)v.innerHTML='<p class="muted">Loading dashboard…</p>';
- call('dashboard').then(d=>{DASH=d;synced();setTimeout(prefetch,2500);try{localStorage.setItem('gfdash',JSON.stringify(d))}catch(e){}if(VIEW==='dash')paintDash(d)}).catch(()=>{})}
+ call('dashboard').then(d=>{DASH=d;synced();setTimeout(prefetch,800);try{localStorage.setItem('gfdash',JSON.stringify(d))}catch(e){}if(VIEW==='dash')paintDash(d)}).catch(()=>{})}
 function paintDash(d){const v=$('#view'),M=d.months||[],mx=Math.max(1,...M.map(x=>Math.abs(x))),MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  const when=x=>{const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];let m=String(x).match(/^[A-Za-z]{3} ([A-Za-z]{3}) ([0-9]{1,2}) [0-9]{4} ([0-9]{1,2}):([0-9]{2})/),mo;if(m)mo=m[1];else{m=String(x).match(/^[0-9]{4}-([0-9]{2})-([0-9]{2})[ T]([0-9]{2}):([0-9]{2})/);if(!m)return x;mo=MO[+m[1]-1]}const h=+m[3];return mo+' '+(+m[2])+', '+((h%12)||12)+':'+m[4]+(h<12?' AM':' PM')};
  const NS=d.needs||[];
@@ -335,8 +336,8 @@ function swr(fn,paint,arg){const k='gfc_'+fn+(arg!==undefined?'_'+arg:''),v0=VIE
  return (arg!==undefined?call(fn,arg):call(fn)).then(d=>{const s=JSON.stringify(d);try{localStorage.setItem(k,s)}catch(e){}
   if(s===c||VIEW!==v0)return;const a=document.activeElement;if(c&&a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('#view').contains(a))return;paint(d)})}
 function prefetch(){if(window._pf||typeof post!=='function')return;window._pf=1;const q=['payoutsData','booksData','leadsData','sourcingData','reviewsData','settingsData'];
- const one=()=>{const fn=q.shift();if(!fn)return;post(fn,[TOKEN],45000).then(j=>{if(j&&j.r!==undefined)try{localStorage.setItem('gfc_'+fn,JSON.stringify(j.r))}catch(e){}}).catch(()=>{}).then(()=>setTimeout(one,1200))};
- post('analytics',[TOKEN,ANAP==='life'?'life':+ANAP],45000).then(j=>{if(j&&j.r)try{localStorage.setItem('gfana_'+ANAP,JSON.stringify(j.r))}catch(e){}}).catch(()=>{});setTimeout(one,1500)}
+ const one=()=>{const fn=q.shift();if(!fn)return;post(fn,[TOKEN],45000).then(j=>{if(j&&j.r!==undefined)try{localStorage.setItem('gfc_'+fn,JSON.stringify(j.r))}catch(e){}}).catch(()=>{}).then(()=>setTimeout(one,300))};
+ post('analytics',[TOKEN,ANAP==='life'?'life':+ANAP],45000).then(j=>{if(j&&j.r)try{localStorage.setItem('gfana_'+ANAP,JSON.stringify(j.r))}catch(e){}}).catch(()=>{});setTimeout(one,300)}
 let SETD=null;
 function setView(){const v=$('#view');if(SETD)paintSet(SETD);else v.innerHTML='<p class="muted">Loading settings…</p>';swr('settingsData',d=>{SETD=d;if(VIEW==='set')paintSet(d)}).catch(()=>{})}
 function paintSet(d){const v=$('#view'),I=(c,val)=>'<input class="sv" data-c="'+c+'" value="'+esc(val)+'" aria-label="'+c+'">',ok=x=>/PASS|✓/.test(x);
