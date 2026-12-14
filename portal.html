@@ -44,17 +44,22 @@ button:active:not(:disabled),.card:active{transform:scale(.97);filter:brightness
 #bar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--atl);z-index:99;opacity:0}
 #bar.on{opacity:1;width:80%;transition:width 8s cubic-bezier(.1,.8,.2,1)}
 /* ---- Command Center v2 parts ---- */
-#askfab{position:fixed;right:20px;bottom:20px;z-index:8;border:0;background:var(--navy);color:#fff;border-radius:12px;padding:14px 18px;font:700 14px Inter,Arial,sans-serif;box-shadow:0 8px 24px rgba(10,33,72,.3);min-height:48px}
-#askdr{position:fixed;inset:0;z-index:20;background:rgba(10,33,72,.35);display:flex;justify-content:flex-end}#askdr[hidden]{display:none}
-.askin{width:min(440px,100%);height:100%;overflow-y:auto;background:#fff;padding:22px;box-sizing:border-box}.askhd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.askhd small{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--atl);font-weight:600}.askhd h2{margin:4px 0 0;color:var(--navy);font-size:24px}
-#askx{border:1px solid var(--silver);background:#fff;color:var(--navy);border-radius:10px;padding:8px 12px;font-weight:600;min-height:40px}
-.askq{display:flex;flex-direction:column;gap:8px;margin:14px 0}.aq{text-align:left;border:0;background:var(--ice);color:var(--navy);border-radius:10px;padding:13px 14px;font:600 14px Inter,Arial,sans-serif;min-height:46px}
-#askt{font:15px Inter,Arial,sans-serif;resize:vertical}
+#askfab{position:fixed;right:24px;bottom:24px;z-index:21;width:60px;height:60px;border:0;border-radius:50%;background:var(--navy);color:#fff;box-shadow:0 10px 28px rgba(10,33,72,.35);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s}#askfab:hover{transform:scale(1.05)}#askfab svg{width:28px;height:28px}#askfab .x{display:none}#askfab.open .c{display:none}#askfab.open .x{display:block}
+#askfab .lbl{position:absolute;right:70px;white-space:nowrap;background:#fff;color:var(--navy);font:600 13px Inter,Arial,sans-serif;padding:8px 12px;border-radius:10px;box-shadow:0 4px 14px rgba(10,33,72,.15)}#askfab.open .lbl{display:none}
+#askdr{position:fixed;right:24px;bottom:96px;z-index:20;width:400px;height:min(640px,calc(100vh - 130px));background:#fff;border-radius:18px;box-shadow:0 24px 64px rgba(10,33,72,.32);overflow:hidden}#askdr[hidden]{display:none}
+.askin{display:flex;flex-direction:column;height:100%}.askhd{display:flex;align-items:center;gap:12px;background:var(--navy);color:#fff;padding:14px 16px}.askhd img{width:38px;height:38px;border-radius:50%;background:#fff}.askhd div{flex:1}.askhd h2{margin:0;font-size:17px;color:#fff}.askhd small{font-size:12px;color:#C4CDD6}.askhd small:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#4CC38A;margin-right:6px;vertical-align:1px}
+#askx{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:50%;width:34px;height:34px;font-size:20px;line-height:1;cursor:pointer}
+.askbody{flex:1;overflow-y:auto;padding:14px 16px;background:#F7F9FB}
+.askq{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.aq{border:1px solid var(--silver);background:#fff;color:var(--navy);border-radius:999px;padding:8px 12px;font:600 13px Inter,Arial,sans-serif;cursor:pointer}.aq:hover{border-color:var(--atl)}
+#askf{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;border-top:1px solid var(--ice);background:#fff}#askt{flex:1;font:15px Inter,Arial,sans-serif;resize:none;border:1px solid var(--silver);border-radius:12px;padding:10px 12px;max-height:120px;margin:0}
+.asend{width:42px;height:42px;flex:none;border:0;border-radius:50%;background:var(--navy);color:#fff;font:700 18px Inter,Arial,sans-serif;cursor:pointer}
+@media(max-width:600px){#askdr{right:8px;left:8px;width:auto;bottom:84px;height:calc(100vh - 170px)}#askfab .lbl{display:none}}
 .ibb{display:flex;gap:8px;margin-top:8px}.ibb .btn{width:auto;margin:0;padding:7px 12px;min-height:36px;font-size:13px;text-decoration:none;display:inline-flex;align-items:center}
 #asklog{display:flex;flex-direction:column;gap:10px;margin:6px 0 14px}.am{border-radius:12px;padding:11px 13px;font:14px/1.5 Inter,Arial,sans-serif;max-width:92%;overflow-wrap:anywhere}.am.me{align-self:flex-end;background:var(--navy);color:#fff}.am.ai{align-self:flex-start;background:var(--ice);color:var(--gun)}.am.wait{color:var(--slate)}
 .aacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.aact{border:1px solid var(--atl);background:#fff;color:var(--atl);border-radius:8px;padding:7px 10px;font:600 13px Inter,Arial,sans-serif;min-height:36px}.aact.ok{border-color:#BFD9C7;background:#E3F1E7;color:#1D5B33}
 .aalt{display:block;margin-top:10px;font-size:13px;color:var(--atl)}.amodel{font-size:11px;color:var(--slate);margin-top:6px}
 @media(max-width:860px){#askfab{right:14px;bottom:14px}}
+.aalt{display:block;margin:0;padding:6px 16px 10px;font-size:12px;color:var(--atl);background:#fff;text-align:center}
 .site{display:table;margin-top:8px;border:1px solid #BFD9C7;background:#E3F1E7;color:#1D5B33;border-radius:8px;padding:6px 10px;font:600 12px Inter,Arial,sans-serif;min-height:32px}.site.off{background:#fff;border-color:var(--silver);color:var(--slate)}
 .live{background:#E3F1E7;color:#1D5B33;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:600;white-space:nowrap}
 .tag{display:inline-block;border-radius:6px;padding:4px 8px;font-size:12px;font-weight:600;white-space:nowrap}
@@ -79,7 +84,14 @@ header{position:static;height:auto;background:transparent;border:0;padding:24px 
 header .hd small{display:block;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--atl);font-weight:600}
 header h1{margin:4px 0 0;font-size:28px;letter-spacing:-.5px;color:var(--navy)}
 header .acts{display:flex;align-items:center;gap:10px}#out{display:none;border-radius:10px;padding:9px 14px;font-size:13px}#who{display:none!important}
-main{max-width:1180px;width:100%;margin:0;padding:16px 28px 48px}
+main{max-width:none;width:100%;box-sizing:border-box;margin:0;padding:16px 28px 48px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}
+.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:16px;margin-top:16px;align-items:start}.dg>section{margin:0!important;min-width:0}.dg .full{grid-column:1/-1}.dg h3{margin-top:0}
+.need{display:flex;flex-direction:column}.need .nb b{display:block;color:var(--navy)}.need.hot .nb b{color:#8A4B00}.need .ibb{flex-wrap:wrap}.nck{border-color:#BFD9C7!important;color:#1D5B33!important}
+.nform{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.nform input{flex:1;min-width:180px;margin:0}.nform .btn{width:auto;margin:0;padding:8px 14px;min-height:38px;font-size:13px}
+.hist{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--ice);font-size:14px}.hist:last-child{border:0}.hist .ok{flex:none;width:26px;height:26px;border-radius:50%;background:#E3F1E7;color:#1D5B33;display:flex;align-items:center;justify-content:center;font-weight:700}.hist.re .ok{background:var(--ice);color:var(--slate)}.hist .hb{flex:1;min-width:0}.hist .hb b{color:var(--navy)}.hist .hb small{display:block;color:var(--slate);font-size:12px}.hist .hn{margin-top:4px;color:var(--gun);font-style:italic}.hist .ibb{margin-top:0}
+.ana .dg{grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr))}.hist{flex-wrap:wrap}@media(max-width:600px){.hist .ibb{width:100%;padding-left:38px}}
+.ana .t td,.ana .t th{white-space:nowrap}.ana .t td:first-child{text-align:left}.ana .scroll{overflow-x:auto}.neg{color:#8A1F1F}.pos{color:#1D5B33}
 .card,.sheetbox,.kpi{border:0;border-radius:14px;box-shadow:0 1px 2px rgba(10,33,72,.06)}
 .card{padding:14px}
 .kpis{gap:14px}.kpi{padding:18px}.kpi b{font-size:26px;font-weight:800}.kpis .kpi:first-child{background:var(--navy)}.kpis .kpi:first-child span{color:var(--silver)}.kpis .kpi:first-child b{color:#fff}
@@ -91,15 +103,13 @@ h3{font-size:18px;margin:18px 0 10px}
 header{padding:16px 14px 0}header h1{font-size:22px}main{padding:12px 14px 40px}}
 </style></head><body><div id="bar"></div>
 <div class="shell"><aside class="side"><a class="logo" href="https://gfvaultco.com" target="_blank" rel="noopener"><img class="face" src="https://gfvaultco.com/assets/email-face.png" alt="GF Vault"><span class="wm"><img src="https://gfvaultco.com/assets/email-wordmark-white.png" alt="GF Vault"><span>Command Center</span></span></a>
-<div class="tabs"><button data-v="dash" class="on">Dashboard</button><button data-v="inv">Inventory</button><button data-v="add">+ Add watch</button><button data-v="sold">Sold</button><button data-v="pay">Payouts</button><button data-v="books">Books &amp; taxes</button><button data-v="src">Sourcing</button><button data-v="leads">Leads</button><button data-v="rev">Reviews</button><button data-v="calc">Net calculator</button></div>
+<div class="tabs"><button data-v="dash" class="on">Dashboard</button><button data-v="ana">Analytics</button><button data-v="inv">Inventory</button><button data-v="add">+ Add watch</button><button data-v="sold">Sold</button><button data-v="pay">Payouts</button><button data-v="books">Books &amp; taxes</button><button data-v="src">Sourcing</button><button data-v="leads">Leads</button><button data-v="rev">Reviews</button><button data-v="calc">Net calculator</button></div>
 <div class="sync">Runs on your Google Sheet, backed up nightly.<br><a href="https://gfvaultco.com/" target="_blank" rel="noopener">Open the public site ↗</a></div></aside>
 <div class="mainc"><header><div class="hd"><small id="pdate"></small><h1 id="ptitle">Dashboard</h1></div><div class="acts"><span id="live" class="live">Connecting…</span><small id="who"></small><button id="out" class="btn ghost" style="width:auto;margin:0">Sign out</button></div></header>
-<main id="view"><p class="muted">Loading…</p></main></div></div><button id="askfab" type="button" aria-label="Ask GF Vault assistant">Ask GF Vault</button>
-<div id="askdr" hidden><div class="askin"><div class="askhd"><div><small>Assistant</small><h2>Ask GF Vault</h2></div><button type="button" id="askx" aria-label="Close">Close</button></div>
-<p class="muted" id="askctx">Answers right here from your live sheet, listings and inbox.</p>
-<div class="askq" id="askq"></div><div id="asklog" aria-live="polite"></div>
-<form id="askf"><label for="askt">Ask anything</label><textarea id="askt" rows="3" placeholder="e.g. Price a Black Bay 58 79030N, full set, 2022, asking $3,100 on eBay"></textarea><button class="btn" type="submit">Ask</button><a class="aalt" id="askalt" href="#" target="_blank" rel="noopener">Open this in Claude instead ↗</a></form>
-</div></div><div id="msg"></div>
+<main id="view"><p class="muted">Loading…</p></main></div></div><button id="askfab" type="button" aria-label="Open Vault Bot" aria-expanded="false"><span class="lbl">Vault Bot</span><svg class="c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div id="askdr" hidden role="dialog" aria-label="Vault Bot"><div class="askin"><div class="askhd"><img src="https://gfvaultco.com/assets/email-face.png" alt=""><div><h2>Vault Bot</h2><small>GF Vault assistant · online</small></div><button type="button" id="askx" aria-label="Close Vault Bot">×</button></div>
+<div class="askbody" id="askbody"><div id="asklog" aria-live="polite"></div><div class="askq" id="askq"></div><p class="muted" id="askctx" style="font-size:12px;margin:8px 0 0"></p></div>
+<form id="askf"><textarea id="askt" rows="1" aria-label="Message Vault Bot" placeholder="Message Vault Bot…"></textarea><button class="asend" type="submit" aria-label="Send">↑</button></form><a class="aalt" id="askalt" href="#" target="_blank" rel="noopener">Open this in Claude instead ↗</a></div></div><div id="msg"></div>
 <script>
 let D=null,VIEW='dash';
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -136,7 +146,7 @@ function card(w){const img=w.photo_list[0]?'<img loading="lazy" decoding="async"
  return '<div class="card" data-s="'+esc(w.stock)+'">'+img+'<div class="t"><b>'+esc(w.brand+' '+w.model)+'</b><span>'+esc(w.stock+' · '+w.ref)+'</span><br><span>'+
  (w.status==='Sold'?'Sold '+esc(w.sold)+' · '+money(w.sale)+' · profit '+money(w.profit):'Cost '+money(w.cost)+' · '+esc(w.days)+' days · '+w.photo_list.length+' photo(s)')+'</span>'+siteTick(w)+'</div><span class="pill '+(w.status==='Sold'?'sold':'')+'">'+esc(w.status||'')+'</span></div>'}
 const askClaude=q=>'https://claude.ai/new?q='+encodeURIComponent(q);
-/* Ask GF Vault: the portal's assistant. Each action opens Claude (with Griffin's connectors, memory and standards) pre-filled with what is on screen. Nothing is bought, offered or sent without him. */
+/* Vault Bot: the portal's assistant (Gemini on the server). The fallback link opens Claude (with Griffin's connectors, memory and standards) pre-filled with what is on screen. Nothing is bought, offered or sent without him. */
 let CURW=null;
 const ASKPRE='GF Vault Command Center request (from the founders portal). Use my GF Vault Google Sheet (id 1cv6rZFkflJ_VTAdURh2_Qetnr7POhTLCD5JBDBBWUE8) and my saved GF Vault standards. ';
 function wtxt(w){return w?(w.brand+' '+w.model+', ref '+w.ref+', stock '+w.stock+(w.dial?', '+w.dial+' dial':'')+(w.condition?', '+w.condition:'')+(w.set?', '+w.set:'')+(w.cost?', cost $'+w.cost:'')+(w.days!==''&&w.days!=null?', '+w.days+' days in stock':'')+(w.status?', status '+w.status:'')):''}
@@ -153,23 +163,25 @@ function askActs(){const w=CURW,a=[];
 let AIH=[];
 const nl=t=>esc(t).split(String.fromCharCode(10)).join('<br>');
 const ACTN={setChannel:a=>[a.stock,a.site,a.state],setOnSite:a=>[a.stock,!!a.on],inboxDone:a=>[+a.row]};
-function askPaint(extra){const l=$('#asklog');$('#askq').hidden=AIH.length>0;l.innerHTML=AIH.map((m,i)=>'<div class="am '+(m.r==='me'?'me':'ai')+'">'+nl(m.t)+
+function askPaint(extra){const l=$('#asklog');$('#askq').hidden=AIH.length>0;l.innerHTML=(AIH.length?'':'<div class="am ai">Hi Griffin, I’m Vault Bot. I can see your inventory, listings, inbox and numbers. Pick one below or ask me anything.</div>')+AIH.map((m,i)=>'<div class="am '+(m.r==='me'?'me':'ai')+'">'+nl(m.t)+
   (m.acts&&m.acts.length?'<div class="aacts">'+m.acts.map((a,j)=>'<button type="button" class="aact'+(a.done?' ok':'')+'" data-i="'+i+'" data-j="'+j+'"'+(a.done?' disabled':'')+'>'+(a.done?'✓ ':'')+esc(a.label||a.type)+'</button>').join('')+'</div>':'')+
   (m.model?'<div class="amodel">'+esc(m.model)+'</div>':'')+'</div>').join('')+(extra||'');
  l.querySelectorAll('.aact').forEach(b=>b.onclick=()=>{const a=AIH[+b.dataset.i].acts[+b.dataset.j];if(a.done||!ACTN[a.type])return;
   call(a.type,...ACTN[a.type](a)).then(()=>{a.done=true;askPaint();toast('Done');if(VIEW==='dash')dash(true)}).catch(()=>{})});
  const q=AIH.filter(m=>m.r==='me').slice(-1)[0];$('#askalt').href=askClaude(ASKPRE+(CURW&&CURW.stock?'(I am looking at my '+wtxt(CURW)+') ':'')+(q?q.t:''));
- l.lastElementChild&&l.lastElementChild.scrollIntoView({block:'nearest'})}
+ const bd=$('#askbody');if(bd)bd.scrollTop=bd.scrollHeight}
 function askSend(t){t=String(t||'').trim();if(!t)return;AIH.push({r:'me',t:t});askPaint('<div class="am ai wait">Thinking…</div>');
  call('aiAsk',AIH.map(m=>({r:m.r,t:m.t})),CURW&&CURW.stock||'').then(r=>{
-  if(r.setup){AIH.pop();askPaint('<div class="am ai">The built-in assistant turns on once your free Gemini key is added to the script settings. Until then, tap “Open this in Claude instead” below.</div>');$('#askalt').href=askClaude(ASKPRE+t);return}
+  if(r.setup){AIH.pop();askPaint('<div class="am ai">I switch on once your free Gemini key is added to the script settings. Until then, tap “Open this in Claude instead” below.</div>');$('#askalt').href=askClaude(ASKPRE+t);return}
   AIH.push({r:'ai',t:r.reply||'(no answer)',acts:r.actions||[],model:r.model});askPaint()}).catch(e=>{AIH.pop();askPaint('<div class="am ai">'+esc(e.message||'Something went wrong.')+' You can also open it in Claude below.</div>');$('#askalt').href=askClaude(ASKPRE+t)})}
-function askOpen(){const q=$('#askq');$('#askctx').textContent=CURW&&CURW.stock?'About '+CURW.brand+' '+CURW.model+' ('+CURW.stock+'). Answers from your live sheet, listings and inbox.':'Answers right here from your live sheet, listings and inbox.';
+function askOpen(){const q=$('#askq');$('#askctx').textContent=CURW&&CURW.stock?'About '+CURW.brand+' '+CURW.model+' ('+CURW.stock+'). Answers use your live sheet, listings and inbox.':'';
  q.innerHTML=askActs().map((x,i)=>'<button type="button" class="aq" data-i="'+i+'">'+esc(x[0])+'</button>').join('');
  q.querySelectorAll('.aq').forEach(b=>b.onclick=()=>{const x=askActs()[+b.dataset.i];askSend(x[1])});
- askPaint();$('#askdr').hidden=false;setTimeout(()=>$('#askt').focus(),50)}
-$('#askfab').onclick=askOpen;$('#askx').onclick=()=>{$('#askdr').hidden=true};
-$('#askdr').onclick=e=>{if(e.target.id==='askdr')$('#askdr').hidden=true};
+ askPaint();$('#askdr').hidden=false;$('#askfab').classList.add('open');$('#askfab').setAttribute('aria-expanded','true');setTimeout(()=>$('#askt').focus(),50)}
+function askClose(){$('#askdr').hidden=true;$('#askfab').classList.remove('open');$('#askfab').setAttribute('aria-expanded','false')}
+$('#askfab').onclick=()=>$('#askdr').hidden?askOpen():askClose();$('#askx').onclick=askClose;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#askdr').hidden)askClose()});
+$('#askt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#askf').requestSubmit()}});
 $('#askf').onsubmit=e=>{e.preventDefault();const t=$('#askt').value;$('#askt').value='';askSend(CURW&&CURW.stock&&!AIH.length?'(Looking at '+wtxt(CURW)+') '+t:t)}
 let DASH=null,SYNCED=0;try{DASH=JSON.parse(localStorage.getItem('gfdash')||'null')}catch(e){}
 const CHS=['Not listed','Listed','Boosted','Sold'],CHC={'Not listed':'#EEF2F6;color:#56606C','Listed':'#E3F1E7;color:#1D5B33','Boosted':'#E3ECF8;color:#1A4F86','Sold':'#0A2148;color:#fff','Live':'#E3F1E7;color:#1D5B33','Live · Inquire':'#E3F1E7;color:#1D5B33','Coming soon':'#FFF3E6;color:#8A4B00'};
@@ -181,31 +193,75 @@ setInterval(()=>{if(document.visibilityState!=='visible'||!D)return;const a=docu
 function dash(quiet){const v=$('#view');if(DASH)paintDash(DASH);else if(!quiet)v.innerHTML='<p class="muted">Loading dashboard…</p>';
  call('dashboard').then(d=>{DASH=d;synced();try{localStorage.setItem('gfdash',JSON.stringify(d))}catch(e){}if(VIEW==='dash')paintDash(d)}).catch(()=>{})}
 function paintDash(d){const v=$('#view'),M=d.months||[],mx=Math.max(1,...M.map(x=>Math.abs(x))),MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
- const needs=(d.needs||[]).map(n=>n.row?'<div class="need hot ibx"><b>'+esc(n.t)+'</b><span>'+esc(n.d)+'</span><span class="ibb"><a class="btn ghost" href="'+esc(n.link)+'" target="_blank" rel="noopener">Open email</a><button type="button" class="btn ghost ibd" data-r="'+esc(n.row)+'">Done</button></span></div>':'<button class="need'+(n.hot?' hot':'')+'" data-s="'+esc(n.s)+'"><b>'+esc(n.t)+'</b><span>'+esc(n.d)+'</span></button>').join('')||'<p class="muted">Nothing needs you right now.</p>';
  const when=x=>{const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];let m=String(x).match(/^[A-Za-z]{3} ([A-Za-z]{3}) ([0-9]{1,2}) [0-9]{4} ([0-9]{1,2}):([0-9]{2})/),mo;if(m)mo=m[1];else{m=String(x).match(/^[0-9]{4}-([0-9]{2})-([0-9]{2})[ T]([0-9]{2}):([0-9]{2})/);if(!m)return x;mo=MO[+m[1]-1]}const h=+m[3];return mo+' '+(+m[2])+', '+((h%12)||12)+':'+m[4]+(h<12?' AM':' PM')};
+ const NS=d.needs||[];
+ const needs=NS.map((n,i)=>'<div class="need'+(n.hot?' hot':'')+'" data-i="'+i+'"><div class="nb"><b>'+esc(n.t)+'</b><span>'+esc(n.d)+'</span></div><span class="ibb">'+(n.link?'<a class="btn ghost" href="'+esc(n.link)+'" target="_blank" rel="noopener">Open email</a>':'')+(n.s&&D&&D.watches.some(x=>x.stock===n.s)?'<button type="button" class="btn ghost nopen" data-s="'+esc(n.s)+'">Open watch</button>':'')+'<button type="button" class="btn ghost nck" data-i="'+i+'">✓ Check off</button></span></div>').join('')||'<p class="muted">Nothing needs you right now.</p>';
  const act=(d.act||[]).map(a=>'<div class="act"><span>'+esc(when(a.when))+'</span>'+esc(a.what)+'</div>').join('')||'<p class="muted">No changes logged yet.</p>';
+ const hist=(d.hist||[]).map(h=>'<div class="hist'+(h.status==='Done'?'':' re')+'"><span class="ok">'+(h.status==='Done'?'✓':'↺')+'</span><div class="hb"><b>'+esc(h.what)+'</b>'+(h.det?' · '+esc(h.det):'')+'<small>'+(h.status==='Done'?'Checked off ':'Reopened · first checked off ')+esc(when(h.when))+'</small>'+(h.note?'<div class="hn">'+esc(h.note)+'</div>':'')+'</div><span class="ibb">'+(h.status==='Done'?'<button type="button" class="btn ghost hundo" data-r="'+h.row+'">Uncheck</button>':'')+'<button type="button" class="btn ghost hnote" data-r="'+h.row+'">'+(h.note?'Edit note':'Add note')+'</button></span></div>').join('')||'<p class="muted">Items you check off show up here with your notes, so you can always undo one.</p>';
  const rows=(d.inv||[]).map(w=>'<tr><td style="text-align:left"><b class="nm" data-s="'+esc(w.stock)+'">'+esc(w.name)+'</b><br><span class="muted">'+esc(w.stock+' · '+w.ref)+'</span></td><td>'+money(w.cost)+'</td><td>'+(Number(w.days)>=14?'<b style="color:#8A4B00">'+esc(w.days)+'</b>':esc(w.days))+'</td><td>'+tag(w.web)+'</td>'+
   ['grailzee','chrono24','ebay'].map(k=>'<td><button class="chb" data-s="'+esc(w.stock)+'" data-k="'+k+'" data-v="'+esc(w[k])+'" aria-label="'+esc(k+' status for '+w.stock+', tap to change')+'">'+tag(w[k])+'</button></td>').join('')+'</tr>').join('');
- v.innerHTML=chips(d.alerts)+'<div class="kpis">'+d.kpis.slice(0,4).map(k=>'<div class="kpi"><span>'+esc(k.label)+'</span><b>'+esc(k.value)+'</b></div>').join('')+'</div>'+
- '<div class="two"><section class="sheetbox"><h3>Needs you today</h3><div class="needs">'+needs+'</div></section><section class="sheetbox"><h3>Live activity</h3>'+act+'</section></div>'+
- '<section class="sheetbox" style="margin-top:16px"><h3>Inventory on every channel</h3><p class="muted" style="margin-top:-4px">Tap a Grailzee, Chrono24 or eBay tag to change it: Not listed, Listed, Boosted, Sold.</p><div style="overflow-x:auto"><table class="t ch"><tr><th>Watch</th><th>Cost</th><th>Days</th><th>Website</th><th>Grailzee</th><th>Chrono24</th><th>eBay</th></tr>'+(rows||'<tr><td colspan="7">No watches in stock.</td></tr>')+'</table></div></section>'+
- (M.length?'<section class="sheetbox" style="margin-top:16px"><h3>Profit by month, '+esc(d.year)+'</h3><div class="bars" style="grid-template-columns:repeat('+M.length+',minmax(0,1fr))">'+M.map((x,i)=>'<div><span'+(x<0?' style="color:#8A1F1F"':'')+'>'+(x<0?'−$':'$')+Math.abs(Math.round(x)).toLocaleString()+'</span><i style="height:'+Math.max(2,Math.round(Math.abs(x)/mx*130))+'px;background:'+(x<0?'#C4CDD6':i===M.length-1?'#0A2148':'#1A4F86')+'"></i><em>'+MN[i]+'</em></div>').join('')+'</div></section>':'')+
- '<h3 style="margin-top:16px">Price a watch with Claude</h3><form id="pc" class="sheetbox"><input name="q" placeholder="e.g. Black Bay 58 79030N, full set, 2022, asking $3,100"><button class="btn" type="submit">Open GF Vault price check in Claude</button></form>'+
- '<h3 style="margin-top:16px">Profit &amp; loss · '+esc(d.period)+'</h3><table class="t">'+d.pl.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>').join('')+'</table>'+
- '<h3 style="margin-top:16px">Where to sell</h3><table class="t"><tr><th>Platform</th><th>Sold</th><th>Sales</th><th>Profit</th><th>Margin</th><th>Days</th></tr>'+d.plat.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table>'+
- (d.insights.length?'<h3 style="margin-top:16px">Insights</h3>'+d.insights.map(i=>'<p class="muted">'+esc(i)+'</p>').join(''):'');
+ v.innerHTML=chips(d.alerts)+'<div class="kpis">'+d.kpis.map(k=>'<div class="kpi"><span>'+esc(k.label)+'</span><b>'+esc(k.value)+'</b></div>').join('')+'</div>'+
+ '<div class="dg"><section class="sheetbox"><h3>Needs you today'+(NS.length?' <span class="muted" style="font-size:14px;font-weight:500">· '+NS.length+'</span>':'')+'</h3><div class="needs">'+needs+'</div></section><section class="sheetbox"><h3>Live activity</h3>'+act+'</section>'+
+ (M.length?'<section class="sheetbox"><h3>Profit by month, '+esc(d.year)+'</h3><div class="bars" style="grid-template-columns:repeat('+M.length+',minmax(0,1fr))">'+M.map((x,i)=>'<div><span'+(x<0?' style="color:#8A1F1F"':'')+'>'+(x<0?'−$':'$')+Math.abs(Math.round(x)).toLocaleString()+'</span><i style="height:'+Math.max(2,Math.round(Math.abs(x)/mx*130))+'px;background:'+(x<0?'#C4CDD6':i===M.length-1?'#0A2148':'#1A4F86')+'"></i><em>'+MN[i]+'</em></div>').join('')+'</div></section>':'')+
+ '<section class="sheetbox full"><h3>Inventory on every channel</h3><p class="muted" style="margin-top:-4px">Tap a Grailzee, Chrono24 or eBay tag to change it: Not listed, Listed, Boosted, Sold.</p><div style="overflow-x:auto"><table class="t ch"><tr><th>Watch</th><th>Cost</th><th>Days</th><th>Website</th><th>Grailzee</th><th>Chrono24</th><th>eBay</th></tr>'+(rows||'<tr><td colspan="7">No watches in stock.</td></tr>')+'</table></div></section>'+
+ '<section class="sheetbox"><h3>Profit &amp; loss · '+esc(d.period)+'</h3><table class="t">'+d.pl.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>').join('')+'</table></section>'+
+ '<section class="sheetbox"><h3>Where to sell</h3><div style="overflow-x:auto"><table class="t"><tr><th>Platform</th><th>Sold</th><th>Sales</th><th>Profit</th><th>Margin</th><th>Days</th></tr>'+d.plat.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table></div></section>'+
+ '<section class="sheetbox"><h3>Insights</h3>'+(d.insights.length?d.insights.map(i=>'<p class="muted">'+esc(i)+'</p>').join(''):'<p class="muted">No insights yet.</p>')+'<button class="btn ghost" type="button" data-go="ana">See full analytics</button></section>'+
+ '<section class="sheetbox"><h3>Price a watch with Claude</h3><form id="pc"><input name="q" placeholder="e.g. Black Bay 58 79030N, full set, 2022, asking $3,100"><button class="btn" type="submit">Open GF Vault price check in Claude</button></form></section>'+
+ '<section class="sheetbox full"><h3>History</h3><p class="muted" style="margin-top:-4px">Everything you checked off, with your notes. Uncheck one to put it back on your list.</p>'+hist+'</section></div>';
  v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.b)BKT=b.dataset.b;goTab(b.dataset.go)});
- v.querySelectorAll('.ibd').forEach(b=>b.onclick=()=>{const r=+b.dataset.r;b.closest('.ibx').remove();if(DASH)DASH.needs=(DASH.needs||[]).filter(n=>n.row!==r);call('inboxDone',r).catch(()=>dash(true))});
- v.querySelectorAll('button.need,.nm').forEach(b=>b.onclick=()=>{const w=D&&D.watches.find(x=>x.stock===b.dataset.s);if(!w)return goTab('inv');VIEW='inv';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v==='inv'));heading();form(w)});
+ const openW=s=>{const w=D&&D.watches.find(x=>x.stock===s);if(!w)return goTab('inv');VIEW='inv';document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v==='inv'));heading();form(w)};
+ v.querySelectorAll('.nopen,.nm').forEach(b=>b.onclick=()=>openW(b.dataset.s));
+ v.querySelectorAll('.nck').forEach(b=>b.onclick=()=>{const box=b.closest('.need');if(box.querySelector('.nform'))return;const f=document.createElement('form');f.className='nform';
+  f.innerHTML='<input name="note" maxlength="1000" placeholder="Note (optional), e.g. Replied and sent the offer"><button class="btn" type="submit">✓ Check off</button><button class="btn ghost" type="button">Cancel</button>';
+  box.appendChild(f);f.note.focus();f.querySelector('.ghost').onclick=()=>f.remove();
+  f.onsubmit=e=>{e.preventDefault();const n=NS[+b.dataset.i],note=f.note.value.trim();
+   d.needs=NS.filter(x=>x!==n);d.hist=[{row:0,key:n.key,what:n.t,det:n.d,when:new Date().toISOString().slice(0,16).replace('T',' '),note:note,status:'Done'}].concat(d.hist||[]);paintDash(d);
+   call('needDone',n.key,n.t,n.d,n.s||'',note).then(()=>dash(true)).catch(()=>dash(true))}});
+ v.querySelectorAll('.hundo').forEach(b=>b.onclick=()=>{b.disabled=true;call('needUndo',+b.dataset.r).then(()=>{toast('Back on your list');dash(true)}).catch(()=>{b.disabled=false})});
+ v.querySelectorAll('.hnote').forEach(b=>b.onclick=()=>{const row=b.closest('.hist');if(row.querySelector('.nform'))return;const h=(d.hist||[]).find(x=>x.row===+b.dataset.r)||{};const f=document.createElement('form');f.className='nform';
+  f.innerHTML='<input name="note" maxlength="1000"><button class="btn" type="submit">Save note</button><button class="btn ghost" type="button">Cancel</button>';f.note.value=h.note||'';
+  row.querySelector('.hb').appendChild(f);f.note.focus();f.querySelector('.ghost').onclick=()=>f.remove();
+  f.onsubmit=e=>{e.preventDefault();h.note=f.note.value.trim();paintDash(d);call('needNote',+b.dataset.r,h.note).then(()=>dash(true)).catch(()=>dash(true))}});
  v.querySelectorAll('.chb').forEach(b=>b.onclick=()=>{const old=b.dataset.v,nv=CHS[(CHS.indexOf(old)+1)%CHS.length];b.dataset.v=nv;b.innerHTML=tag(nv);
   const w=(DASH.inv||[]).find(x=>x.stock===b.dataset.s);if(w)w[b.dataset.k]=nv;
   call('setChannel',b.dataset.s,b.dataset.k,nv).then(synced).catch(()=>{b.dataset.v=old;b.innerHTML=tag(old);if(w)w[b.dataset.k]=old})});
  $('#pc').onsubmit=e=>{e.preventDefault();const q=e.target.q.value.trim();if(q)window.open(askClaude('GF Vault deal analysis: '+q),'_blank')}}
+/* Analytics: every breakdown, read-only, cached so it opens instantly */
+let ANA=null;try{ANA=JSON.parse(localStorage.getItem('gfana')||'null')}catch(e){}
+const fm=v=>{const n=Number(v)||0;return(n<0?'−$':'$')+Math.abs(n).toLocaleString(undefined,{maximumFractionDigits:0})};
+function fv(v,f){if(v===''||v==null)return '';if(f==='$')return '<span class="'+(Number(v)<0?'neg':'')+'">'+fm(v)+'</span>';if(f==='%')return '<span class="'+(Number(v)<0?'neg':'')+'">'+Number(v).toFixed(1)+'%</span>';if(f==='d')return esc(v)+(f==='d'?' d':'');if(f==='n')return Number(v).toLocaleString();if(f==='tag')return tag(v);return esc(v)}
+function tb(title,sub,head,rows,fmts,cls){return '<section class="sheetbox'+(cls?' '+cls:'')+'"><h3>'+esc(title)+'</h3>'+(sub?'<p class="muted" style="margin-top:-4px">'+esc(sub)+'</p>':'')+'<div class="scroll"><table class="t"><tr>'+head.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr>'+((rows||[]).length?rows.map(r=>'<tr>'+r.map((c,i)=>'<td>'+fv(c,fmts[i])+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+head.length+'">Nothing yet.</td></tr>')+'</table></div></section>'}
+const GH=['Profit / watch','Avg days','Fees','Win rate'],GF=['t','n','$','$','%','%','$','d','$','%'];
+const grpT=(t,sub,first,rows)=>tb(t,sub,[first,'Sold','Revenue','Profit','Margin','ROI'].concat(GH),rows,GF);
+function ana(){const v=$('#view');if(ANA)paintAna(ANA);else v.innerHTML='<p class="muted">Crunching every number…</p>';
+ call('analytics').then(a=>{ANA=a;synced();try{localStorage.setItem('gfana',JSON.stringify(a))}catch(e){}if(VIEW==='ana')paintAna(a)}).catch(()=>{})}
+function paintAna(a){const v=$('#view'),M=a.months||[],mx=Math.max(1,...M.map(r=>Math.max(Math.abs(r[4]),Math.abs(r[5]))));
+ v.innerHTML='<div class="ana"><div class="kpis">'+a.kpi.map(k=>'<div class="kpi"><span>'+esc(k[0])+'</span><b>'+(k[2]==='$'?fm(k[1]):k[2]==='%'?Number(k[1]).toFixed(1)+'%':k[2]==='d'?esc(k[1])+' days':Number(k[1]).toLocaleString())+'</b></div>').join('')+'</div>'+
+ '<div class="dg"><section class="sheetbox full"><h3>Revenue and profit by month, '+esc(a.year)+'</h3><div class="bars" style="height:200px;grid-template-columns:repeat('+M.length+',minmax(0,1fr))">'+M.map(r=>'<div><span>'+fm(r[4])+'</span><span style="display:flex;gap:3px;align-items:flex-end;width:100%;justify-content:center;height:140px"><i style="width:40%;height:'+Math.max(2,Math.round(Math.abs(r[4])/mx*140))+'px;background:#C4CDD6"></i><i style="width:40%;height:'+Math.max(2,Math.round(Math.abs(r[5])/mx*140))+'px;background:'+(r[5]<0?'#8A1F1F':'#0A2148')+'"></i></span><em>'+esc(r[0])+'</em></div>').join('')+'</div><p class="muted" style="margin:8px 0 0">Grey: revenue · Navy: profit</p></section>'+
+ tb('Month by month','Buys, sales, profit and expenses for each month this year.',['Month','Bought','Spent buying','Sold','Revenue','Profit','Expenses','Net'],M,['t','n','$','n','$','$','$','$'],'full')+
+ grpT('By brand','Which brands make you the most money.','Brand',a.brand)+grpT('By platform','Where each sale happened.','Platform',a.platform)+
+ grpT('By model','Every model you have sold.','Model',a.model)+grpT('By reference','Exact references.','Reference',a.ref)+
+ grpT('By where you bought','Your best sources.','Bought on',a.source)+grpT('By sale price','Which price range earns best.','Price range',a.price)+
+ grpT('By time to sell','How profit changes the longer you hold.','Held',a.hold)+grpT('By condition','Condition when bought.','Condition',a.cond)+
+ grpT('By box and papers','Full set vs partial.','Set',a.set)+grpT('By how the buyer paid','Payment method on the sale.','Payment',a.payment)+
+ tb('Best flips','Top 5 by profit.',['Stock #','Watch','Profit','Margin','Days','Sold on'],a.best,['t','t','$','%','d','t'])+
+ tb('Weakest flips','Bottom 5 by profit.',['Stock #','Watch','Profit','Margin','Days','Sold on'],a.worst,['t','t','$','%','d','t'])+
+ tb('Fastest sales','Top 5 by days to sell.',['Stock #','Watch','Profit','Margin','Days','Sold on'],a.fastest,['t','t','$','%','d','t'])+
+ tb('Days to cash','From sale to money in the bank, by platform.',['Platform','Payouts','Avg days','Longest'],a.cash,['t','n','d','d'])+
+ tb('Inventory aging','Watches in stock by days held.',['Held','Watches','Cost'],a.aging,['t','n','$'])+
+ tb('Listing coverage','How many in-stock watches sit in each state on each site.',['Site','Not listed','Listed','Boosted','Sold'],a.channels,['t','n','n','n','n'])+
+ tb('Expenses by category','Everything logged on the Expenses tab.',['Category','Amount','Share'],a.expenses,['t','$','%'])+
+ tb('Marketplace inbox','Seller emails read from Grailzee, Chrono24 and eBay.',['Type','Total','Still open'],a.inbox,['t','n','n'])+
+ tb('In stock right now','Every watch on hand with its listing status.',['Stock #','Watch','Reference','Condition','Set','Cost','Days','Days to deadline','Grailzee','Chrono24','eBay','Next step'],a.stock,['t','t','t','t','t','$','d','d','tag','tag','tag','t'],'full')+
+ tb('Every sale','The full sold ledger, newest first.',['Stock #','Watch','Reference','Condition','Set','Bought on','Bought','Sold','Days','Cost','Sale','Platform','Fees','Ship out','Profit','Margin','ROI','Days to cash'],a.sold,['t','t','t','t','t','t','t','t','d','$','$','t','$','$','$','%','%','d'],'full')+
+ '</div></div>'}
 function heading(){const b=document.querySelector('.tabs button[data-v="'+VIEW+'"]'),h=new Date().getHours(),t=$('#ptitle');if(!t)return;
  $('#pdate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
  t.textContent=VIEW==='dash'?(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Griffin':(b?b.textContent:'')}
 function render(){if(!D)return;const v=$('#view');heading();CURW=null;
  if(VIEW==='dash')return dash();
+ if(VIEW==='ana')return ana();
  if(VIEW==='calc'){v.innerHTML='<div id="netcalc" class="sheetbox"></div>';const go=()=>window.GFCalc($('#netcalc'));if(window.GFCalc)return go();const sc=document.createElement('script');sc.src='calc.js?v=695';sc.onload=go;document.head.appendChild(sc);return}
  if(VIEW==='books')return books();
  if(VIEW==='leads')return leadsView();
