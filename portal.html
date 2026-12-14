@@ -52,6 +52,7 @@ button:active:not(:disabled),.card:active{transform:scale(.97);filter:brightness
 .askbody{flex:1;overflow-y:auto;padding:14px 16px;background:#F7F9FB}
 .askq{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.aq{border:1px solid var(--silver);background:#fff;color:var(--navy);border-radius:999px;padding:8px 12px;font:600 13px Inter,Arial,sans-serif;cursor:pointer}.aq:hover{border-color:var(--atl)}
 #askf{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;border-top:1px solid var(--ice);background:#fff}#askt{flex:1;font:15px Inter,Arial,sans-serif;resize:none;border:1px solid var(--silver);border-radius:12px;padding:10px 12px;max-height:120px;margin:0}
+.dots{display:inline-flex;gap:4px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--slate);animation:dt 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}@keyframes dt{0%,80%,100%{opacity:.25}40%{opacity:1}}
 .asend{width:42px;height:42px;flex:none;border:0;border-radius:50%;background:var(--navy);color:#fff;font:700 18px Inter,Arial,sans-serif;cursor:pointer}
 @media(max-width:600px){#askdr{right:8px;left:8px;width:auto;bottom:84px;height:calc(100vh - 170px)}#askfab .lbl{display:none}}
 .ibb{display:flex;gap:8px;margin-top:8px}.ibb .btn{width:auto;margin:0;padding:7px 12px;min-height:36px;font-size:13px;text-decoration:none;display:inline-flex;align-items:center}
@@ -100,12 +101,15 @@ textarea{min-height:110px;line-height:1.5;resize:vertical}textarea[name=descript
 .g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;margin-top:18px;align-items:start}.g12>section{margin:0!important;min-width:0}.c12{grid-column:span 12}.c8{grid-column:span 8}.c6{grid-column:span 6}.c4{grid-column:span 4}@media(max-width:1100px){.c8,.c6,.c4{grid-column:span 12}}
 .g12 h3{margin:0 0 4px;font-size:17px}.g12 .sub{margin:0 0 14px;font-size:13px;color:var(--slate)}.cardx{background:#fff;border-radius:16px;padding:20px 22px;box-shadow:0 1px 2px rgba(10,33,72,.06)}.scrolly{max-height:430px;overflow-y:auto}
 .hbx{display:flex;flex-direction:column;gap:2px}.hbr{display:grid;grid-template-columns:minmax(80px,170px) 1fr minmax(70px,auto);gap:12px;align-items:center;padding:6px 0}.hbr .hl{font-size:14px;color:var(--gun);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hbr .ht{height:12px;background:var(--ice);border-radius:6px;overflow:hidden}.hbr .ht i{display:block;height:100%;border-radius:6px}.hbr b{text-align:right;font-size:14px;color:var(--navy)}.hbr small{grid-column:2/4;margin-top:-4px;font-size:12px;color:var(--slate)}
-.cc{position:relative}.ccg{display:flex;align-items:flex-end;gap:10px;height:220px;padding:0 4px;border-bottom:1px solid var(--silver);background:repeating-linear-gradient(to top,transparent 0 54px,var(--ice) 54px 55px)}.ccm{flex:1;min-width:26px;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}.ccb{display:flex;align-items:flex-end;gap:3px;height:100%;width:100%;justify-content:center}.ccb i{display:block;width:42%;max-width:26px;border-radius:5px 5px 0 0;min-height:2px}.ccb .rv{background:#C4CDD6}.ccb .pf{background:var(--navy)}.ccb .ng{background:#B54848}.ccx{display:flex;gap:10px;padding:6px 4px 0}.ccx em{flex:1;min-width:26px;text-align:center;font-style:normal;font-size:12px;color:var(--slate)}
+.cc{position:relative}.ccg{display:flex;align-items:flex-end;gap:10px;height:250px;padding:0 4px;border-bottom:1px solid var(--silver);background:repeating-linear-gradient(to top,transparent 0 54px,var(--ice) 54px 55px)}.ccm{flex:1;min-width:26px;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}.ccb{display:flex;align-items:flex-end;gap:3px;height:100%;width:100%;justify-content:center}.cbw{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;flex:1;max-width:44px;min-width:0}.cbw b{font-size:11px;font-weight:600;color:var(--gun);margin-bottom:4px;white-space:nowrap}.cbw b.rv{color:var(--slate)}.cbw b.ng{color:#B54848}.cbw i{display:block;width:80%;max-width:26px;border-radius:5px 5px 0 0}.cbw i.rv{background:#C4CDD6}.cbw i.pf{background:var(--navy)}.cbw i.ng{background:#B54848}@media(max-width:760px){.cbw b{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px}.ccg,.ccx{gap:3px}.ccm,.ccx em{min-width:0!important}.ccx em{font-size:10px}}.ccx{display:flex;gap:10px;padding:6px 4px 0}.ccx em{flex:1;min-width:26px;text-align:center;font-style:normal;font-size:12px;color:var(--slate)}
 .leg{display:flex;gap:16px;margin-top:10px;font-size:12px;color:var(--slate)}.leg span{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .mini{display:flex;flex-direction:column}.mini div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--ice);font-size:14px}.mini div:last-child{border:0}.mini b{color:var(--navy)}
 details.cardx>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}details.cardx>summary::-webkit-details-marker{display:none}details.cardx>summary h3{margin:0}details.cardx>summary:after{content:'Show';font:600 13px Inter,Arial,sans-serif;color:var(--atl)}details.cardx[open]>summary:after{content:'Hide'}details.cardx[open]>summary{margin-bottom:12px}
 .flips{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:600px){.flips{grid-template-columns:1fr}}.flips h4{margin:0 0 6px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--slate)}
 .dsel{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.dsel select{width:auto;min-width:220px;margin:0}
+.sheetbox{background:#fff;border:0!important;border-radius:16px!important;padding:20px 22px!important;box-shadow:0 1px 2px rgba(10,33,72,.06)}table.t tr:hover td{background:#F7F9FB}
+.ifl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}.ifl button{border:1px solid var(--silver);background:#fff;color:var(--navy);border-radius:999px;padding:7px 14px;font:600 13px Inter,Arial,sans-serif;cursor:pointer}.ifl button.on{background:var(--navy);border-color:var(--navy);color:#fff}.ifl select{width:auto;margin:0 0 0 auto;padding:8px 10px}.itop{display:flex;gap:12px;align-items:center;margin-bottom:12px}.itop input{margin:0;flex:1}
+.st td{padding:6px 6px!important}.st input{margin:0;min-width:84px;padding:8px}.sv.saving{border-color:var(--atl)}.sv.saved{border-color:#4CC38A;background:#F1FAF4}.cardx .btn.ghost{margin-top:10px}
 main{max-width:none;width:100%;box-sizing:border-box;margin:0;padding:16px 28px 48px}
 .kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}
 .dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:16px;margin-top:16px;align-items:start}.dg>section{margin:0!important;min-width:0}.dg .full{grid-column:1/-1}.dg h3{margin-top:0}
@@ -126,7 +130,7 @@ h3{font-size:18px;margin:18px 0 10px}
 header{padding:16px 14px 0}header h1{font-size:22px}main{padding:12px 14px 40px}}
 </style></head><body><div id="bar"></div>
 <div class="shell"><aside class="side"><a class="logo" href="https://gfvaultco.com" target="_blank" rel="noopener"><img class="face" src="https://gfvaultco.com/assets/email-face.png" alt="GF Vault"><span class="wm"><img src="https://gfvaultco.com/assets/email-wordmark-white.png" alt="GF Vault"><span>Command Center</span></span></a>
-<div class="tabs"><button data-v="dash" class="on">Dashboard</button><button data-v="ana">Analytics</button><button data-v="inv">Inventory</button><button data-v="add">+ Add watch</button><button data-v="sold">Sold</button><button data-v="pay">Payouts</button><button data-v="books">Books &amp; taxes</button><button data-v="src">Sourcing</button><button data-v="leads">Leads</button><button data-v="rev">Reviews</button><button data-v="calc">Net calculator</button></div>
+<div class="tabs"><button data-v="dash" class="on">Dashboard</button><button data-v="ana">Analytics</button><button data-v="inv">Inventory</button><button data-v="add">+ Add watch</button><button data-v="sold">Sold</button><button data-v="pay">Payouts</button><button data-v="books">Books &amp; taxes</button><button data-v="src">Sourcing</button><button data-v="leads">Leads</button><button data-v="rev">Reviews</button><button data-v="calc">Net calculator</button><button data-v="set">Settings</button></div>
 <div class="sync">Runs on your Google Sheet, backed up nightly.<br><a href="https://gfvaultco.com/" target="_blank" rel="noopener">Open the public site ↗</a></div></aside>
 <div class="mainc"><header><div class="hd"><small id="pdate"></small><h1 id="ptitle">Dashboard</h1></div><div class="acts"><span id="live" class="live">Connecting…</span><small id="who"></small><button id="out" class="btn ghost" style="width:auto;margin:0">Sign out</button></div></header>
 <main id="view"><p class="muted">Loading…</p></main></div></div><button id="askfab" type="button" aria-label="Open Vault Bot" aria-expanded="false"><span class="lbl">Vault Bot</span><svg class="c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -143,7 +147,7 @@ let BUSY=0,LASTB=null,LASTT=0;
 document.addEventListener('click',e=>{LASTB=e.target.closest('button');LASTT=Date.now()},true);
 const API='https://script.google.com/macros/s/AKfycbyXfGhkw1ClKhTPCar8ZsOjcPztJA4rVSXvnFUQ8IM5S0x6xQpGHIVui6Ykbf-GOIoa/exec';
 /* Google's servers sometimes stall a request for 20+ seconds. Reads are therefore sent again after 2.5 s and 6 s (first answer wins); saves are sent once so nothing is ever saved twice. */
-const READS={portalData:1,booksData:1,dashboard:1,taxData:1,payoutsData:1,leadsData:1,reviewsData:1,safetyData:1,sourcingData:1};
+const READS={portalData:1,booksData:1,dashboard:1,taxData:1,payoutsData:1,leadsData:1,reviewsData:1,safetyData:1,sourcingData:1,analytics:1};
 function post(fn,a,ms){return fetch(API,{method:'POST',body:JSON.stringify({fn:fn,args:a}),signal:AbortSignal.timeout(ms)}).then(r=>r.json())}
 function send(fn,a){if(!READS[fn])return post(fn,a,fn==='uploadPhoto'?180000:60000);
  return new Promise((ok,no)=>{let n=0,fails=0,done=false;const go=()=>{if(done||n>=3)return;n++;post(fn,a,45000).then(j=>{if(!done){done=true;ok(j)}},()=>{fails++;if(!done&&fails>=3){done=true;no(new Error('x'))}})};go();setTimeout(go,2500);setTimeout(go,6000)})}
@@ -194,14 +198,14 @@ function askPaint(extra){const l=$('#asklog');$('#askq').hidden=AIH.length>0;l.i
   call(a.type,...ACTN[a.type](a)).then(()=>{a.done=true;askPaint();toast('Done');if(VIEW==='dash')dash(true)}).catch(()=>{})});
  const q=AIH.filter(m=>m.r==='me').slice(-1)[0];$('#askalt').href=askClaude(ASKPRE+(CURW&&CURW.stock?'(I am looking at my '+wtxt(CURW)+') ':'')+(q?q.t:''));
  const bd=$('#askbody');if(bd)bd.scrollTop=bd.scrollHeight}
-function askSend(t){t=String(t||'').trim();if(!t)return;AIH.push({r:'me',t:t});askPaint('<div class="am ai wait">Thinking…</div>');
+function askSend(t){t=String(t||'').trim();if(!t)return;AIH.push({r:'me',t:t});askPaint('<div class="am ai wait"><span class="dots"><i></i><i></i><i></i></span></div>');
  call('aiAsk',AIH.map(m=>({r:m.r,t:m.t})),CURW&&CURW.stock||'').then(r=>{
   if(r.setup){AIH.pop();askPaint('<div class="am ai">I switch on once your free Gemini key is added to the script settings. Until then, tap “Open this in Claude instead” below.</div>');$('#askalt').href=askClaude(ASKPRE+t);return}
   AIH.push({r:'ai',t:r.reply||'(no answer)',acts:r.actions||[],model:r.model});askPaint()}).catch(e=>{AIH.pop();askPaint('<div class="am ai">'+esc(e.message||'Something went wrong.')+' You can also open it in Claude below.</div>');$('#askalt').href=askClaude(ASKPRE+t)})}
 function askOpen(){const q=$('#askq');$('#askctx').textContent=CURW&&CURW.stock?'About '+CURW.brand+' '+CURW.model+' ('+CURW.stock+'). Answers use your live sheet, listings and inbox.':'';
  q.innerHTML=askActs().map((x,i)=>'<button type="button" class="aq" data-i="'+i+'">'+esc(x[0])+'</button>').join('');
  q.querySelectorAll('.aq').forEach(b=>b.onclick=()=>{const x=askActs()[+b.dataset.i];askSend(x[1])});
- askPaint();$('#askdr').hidden=false;$('#askfab').classList.add('open');$('#askfab').setAttribute('aria-expanded','true');setTimeout(()=>$('#askt').focus(),50)}
+ askPaint();if(!window._warm&&typeof post==='function'){window._warm=1;post('aiWarm',[TOKEN],30000).catch(()=>{})}$('#askdr').hidden=false;$('#askfab').classList.add('open');$('#askfab').setAttribute('aria-expanded','true');setTimeout(()=>$('#askt').focus(),50)}
 function askClose(){$('#askdr').hidden=true;$('#askfab').classList.remove('open');$('#askfab').setAttribute('aria-expanded','false')}
 $('#askfab').onclick=()=>$('#askdr').hidden?askOpen():askClose();$('#askx').onclick=askClose;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#askdr').hidden)askClose()});
@@ -265,8 +269,9 @@ function ana(){const v=$('#view');if(ANA)paintAna(ANA);else v.innerHTML='<p clas
 function anaPick(p){ANAP=p;try{localStorage.setItem('gfanap',p);ANA=JSON.parse(localStorage.getItem('gfana_'+p)||'null')}catch(e){ANA=null}ana()}
 function hbars(rows,f){const mx=Math.max(1,...rows.map(r=>Math.abs(r[1])));if(!rows.length)return '<p class="muted">Nothing yet.</p>';
  return '<div class="hbx">'+rows.map(r=>'<div class="hbr"><span class="hl" title="'+esc(r[0])+'">'+esc(r[0])+'</span><span class="ht"><i style="width:'+Math.max(2,Math.round(Math.abs(r[1])/mx*100))+'%;background:'+(r[1]<0?'#B54848':'var(--atl)')+'"></i></span><b>'+f(r[1])+'</b>'+(r[2]?'<small>'+esc(r[2])+'</small>':'')+'</div>').join('')+'</div>'}
-function cols(M,one){const mx=Math.max(1,...M.map(r=>Math.max(Math.abs(r[1]||0),Math.abs(r[2]||0))));const h=v=>Math.max(1,Math.round(Math.abs(v||0)/mx*100));
- return '<div class="cc"><div class="ccg">'+M.map(r=>'<div class="ccm" title="'+esc(r[0])+(one?'':' · revenue '+fm(r[1]))+' · profit '+fm(r[2])+'"><div class="ccb">'+(one?'':'<i class="rv" style="height:'+h(r[1])+'%"></i>')+'<i class="'+((r[2]||0)<0?'ng':'pf')+'" style="height:'+h(r[2])+'%"></i></div></div>').join('')+'</div><div class="ccx">'+M.map(r=>'<em>'+esc(r[0])+'</em>').join('')+'</div>'+
+function cols(M,one){const mx=Math.max(1,...M.map(r=>Math.max(Math.abs(r[1]||0),Math.abs(r[2]||0))));const h=v=>Math.max(2,Math.round(Math.abs(v||0)/mx*170));
+ const bar=(v,c)=>'<div class="cbw"><b class="'+c+'">'+fm(v||0)+'</b><i class="'+c+'" style="height:'+h(v)+'px"></i></div>';
+ return '<div class="cc"><div class="ccg">'+M.map(r=>'<div class="ccm" title="'+esc(r[0])+(one?'':' · revenue '+fm(r[1]))+' · profit '+fm(r[2])+'"><div class="ccb">'+(one?'':bar(r[1],'rv'))+bar(r[2],(r[2]||0)<0?'ng':'pf')+'</div></div>').join('')+'</div><div class="ccx">'+M.map(r=>'<em>'+esc(r[0])+'</em>').join('')+'</div>'+
  '<div class="leg">'+(one?'':'<span style="background:#C4CDD6"></span>Revenue')+'<span style="background:var(--navy)"></span>Profit<span style="background:#B54848"></span>Loss</div></div>'}
 const ADET=[['model','By model','Model'],['ref','By reference','Reference'],['source','By where you bought','Bought on'],['price','By sale price','Price range'],['cond','By condition','Condition'],['set','By box and papers','Set'],['payment','By how the buyer paid','Payment'],['cash','Days to cash',''],['channels','Listing coverage',''],['inbox','Marketplace inbox',''],['stock','In stock right now',''],['sold','Every sale','']];let ADS='sold';
 function adet(a,k){if(['model','ref','source','price','cond','set','payment'].indexOf(k)>=0)return grpT('','',ADET.find(x=>x[0]===k)[2],a[k]).replace('<section class="sheetbox">','<div>').replace(/<h3>.*?<[/]h3>/,'').replace('</section>','</div>');
@@ -299,6 +304,7 @@ function heading(){const b=document.querySelector('.tabs button[data-v="'+VIEW+'
 function render(){if(!D)return;const v=$('#view');heading();CURW=null;
  if(VIEW==='dash')return dash();
  if(VIEW==='ana')return ana();
+ if(VIEW==='set')return setView();
  if(VIEW==='calc'){v.innerHTML='<div id="netcalc" class="sheetbox"></div>';const go=()=>window.GFCalc($('#netcalc'));if(window.GFCalc)return go();const sc=document.createElement('script');sc.src='calc.js?v=695';sc.onload=go;document.head.appendChild(sc);return}
  if(VIEW==='books')return books();
  if(VIEW==='leads')return leadsView();
@@ -308,13 +314,48 @@ function render(){if(!D)return;const v=$('#view');heading();CURW=null;
  if(VIEW==='add')return form({});
  const ret=w=>/return|refund/i.test(w.status||'')||(!!w.return_date&&w.status!=='Sold');
  const done=w=>ret(w)&&(!!w.refund_date||/refunded/i.test(w.status||'')),list=D.watches.filter(w=>VIEW==='sold'?w.status==='Sold':w.status!=='Sold'&&!ret(w)),rl=VIEW==='sold'?D.watches.filter(done):D.watches.filter(w=>ret(w)&&!done(w));
- v.innerHTML='<input id="q" placeholder="Search model, ref, stock #">'+'<p class="muted">'+list.length+' watch(es). Tap one to edit, add photos or log the sale.</p><div id="list">'+list.map(card).join('')+
+ const inv=VIEW!=='sold',shown=isrt(inv?list.filter(iflt):list);
+ v.innerHTML='<div class="itop"><input id="q" placeholder="Search model, ref, stock #" aria-label="Search"><span class="muted">'+shown.length+' of '+list.length+'</span></div>'+
+ '<div class="ifl">'+(inv?IFS.map(f=>'<button type="button" data-f="'+f[0]+'"'+(f[0]===IFL?' class="on"':'')+'>'+f[1]+'</button>').join(''):'')+'<select id="isort" aria-label="Sort">'+(inv?[['new','Newest first'],['old','Longest in stock'],['cost','Highest cost']]:[['new','Newest first'],['profit','Most profit'],['cost','Highest cost']]).map(o=>'<option value="'+o[0]+'"'+(o[0]===ISORT?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div><div id="list">'+shown.map(card).join('')+
  (rl.length?'<h3 style="margin-top:18px">'+(VIEW==='sold'?'Returned and refunded':'Returns')+'</h3><p class="muted">'+(VIEW==='sold'?'Sent back and refunded. Not counted as sales and never shown on the website.':'Sent back to the seller. Open one to enter the refund date when it lands.')+'</p>'+rl.map(w=>card(Object.assign({},w,{status:w.refund_date?'Refunded '+w.refund_date:'Waiting on refund'}))).join(''):'')+'</div>';
+ v.querySelectorAll('.ifl button').forEach(b=>b.onclick=()=>{IFL=b.dataset.f;render()});$('#isort').onchange=e=>{ISORT=e.target.value;render()};
  $('#q').oninput=e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#list .card').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(q)?'':'none')};
  v.querySelectorAll('.card').forEach(c=>c.onclick=()=>form(D.watches.find(w=>w.stock===c.dataset.s)));wireSite(v)}
 function sel(name,opts,val,blank){return '<select name="'+name+'"><option value="">'+esc(blank||'')+'</option>'+opts.map(o=>'<option'+(String(o)===String(val)?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>'}
 function fld(name,lab,val,type){return '<label>'+lab+'</label><input name="'+name+'" type="'+(type||'text')+'" value="'+esc(val)+'"'+(type==='number'?' inputmode="decimal" step="any"':'')+'>'}
-let WTAB='ov';
+let SETD=null;
+function setView(){const v=$('#view');if(SETD)paintSet(SETD);else v.innerHTML='<p class="muted">Loading settings…</p>';call('settingsData').then(d=>{SETD=d;if(VIEW==='set')paintSet(d)}).catch(()=>{})}
+function paintSet(d){const v=$('#view'),I=(c,val)=>'<input class="sv" data-c="'+c+'" value="'+esc(val)+'" aria-label="'+c+'">',ok=x=>/PASS|✓/.test(x);
+ const plat='<div style="overflow-x:auto"><table class="t st"><tr><th>Platform</th><th>Fee %</th><th>Tier 2 %</th><th>Tier 3 %</th><th>Tier 1 ends</th><th>Tier 2 ends</th><th>Flat $ per sale</th><th>Fee on shipping</th></tr>'+
+  d.plat.map(p=>'<tr><td><b>'+esc(p.name)+'</b></td>'+[['B',p.fee],['C',p.t2],['D',p.t3],['E',p.e1],['F',p.e2],['G',p.flat],['H',p.ship]].map(x=>'<td>'+I(x[0]+p.row,x[1])+'</td>').join('')+'</tr>').join('')+'</table></div>';
+ const pay='<div style="overflow-x:auto"><table class="t st"><tr><th>Method</th><th>Fee %</th><th>Fixed $</th><th>Fee when buying</th></tr>'+d.pay.map(p=>'<tr><td><b>'+esc(p.name)+'</b></td>'+[['L',p.fee],['M',p.fixed],['N',p.buy]].map(x=>'<td>'+I(x[0]+p.row,x[1])+'</td>').join('')+'</tr>').join('')+'</table></div>';
+ const biz='<div class="fgrid">'+d.biz.map(b=>'<div><label>'+esc(b.label)+'</label>'+I('B'+b.row,b.value)+(b.note?'<small class="muted">'+esc(b.note)+'</small>':'')+'</div>').join('')+'</div>';
+ v.innerHTML='<div class="g12" style="margin-top:0">'+
+ '<section class="cardx c12"><h3>Selling fees</h3><p class="sub">What each platform charges when you sell. Every tab, the net calculator and your profit numbers use these. Changes save as soon as you leave a box.</p>'+plat+'</section>'+
+ '<section class="cardx c6"><h3>Payment methods</h3><p class="sub">Fees for how money moves.</p>'+pay+'</section>'+
+ '<section class="cardx c6"><h3>Business and tax</h3><p class="sub">Shows on invoices and drives your tax estimates. Your phone stays private.</p>'+biz+'</section>'+
+ '<section class="cardx c4"><h3>Vault Bot</h3><p class="sub">The assistant in the bottom corner.</p><div class="mini"><div><span>Gemini key</span><b>'+(d.bot.key?'✓ Connected':'Not added')+'</b></div><div><span>Model</span><b>'+esc(d.bot.model||'Picks one on first question')+'</b></div></div>'+
+  '<button class="btn ghost" type="button" id="sbench">Find the fastest model</button><button class="btn ghost" type="button" id="sclear">Clear the chat</button><p class="muted" id="sbout"></p></section>'+
+ '<section class="cardx c4"><h3>Marketplace inbox</h3><p class="sub">Reads Grailzee, Chrono24 and eBay seller emails every 10 minutes and puts offers and sales in Needs you today.</p><div class="mini"><div><span>Status</span><b>'+(d.inbox.on?'✓ On':'Off')+'</b></div><div><span>Open items</span><b>'+esc(d.inbox.open)+'</b></div></div>'+
+  '<button class="btn ghost" type="button" id="sinbox">'+(d.inbox.on?'Turn it off':'Turn it on')+'</button><button class="btn ghost" type="button" id="snow">Check the inbox now</button></section>'+
+ '<section class="cardx c4"><h3>Website</h3><p class="sub">What the public site shows.</p><div class="mini"><div><span>Reviews on the site</span><b>'+(d.reviews.live?'✓ Showing':'Hidden')+'</b></div><div><span>Watches shown</span><b>Use the On website tick</b></div></div>'+
+  '<button class="btn ghost" type="button" data-go="rev">Manage reviews</button><a class="btn ghost" href="https://gfvaultco.com/" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:10px">Open the public site ↗</a></section>'+
+ '<section class="cardx c6"><h3>Brands</h3><p class="sub">The brand list in the Add watch form. One per line.</p><textarea id="sbr" rows="10">'+esc(d.brands.join(String.fromCharCode(10)))+'</textarea><button class="btn" type="button" id="sbrs">Save brands</button></section>'+
+ '<section class="cardx c6"><h3>Health checks</h3><p class="sub">The sheet checks itself. Anything failing shows here.</p><div class="mini">'+(d.health.length?d.health.map(h=>'<div><span>'+esc(h.check)+'<br><small class="muted">'+esc(h.detail)+'</small></span><b class="'+(ok(h.result)?'pos':'neg')+'">'+esc(h.result)+'</b></div>').join(''):'<div><span class="muted">No checks found.</span></div>')+'</div>'+
+  '<h3 style="margin-top:18px">Expense categories</h3><p class="sub">With their Schedule C line. Edit these in the sheet so the tax lines stay matched.</p><div class="mini">'+d.cats.map(c=>'<div><span>'+esc(c.cat)+'</span><b>'+esc(c.line)+'</b></div>').join('')+'</div>'+
+  '<button class="btn ghost" type="button" id="sbak">Back up everything now</button></section></div>';
+ v.querySelectorAll('.sv').forEach(el=>el.onchange=()=>{const c=el.dataset.c,val=el.value;el.classList.add('saving');call('saveSetting',c,val).then(r=>{el.value=r.value;el.classList.remove('saving');el.classList.add('saved');setTimeout(()=>el.classList.remove('saved'),1500);SETD=null}).catch(()=>el.classList.remove('saving'))});
+ v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goTab(b.dataset.go));
+ $('#sbench').onclick=()=>{$('#sbout').textContent='Testing every model, about 30 seconds…';call('aiBench').then(r=>{$('#sbout').textContent=r.picked?'Now using '+r.picked.replace('models/','')+' ('+((r.results.find(x=>x.model===r.picked)||{}).ms||'?')+' ms).':'No model answered. Try again in a minute.';SETD=null}).catch(()=>$('#sbout').textContent='')};
+ $('#sclear').onclick=()=>{AIH=[];toast('Chat cleared')};
+ $('#sinbox').onclick=()=>call('setInboxReader',!d.inbox.on).then(()=>{SETD=null;setView()});
+ $('#snow').onclick=()=>call('inboxNow').then(r=>{toast(r.added?r.added+' new item(s) found':'Nothing new');DASH=null;SETD=null;setView()});
+ $('#sbrs').onclick=()=>call('saveBrands',$('#sbr').value.split(String.fromCharCode(10))).then(r=>{D.lists.brands=r.brands;toast('Brands saved')});
+ $('#sbak').onclick=()=>call('backupNow').then(()=>toast('Backup made'))}
+let WTAB='ov',IFL='all',ISORT='new';
+const IFS=[['all','All'],['arr','Arriving'],['photo','Needs photos'],['unl','Not listed anywhere'],['old','14+ days']];
+function iflt(w){const c=(DASH&&DASH.inv||[]).find(x=>x.stock===w.stock)||{};return IFL==='all'||IFL==='arr'&&!w.delivered||IFL==='photo'&&!w.photo_list.length||IFL==='unl'&&c.grailzee==='Not listed'&&c.chrono24==='Not listed'&&c.ebay==='Not listed'||IFL==='old'&&Number(w.days)>=14}
+function isrt(a){const n=x=>Number(x)||0;return a.slice().sort(ISORT==='old'?(x,y)=>n(y.days)-n(x.days):ISORT==='cost'?(x,y)=>n(y.cost)-n(x.cost):ISORT==='profit'?(x,y)=>n(y.profit)-n(x.profit):()=>0)}
 function form(w){CURW=w&&w.row?w:null;const L=D.lists,isNew=!w.row,v=$('#view'),today=new Date().toISOString().slice(0,10);
  const years=[];for(let y=new Date().getFullYear();y>=1990;y--)years.push(y);
  const canSell=!isNew&&(w.status==='In Stock'||w.status==='Sold');
