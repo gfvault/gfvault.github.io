@@ -32,6 +32,8 @@ window.GFCalc = function (root, opts) {
 .gfc details .note{font-size:12.5px;color:var(--s);margin:6px 0 10px}
 .gfc-btn{border:1px solid var(--v);background:#fff;color:var(--n);border-radius:10px;padding:9px 14px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
 .gfc-wi{font-size:12.5px;color:var(--s);margin-top:6px;line-height:1.45}.gfc-wi b{color:var(--n)}
+.gfc-open{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:13.5px;font-weight:700;color:var(--a);text-decoration:none;border:1px solid #C9D7E6;background:#fff;border-radius:999px;padding:6px 12px}
+.gfc-open:hover{background:#F2F7FC}.gfc-open[hidden]{display:none}
 .gfc-src{font-size:12px;color:var(--s);margin-top:10px}
 .gfc-hero{background:var(--n);color:#fff;border-radius:16px;padding:20px 22px}
 .gfc-hero .lab{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#B9C8DA}
@@ -187,7 +189,7 @@ window.GFCalc = function (root, opts) {
     '<div class="gfc-mode" role="tablist"><button type="button" data-m="sell">Enter sale price</button><button type="button" data-m="want">Enter what I keep</button></div></div>' +
     '<div class="gfc-grid"><div class="gfc-in">' +
     (W.length ? '<div class="gfc-f"><label for="gfc_w">Watch <span class="hint">(fills the boxes)</span></label><select id="gfc_w"><option value="">Any watch</option>' +
-      W.map(w => '<option value="' + esc(w.stock) + '"' + (w.stock === S.stock ? " selected" : "") + ">" + esc(w.stock + " \u00b7 " + [w.brand, w.model].filter(Boolean).join(" ")) + "</option>").join("") + '</select><div class="gfc-wi" id="gfc_wi"></div></div>' : "") +
+      W.map(w => '<option value="' + esc(w.stock) + '"' + (w.stock === S.stock ? " selected" : "") + ">" + esc(w.stock + " \u00b7 " + [w.brand, w.model].filter(Boolean).join(" ")) + "</option>").join("") + '</select><a class="gfc-open" id="gfc_open" href="#" hidden></a><div class="gfc-wi" id="gfc_wi"></div></div>' : "") +
     '<div id="gfc_pricebox">' + money("price", "Sale price", "0", "", true) + '</div><div id="gfc_wantbox">' + money("want", "You want to keep", "0", "(after fees and shipping)", true) + "</div>" +
     money("paid", "What you paid", "0", "(for profit)") +
     '<div class="gfc-2">' + money("shipM", "Your shipping cost", "75") + money("shipC", "Shipping buyer pays", "0") + "</div>" +
@@ -271,8 +273,15 @@ window.GFCalc = function (root, opts) {
   const ws = q("#gfc_w");
   const setBox = (k, v) => { S[k] = v === "" || v == null ? "" : String(Math.round(v)); const e = q("#gfc_" + k); if (e) e.value = comma(S[k]); };
   const wi = d => { const e = q("#gfc_wi"); if (!e) return; e.innerHTML = d; };
+  function openLink(stock) {
+    const a = q("#gfc_open"); if (!a) return;
+    if (!stock) { a.hidden = true; return; }
+    a.hidden = false; a.href = "/portal/watch/" + encodeURIComponent(stock);
+    a.textContent = "Open " + stock + " \u2192 purchase details";
+  }
   function pick(stock, fromUser) {
     const w = W.find(x => x.stock === stock);
+    openLink(w ? stock : "");
     if (!w) { wi(""); return; }
     if (fromUser && w.cost !== "" && w.cost != null) { setBox("paid", w.cost); setBox("want", w.cost * 1.05); }
     wi("Looking up sold prices\u2026"); draw();
@@ -287,10 +296,12 @@ window.GFCalc = function (root, opts) {
       draw();
     }).catch(() => wi(""));
   }
+  const oa = q("#gfc_open");
+  if (oa) oa.onclick = e => { if (!opts.openWatch || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); opts.openWatch(S.stock); };
   if (ws) ws.onchange = () => { S.stock = ws.value; pick(ws.value, true); };
   if (ws && S.stock) pick(S.stock, false);
   q("#gfc_clear").onclick = () => { ["price", "want", "shipC", "misc", "paid", "tax", "ad", "stock"].forEach(k => S[k] = ""); S.shipM = "75";
-    root.querySelectorAll("input[data-k]").forEach(e => e.value = comma(S[e.dataset.k])); if (ws) ws.value = ""; wi(""); draw(); };
+    root.querySelectorAll("input[data-k]").forEach(e => e.value = comma(S[e.dataset.k])); if (ws) ws.value = ""; wi(""); openLink(""); draw(); };
 
   const out = q("#gfc_out");
   out.addEventListener("change", e => {
