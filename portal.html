@@ -110,6 +110,12 @@ details.cardx>summary{cursor:pointer;list-style:none;display:flex;justify-conten
 .sheetbox{background:#fff;border:0!important;border-radius:16px!important;padding:20px 22px!important;box-shadow:0 1px 2px rgba(10,33,72,.06)}table.t tr:hover td{background:#F7F9FB}
 .ifl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}.ifl button{border:1px solid var(--silver);background:#fff;color:var(--navy);border-radius:999px;padding:7px 14px;font:600 13px Inter,Arial,sans-serif;cursor:pointer}.ifl button.on{background:var(--navy);border-color:var(--navy);color:#fff}.ifl select{width:auto;margin:0 0 0 auto;padding:8px 10px}.itop{display:flex;gap:12px;align-items:center;margin-bottom:12px}.itop input{margin:0;flex:1}
 .st td{padding:6px 6px!important}.st input{margin:0;min-width:84px;padding:8px}.sv.saving{border-color:var(--atl)}.sv.saved{border-color:#4CC38A;background:#F1FAF4}.cardx .btn.ghost{margin-top:10px}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start}.split.eq{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.split>.sheetbox{margin:0!important}@media(max-width:1000px){.split,.split.eq{grid-template-columns:minmax(0,1fr)}}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr));gap:16px;margin-top:12px}.pgrid .sheetbox{margin:0!important}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px}.cgrid .card{margin:0!important}
+.subtabs{flex-wrap:wrap}.subtabs button{flex:0 0 auto!important;padding:9px 18px!important;cursor:pointer}
+.empty-st{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:28px 26px!important}.empty-st b{font-size:17px;color:var(--navy)}.empty-st span{color:var(--slate);font-size:14px}
+@media(min-width:861px){#view .btn{width:auto;min-width:170px;padding:12px 24px;margin-right:8px}#view .ibb .btn,#view .ovacts .btn{min-width:0;margin-right:0}}
 main{max-width:none;width:100%;box-sizing:border-box;margin:0;padding:16px 28px 48px}
 .kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}
 .dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:16px;margin-top:16px;align-items:start}.dg>section{margin:0!important;min-width:0}.dg .full{grid-column:1/-1}.dg h3{margin-top:0}
@@ -162,7 +168,7 @@ function show(d){D=d;$('#who').textContent=d.user;$('#out').style.display='inlin
 function boot(){let cached=false;try{const c=TOKEN&&JSON.parse(localStorage.getItem('gfd')||'null');if(c&&c.watches&&c.lists){show(c);render();cached=true}}catch(e){}
  return call('portalData').then(d=>{synced();try{localStorage.setItem('gfd',JSON.stringify(d))}catch(e){}show(d);if(!cached||!TOUCH)render()}).catch(e=>{if(/LOCKED/.test(e.message))lock()})}
 function load(){return call('portalData').then(d=>{try{localStorage.setItem('gfd',JSON.stringify(d))}catch(e){}show(d);render()}).catch(e=>{if(/LOCKED/.test(e.message))lock()})}
-function lock(){D=null;try{localStorage.removeItem('gfd')}catch(e){}$('#out').style.display='none';document.querySelector('.tabs').style.display='none';$('#view').innerHTML='<div class="sheetbox" style="max-width:380px;margin:24px auto"><h3>Founder sign in</h3><p class="muted">GF Vault founders only.</p><form id="pw"><label>Email</label><input type="email" name="e" autocomplete="username" autocapitalize="none" required><label>Password</label><input type="password" name="p" autocomplete="current-password" required><button class="btn" type="submit">Sign in</button></form></div>';$('#pw').onsubmit=e=>{e.preventDefault();call('login',e.target.e.value,e.target.p.value).then(r=>{TOKEN=r.token;try{localStorage.setItem('gft',TOKEN)}catch(x){}load()}).catch(()=>{e.target.p.value=''})}}
+function lock(){D=null;try{localStorage.removeItem('gfd');Object.keys(localStorage).filter(k=>/^gf(c_|ana|dash)/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}$('#out').style.display='none';document.querySelector('.tabs').style.display='none';$('#view').innerHTML='<div class="sheetbox" style="max-width:380px;margin:24px auto"><h3>Founder sign in</h3><p class="muted">GF Vault founders only.</p><form id="pw"><label>Email</label><input type="email" name="e" autocomplete="username" autocapitalize="none" required><label>Password</label><input type="password" name="p" autocomplete="current-password" required><button class="btn" type="submit">Sign in</button></form></div>';$('#pw').onsubmit=e=>{e.preventDefault();call('login',e.target.e.value,e.target.p.value).then(r=>{TOKEN=r.token;try{localStorage.setItem('gft',TOKEN)}catch(x){}load()}).catch(()=>{e.target.p.value=''})}}
 $('#out').onclick=()=>{call('logout').catch(()=>{});TOKEN='';try{localStorage.removeItem('gft')}catch(e){}lock()}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;VIEW=b.dataset.v;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));render()};
 const tw=(p,n)=>/=w[0-9]+$/.test(p)?p.split('=w')[0]+'=w'+n:p;   // ask Google for a smaller copy: lists load fast, full resolution stays on the site
@@ -219,7 +225,7 @@ function liveTick(){const l=$('#live');if(!l)return;if(!SYNCED){l.textContent='C
 setInterval(liveTick,5000);
 setInterval(()=>{if(document.visibilityState!=='visible'||!D)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(VIEW==='dash')dash(true);else silentReload()},60000);
 function dash(quiet){const v=$('#view');if(DASH)paintDash(DASH);else if(!quiet)v.innerHTML='<p class="muted">Loading dashboard…</p>';
- call('dashboard').then(d=>{DASH=d;synced();try{localStorage.setItem('gfdash',JSON.stringify(d))}catch(e){}if(VIEW==='dash')paintDash(d)}).catch(()=>{})}
+ call('dashboard').then(d=>{DASH=d;synced();setTimeout(prefetch,2500);try{localStorage.setItem('gfdash',JSON.stringify(d))}catch(e){}if(VIEW==='dash')paintDash(d)}).catch(()=>{})}
 function paintDash(d){const v=$('#view'),M=d.months||[],mx=Math.max(1,...M.map(x=>Math.abs(x))),MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  const when=x=>{const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];let m=String(x).match(/^[A-Za-z]{3} ([A-Za-z]{3}) ([0-9]{1,2}) [0-9]{4} ([0-9]{1,2}):([0-9]{2})/),mo;if(m)mo=m[1];else{m=String(x).match(/^[0-9]{4}-([0-9]{2})-([0-9]{2})[ T]([0-9]{2}):([0-9]{2})/);if(!m)return x;mo=MO[+m[1]-1]}const h=+m[3];return mo+' '+(+m[2])+', '+((h%12)||12)+':'+m[4]+(h<12?' AM':' PM')};
  const NS=d.needs||[];
@@ -323,8 +329,16 @@ function render(){if(!D)return;const v=$('#view');heading();CURW=null;
  v.querySelectorAll('.card').forEach(c=>c.onclick=()=>form(D.watches.find(w=>w.stock===c.dataset.s)));wireSite(v)}
 function sel(name,opts,val,blank){return '<select name="'+name+'"><option value="">'+esc(blank||'')+'</option>'+opts.map(o=>'<option'+(String(o)===String(val)?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>'}
 function fld(name,lab,val,type){return '<label>'+lab+'</label><input name="'+name+'" type="'+(type||'text')+'" value="'+esc(val)+'"'+(type==='number'?' inputmode="decimal" step="any"':'')+'>'}
+/* Instant tabs: paint the last copy straight away, then refresh in the background (only repaint if something changed and you are not typing) */
+function swr(fn,paint,arg){const k='gfc_'+fn+(arg!==undefined?'_'+arg:''),v0=VIEW;let c=null;try{c=localStorage.getItem(k)}catch(e){}
+ if(c){try{paint(JSON.parse(c))}catch(e){c=null}}
+ return (arg!==undefined?call(fn,arg):call(fn)).then(d=>{const s=JSON.stringify(d);try{localStorage.setItem(k,s)}catch(e){}
+  if(s===c||VIEW!==v0)return;const a=document.activeElement;if(c&&a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('#view').contains(a))return;paint(d)})}
+function prefetch(){if(window._pf||typeof post!=='function')return;window._pf=1;const q=['payoutsData','booksData','leadsData','sourcingData','reviewsData','settingsData'];
+ const one=()=>{const fn=q.shift();if(!fn)return;post(fn,[TOKEN],45000).then(j=>{if(j&&j.r!==undefined)try{localStorage.setItem('gfc_'+fn,JSON.stringify(j.r))}catch(e){}}).catch(()=>{}).then(()=>setTimeout(one,1200))};
+ post('analytics',[TOKEN,ANAP==='life'?'life':+ANAP],45000).then(j=>{if(j&&j.r)try{localStorage.setItem('gfana_'+ANAP,JSON.stringify(j.r))}catch(e){}}).catch(()=>{});setTimeout(one,1500)}
 let SETD=null;
-function setView(){const v=$('#view');if(SETD)paintSet(SETD);else v.innerHTML='<p class="muted">Loading settings…</p>';call('settingsData').then(d=>{SETD=d;if(VIEW==='set')paintSet(d)}).catch(()=>{})}
+function setView(){const v=$('#view');if(SETD)paintSet(SETD);else v.innerHTML='<p class="muted">Loading settings…</p>';swr('settingsData',d=>{SETD=d;if(VIEW==='set')paintSet(d)}).catch(()=>{})}
 function paintSet(d){const v=$('#view'),I=(c,val)=>'<input class="sv" data-c="'+c+'" value="'+esc(val)+'" aria-label="'+c+'">',ok=x=>/PASS|✓/.test(x);
  const plat='<div style="overflow-x:auto"><table class="t st"><tr><th>Platform</th><th>Fee %</th><th>Tier 2 %</th><th>Tier 3 %</th><th>Tier 1 ends</th><th>Tier 2 ends</th><th>Flat $ per sale</th><th>Fee on shipping</th></tr>'+
   d.plat.map(p=>'<tr><td><b>'+esc(p.name)+'</b></td>'+[['B',p.fee],['C',p.t2],['D',p.t3],['E',p.e1],['F',p.e2],['G',p.flat],['H',p.ship]].map(x=>'<td>'+I(x[0]+p.row,x[1])+'</td>').join('')+'</tr>').join('')+'</table></div>';
@@ -461,7 +475,7 @@ function wireSale(w){$('#s').onsubmit=e=>{e.preventDefault();const o=Object.from
  call('logSale',o).then(()=>{toast(w.stock+' sold');return load()}).then(()=>{VIEW='sold';render()})}}
 let BK=null,BKT='exp';
 const money2=v=>v===''||v==null||isNaN(v)?'':'$'+Number(v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
-function books(){$('#view').innerHTML='<p class="muted">Loading…</p>';return booksReload()}
+function books(){$('#view').innerHTML='<p class="muted">Loading…</p>';return swr('booksData',d=>{BK=d;BKD=false;booksView()})}
 function booksReload(){return call('booksData').then(d=>{BK=d;BKD=false;booksView()})}
 // Sheet edits show up here on their own: every 12 s (and when the page is reopened) the books tab re-reads the sheet, unless you are mid-edit.
 let BKD=false;
@@ -482,23 +496,23 @@ function autosave(form,build,fn,after){let t=null,busy=false,again=false;
  form.addEventListener('input',trig);form.addEventListener('change',trig)}
 function silentReload(){return call('portalData').then(d=>{D=d;synced();try{localStorage.setItem('gfd',JSON.stringify(d))}catch(e){}}).catch(()=>{})}
 function expView(){const b=$('#bk'),x=BK.ed||{},today=new Date().toISOString().slice(0,10);
- b.innerHTML='<div class="sheetbox"><h3>'+(x.row?'Edit expense':'Add an expense')+'</h3><p class="muted">Business costs not tied to one watch. Watch costs go on the Add watch tab.</p><form id="ef"><input type="hidden" name="row" value="'+(x.row||'')+'">'+
+ b.innerHTML='<div class="split"><div class="sheetbox"><h3>'+(x.row?'Edit expense':'Add an expense')+'</h3><p class="muted">Business costs not tied to one watch. Watch costs go on the Add watch tab.</p><form id="ef"><input type="hidden" name="row" value="'+(x.row||'')+'">'+
  '<div class="g2"><div>'+fld('date','Date',x.date||today,'date')+'</div><div>'+fld('amount','Amount',x.amount,'number')+'</div></div>'+fld('desc','Description',x.desc)+
  '<div class="g2"><div><label>Category</label>'+sel('cat',BK.cats,x.cat)+'</div><div><label>Paid with</label>'+sel('paid',D.lists.payments,x.paid)+'</div></div>'+
  '<div class="g2"><div><label>Related stock #</label>'+sel('stock',BK.stocks,x.stock,'None')+'</div><div>'+fld('receipt','Receipt link',x.receipt)+'</div></div>'+
  '<label>Notes</label><textarea name="notes" rows="2">'+esc(x.notes)+'</textarea><button class="btn" type="submit">'+(x.row?'Save changes':'Add expense')+'</button>'+(x.row?'<button class="btn ghost" type="button" id="ecan">Cancel</button>':'')+'</form></div>'+
- '<h3 style="margin-top:16px">Recent expenses · tap to edit</h3><table class="t">'+BK.expenses.map(r=>'<tr data-r="'+r.row+'" style="cursor:pointer"><td>'+esc(r.date.slice(5))+'</td><td>'+esc(r.desc)+'<br><span class="muted">'+esc(r.cat)+'</span></td><td>'+money2(r.amount)+'</td></tr>').join('')+'</table>';
+ '<div class="sheetbox"><h3>Recent expenses · tap to edit</h3><div class="scrolly" style="max-height:640px"><table class="t">'+BK.expenses.map(r=>'<tr data-r="'+r.row+'" style="cursor:pointer"><td>'+esc(r.date.slice(5))+'</td><td>'+esc(r.desc)+'<br><span class="muted">'+esc(r.cat)+'</span></td><td>'+money2(r.amount)+'</td></tr>').join('')+'</table></div></div></div>';
  $('#ef').onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target));if(!o.date||!o.desc||!o.cat||o.amount===''){toast('Date, description, category and amount are required');return}
   e.target.querySelector('button').disabled=true;call('saveExpense',o).then(()=>{toast('Expense saved');BK.ed=null;return booksReload()}).catch(()=>e.target.querySelector('button').disabled=false)};
  autosave($('#ef'),()=>{const o=Object.fromEntries(new FormData($('#ef')));return(!o.date||!o.desc||!o.cat||o.amount==='')?null:o},o=>call('saveExpense',o),r=>{if(r&&r.row)$('#ef [name=row]').value=r.row});
  if(x.row)$('#ecan').onclick=()=>{BK.ed=null;expView()};
  b.querySelectorAll('tr[data-r]').forEach(t=>t.onclick=()=>{BK.ed=pick(BK.expenses,t.dataset.r);expView();window.scrollTo(0,0)})}
 function drawView(){const b=$('#bk'),x=BK.ed||{},today=new Date().toISOString().slice(0,10);
- b.innerHTML='<div class="sheetbox"><h3>'+(x.row?'Edit entry':'Owner draw or capital in')+'</h3><p class="muted">Money moving between you and the business. It does not change profit.</p><form id="df"><input type="hidden" name="row" value="'+(x.row||'')+'">'+
+ b.innerHTML='<div class="split"><div class="sheetbox"><h3>'+(x.row?'Edit entry':'Owner draw or capital in')+'</h3><p class="muted">Money moving between you and the business. It does not change profit.</p><form id="df"><input type="hidden" name="row" value="'+(x.row||'')+'">'+
  '<div class="g2"><div>'+fld('date','Date',x.date||today,'date')+'</div><div>'+fld('amount','Amount',x.amount,'number')+'</div></div>'+
  '<div class="g2"><div><label>Type</label>'+sel('type',['Draw','Capital in'],x.type)+'</div><div><label>Account</label>'+sel('account',BK.accts.map(a=>a.name).filter(String),x.account)+'</div></div>'+
  fld('note','Note',x.note)+'<button class="btn" type="submit">'+(x.row?'Save changes':'Add entry')+'</button>'+(x.row?'<button class="btn ghost" type="button" id="dcan">Cancel</button>':'')+'</form></div>'+
- '<h3 style="margin-top:16px">Entries · tap to edit</h3>'+(BK.draws.length?'<table class="t">'+BK.draws.map(r=>'<tr data-r="'+r.row+'" style="cursor:pointer"><td>'+esc(r.date.slice(5))+'</td><td>'+esc(r.type)+'<br><span class="muted">'+esc(r.account||r.note)+'</span></td><td>'+money2(r.amount)+'</td></tr>').join('')+'</table>':'<p class="muted">Nothing logged yet.</p>');
+ '<div class="sheetbox"><h3>Entries · tap to edit</h3>'+(BK.draws.length?'<table class="t">'+BK.draws.map(r=>'<tr data-r="'+r.row+'" style="cursor:pointer"><td>'+esc(r.date.slice(5))+'</td><td>'+esc(r.type)+'<br><span class="muted">'+esc(r.account||r.note)+'</span></td><td>'+money2(r.amount)+'</td></tr>').join('')+'</table>':'<p class="muted">Nothing logged yet.</p>')+'</div></div>';
  $('#df').onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target));if(!o.date||!o.type||o.amount===''){toast('Date, type and amount are required');return}
   e.target.querySelector('button').disabled=true;call('saveDraw',o).then(()=>{toast('Saved');BK.ed=null;return booksReload()}).catch(()=>e.target.querySelector('button').disabled=false)};
  autosave($('#df'),()=>{const o=Object.fromEntries(new FormData($('#df')));return(!o.date||!o.type||o.amount==='')?null:o},o=>call('saveDraw',o),r=>{if(r&&r.row)$('#df [name=row]').value=r.row});
@@ -506,11 +520,11 @@ function drawView(){const b=$('#bk'),x=BK.ed||{},today=new Date().toISOString().
  b.querySelectorAll('tr[data-r]').forEach(t=>t.onclick=()=>{BK.ed=pick(BK.draws,t.dataset.r);drawView();window.scrollTo(0,0)})}
 function mi(g,i,k,lab,val,type){return '<label>'+lab+'</label><input data-g="'+g+'" data-i="'+i+'" data-k="'+k+'" type="'+(type||'text')+'" value="'+esc(val)+'"'+(type==='number'?' inputmode="decimal" step="any"':'')+'>'}
 function moneyView(){const b=$('#bk');
- b.innerHTML='<div class="sheetbox"><h3>Accounts (what I have)</h3><p class="muted">Update balances when you check your accounts. Only what you change is saved.</p>'+
+ b.innerHTML='<div class="split eq"><div class="sheetbox"><h3>Accounts (what I have)</h3><p class="muted">Update balances when you check your accounts. Only what you change is saved.</p>'+
  BK.accts.map((a,i)=>'<div style="border-top:1px solid var(--ice);padding-top:8px;margin-top:8px"><b>'+esc(a.name)+'</b><div class="g2"><div>'+mi('a',i,'balance','Balance',a.balance,'number')+'</div><div>'+mi('a',i,'apy','APY %',a.apy,'number')+'</div></div><div class="g2"><div><label>Counts toward tax reserve?</label><select data-g="a" data-i="'+i+'" data-k="counts"><option'+(a.counts==='Yes'?' selected':'')+'>Yes</option><option'+(a.counts==='No'?' selected':'')+'>No</option></select></div><div>'+mi('a',i,'note','Note',a.note)+'</div></div></div>').join('')+
- '<h3 style="margin-top:18px">Debts (what I owe)</h3>'+
+ '</div><div class="sheetbox"><h3>Debts (what I owe)</h3>'+
  BK.debts.map((d,i)=>'<div style="border-top:1px solid var(--ice);padding-top:8px;margin-top:8px"><b>'+esc(d.name)+'</b><div class="g2"><div>'+mi('d',i,'balance','Balance owed',d.balance,'number')+'</div><div>'+mi('d',i,'due','Next due date',d.due,'date')+'</div></div><div class="g2"><div>'+mi('d',i,'min','Min payment',d.min,'number')+'</div><div>'+mi('d',i,'apr','APR %',d.apr,'number')+'</div></div>'+mi('d',i,'note','Note',d.note)+'</div>').join('')+
- '<p class="muted" style="margin-top:14px">Saves automatically as you type.</p></div>';
+ '<p class="muted" style="margin-top:14px">Saves automatically as you type.</p></div></div>';
  const timers={};
  const sv=el=>{const A=el.dataset.g==='a',o=(A?BK.accts:BK.debts)[el.dataset.i],k=el.dataset.k;
   if(String(el.value)===String(o[k]==null?'':o[k]))return;
@@ -531,14 +545,14 @@ let LD=null,LF='open',LSEL=null;
 const OPEN=['New','Replied','Offer sent'];
 function ago(h){return h<1?'just now':h<24?h+'h ago':Math.floor(h/24)+'d ago'}
 let RV=null;
-function revView(){$('#view').innerHTML='<p class="muted">Loading…</p>';call('reviewsData').then(d=>{RV=d;revRender()})}
+function revView(){$('#view').innerHTML='<p class="muted">Loading…</p>';swr('reviewsData',d=>{RV=d;revRender()})}
 function revRender(){const v=$('#view'),d=RV,pend=d.reviews.filter(x=>x.status==='Pending').length,st=n=>'★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n);
- v.innerHTML='<div class="sheetbox"><b>Reviews on the website: '+(d.live?'LIVE':'OFF')+'</b><p class="muted">'+(d.live?'Approved reviews show on the home page, and invoices ask buyers to leave one.':'Nothing shows on the site yet, and invoices do not mention reviews. Add or approve some reviews, then go live.')+'</p>'+
+ v.innerHTML='<div class="split eq"><div class="sheetbox"><b>Reviews on the website: '+(d.live?'LIVE':'OFF')+'</b><p class="muted">'+(d.live?'Approved reviews show on the home page, and invoices ask buyers to leave one.':'Nothing shows on the site yet, and invoices do not mention reviews. Add or approve some reviews, then go live.')+'</p>'+
  fld('rv_google','Google review link (optional, add it once you have a Google profile)',d.google,'url')+
  '<button class="btn" id="rvlive" type="button">'+(d.live?'Turn off':'Go live')+'</button><button class="btn ghost" id="rvg" type="button">Save Google link</button></div>'+
  '<div class="sheetbox"><b>Add a review</b><p class="muted">Paste one a customer sent you (text, DM, email). It is approved right away.</p>'+fld('rv_name','Name (like Mike R.)','')+
  '<div class="g2"><div>'+fld('rv_where','Where (optional)','')+'</div><div><label>Stars</label><select name="rv_stars"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div></div>'+
- '<label>Review</label><textarea name="rv_text" rows="3"></textarea>'+fld('rv_source','Where it came from (text, Instagram, eBay…)','')+'<button class="btn" id="rvadd" type="button">Add review</button></div>'+
+ '<label>Review</label><textarea name="rv_text" rows="3"></textarea>'+fld('rv_source','Where it came from (text, Instagram, eBay…)','')+'<button class="btn" id="rvadd" type="button">Add review</button></div></div>'+
  '<h3 style="margin-top:14px">All reviews'+(pend?' ('+pend+' waiting for you)':'')+'</h3>'+
  (d.reviews.length?d.reviews.map(x=>'<div class="card" style="padding:12px"><b>'+esc(x.name)+'</b> · '+st(x.stars)+' <span class="muted">'+esc(x.status)+' · '+esc(x.when)+(x.source?' · '+esc(x.source):'')+'</span><p style="margin:6px 0;white-space:pre-wrap">'+esc(x.text)+'</p>'+
   (x.status!=='Approved'?'<button class="btn" type="button" data-r="'+x.row+'" data-s="Approved">Approve</button>':'')+(x.status!=='Hidden'?'<button class="btn ghost" type="button" data-r="'+x.row+'" data-s="Hidden">Hide</button>':'')+'</div>').join(''):'<p class="muted">No reviews yet.</p>');
@@ -547,12 +561,12 @@ function revRender(){const v=$('#view'),d=RV,pend=d.reviews.filter(x=>x.status==
  $('#rvg').onclick=()=>call('setReviewsLive',d.live,val('rv_google')).then(()=>{toast('Saved');revView()});
  $('#rvadd').onclick=()=>call('addReview',{name:val('rv_name'),where:val('rv_where'),stars:val('rv_stars'),text:val('rv_text'),source:val('rv_source')}).then(()=>{toast('Review added');revView()});
  v.querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>call('setReview',b.dataset.r,b.dataset.s).then(revView))}
-function leadsView(){$('#view').innerHTML='<p class="muted">Loading…</p>';call('leadsData').then(d=>{LD=d;LSEL=null;leadsRender()})}
+function leadsView(){$('#view').innerHTML='<p class="muted">Loading…</p>';swr('leadsData',d=>{LD=d;LSEL=null;leadsRender()})}
 function leadsRender(){const v=$('#view');if(LSEL)return leadDetail(LSEL);
  const list=LD.leads.filter(x=>(LF==='open')===OPEN.includes(x.status)),late=LD.leads.filter(x=>x.status==='New'&&x.hours>=24).length;
  v.innerHTML='<div class="subtabs"><button data-f="open"'+(LF==='open'?' class="on"':'')+'>Open ('+LD.leads.filter(x=>OPEN.includes(x.status)).length+')</button><button data-f="done"'+(LF==='done'?' class="on"':'')+'>Closed</button></div>'+
  (late?'<div class="alert">'+late+' lead'+(late>1?'s have':' has')+' waited over 24 hours. You promised customers a reply within 24 hours.</div>':'')+
- (list.length?list.map(x=>'<div class="card" data-r="'+x.row+'" style="cursor:pointer"><div class="t"><b>'+esc(x.name)+' · '+esc(x.intent.split(' ')[0]==='Ask'?'Buy':x.intent.split(' ')[0])+'</b><span>'+esc(x.watch)+(x.price?' · '+esc(x.price):'')+'</span><br><span'+(x.status==='New'&&x.hours>=24?' style="color:#b3261e;font-weight:700"':'')+'>'+esc(x.when)+' · '+ago(x.hours)+'</span></div><span class="pill">'+esc(x.status)+'</span></div>').join(''):'<p class="muted">Nothing here yet. New website inquiries land here automatically.</p>');
+ (list.length?'<div class="cgrid">'+list.map(x=>'<div class="card" data-r="'+x.row+'" style="cursor:pointer"><div class="t"><b>'+esc(x.name)+' · '+esc(x.intent.split(' ')[0]==='Ask'?'Buy':x.intent.split(' ')[0])+'</b><span>'+esc(x.watch)+(x.price?' · '+esc(x.price):'')+'</span><br><span'+(x.status==='New'&&x.hours>=24?' style="color:#b3261e;font-weight:700"':'')+'>'+esc(x.when)+' · '+ago(x.hours)+'</span></div><span class="pill">'+esc(x.status)+'</span></div>').join('')+'</div>':'<div class="sheetbox empty-st"><b>'+(LF==='open'?'No open leads':'No closed leads yet')+'</b><span>New website inquiries land here automatically.</span></div>');
  v.querySelector('.subtabs').onclick=e=>{const b=e.target.closest('button');if(b){LF=b.dataset.f;leadsRender()}};
  v.querySelectorAll('.card').forEach(c=>c.onclick=()=>{LSEL=c.dataset.r;leadsRender()})}
 function leadDetail(r){const x=LD.leads.find(l=>String(l.row)===String(r)),v=$('#view'),isMail=/@/.test(x.contact),can=/^(Sell|Trade)/.test(x.intent);
@@ -571,10 +585,10 @@ function leadDetail(r){const x=LD.leads.find(l=>String(l.row)===String(r)),v=$('
   form({brand:br,model:w.slice(br.length).trim(),watch_date:/^[0-9]{4}$/.test(x.year)?x.year+'-01-01':x.year,set:x.set,seller:x.name,seller_contact:x.contact,notes:'From website lead: '+x.notes})}}
 let SR=null,SF='open';
 const SROPEN=['Looking','Offered','Deal agreed'];
-function srcView(){$('#view').innerHTML='<p class="muted">Loading…</p>';call('sourcingData').then(d=>{SR=d;srcRender()})}
+function srcView(){$('#view').innerHTML='<p class="muted">Loading…</p>';swr('sourcingData',d=>{SR=d;srcRender()})}
 function srcRender(){const v=$('#view'),open=SR.items.filter(x=>SROPEN.includes(x.status)),list=SR.items.filter(x=>(SF==='open')===SROPEN.includes(x.status));
  v.innerHTML='<button class="btn" id="srnew" type="button" style="margin:0 0 12px">+ New sourcing request</button><div class="subtabs"><button data-f="open"'+(SF==='open'?' class="on"':'')+'>Open ('+open.length+')</button><button data-f="done"'+(SF==='done'?' class="on"':'')+'>Closed ('+(SR.items.length-open.length)+')</button></div>'+
- (list.length?list.map(x=>'<div class="card" data-r="'+x.row+'" style="cursor:pointer"><div class="t"><b>'+esc(x.watch)+'</b><span>'+esc(x.client)+' · '+esc(x.type)+(x.profit!==''?' · profit '+money(x.profit):x.fee?' · fee '+money(x.fee):'')+'</span><br><span>'+esc(x.id)+' · asked '+esc(x.asked)+'</span></div><span class="pill">'+esc(x.status)+'</span></div>').join(''):'<p class="muted">Nothing here yet.</p>');
+ (list.length?'<div class="cgrid">'+list.map(x=>'<div class="card" data-r="'+x.row+'" style="cursor:pointer"><div class="t"><b>'+esc(x.watch)+'</b><span>'+esc(x.client)+' · '+esc(x.type)+(x.profit!==''?' · profit '+money(x.profit):x.fee?' · fee '+money(x.fee):'')+'</span><br><span>'+esc(x.id)+' · asked '+esc(x.asked)+'</span></div><span class="pill">'+esc(x.status)+'</span></div>').join('')+'</div>':'<div class="sheetbox empty-st"><b>'+(SF==='open'?'No open sourcing requests':'Nothing closed yet')+'</b><span>When a client asks you to find a watch, tap + New sourcing request.</span></div>');
  $('#srnew').onclick=()=>srcForm({});
  v.querySelector('.subtabs').onclick=e=>{const b=e.target.closest('button');if(b){SF=b.dataset.f;srcRender()}};
  v.querySelectorAll('.card').forEach(c=>c.onclick=()=>srcForm(SR.items.find(x=>String(x.row)===c.dataset.r)))}
@@ -592,10 +606,10 @@ function srcForm(x){const v=$('#view'),today=new Date().toISOString().slice(0,10
  $('#srbuy').onclick=()=>{const w=f.elements.watch.value.trim(),c=f.elements.client.value.trim(),br=D.lists.brands.filter(b=>w.toLowerCase().indexOf(b.toLowerCase())===0).sort((a,b)=>b.length-a.length)[0]||'';
   VIEW='add';document.querySelectorAll('.tabs button').forEach(t=>t.classList.toggle('on',t.dataset.v==='add'));form({brand:br,model:w.slice(br.length).trim(),buy_price:f.elements.price.value,seller:f.elements.found.value,notes:'Sourced for '+c+(x.id?' ('+x.id+')':'')})};
  f.onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(new FormData(f));o.row=x.row||'';const b=f.querySelector('[type=submit]');b.disabled=true;call('saveSourcing',o).then(r=>{toast('Saved '+r.id);srcView()}).catch(()=>b.disabled=false)}}
-function payView(){$('#view').innerHTML='<p class="muted">Loading…</p>';call('payoutsData').then(d=>{const v=$('#view'),today=new Date().toISOString().slice(0,10);
+function payView(){$('#view').innerHTML='<p class="muted">Loading…</p>';swr('payoutsData',d=>{const v=$('#view'),today=new Date().toISOString().slice(0,10);
  v.innerHTML='<div class="kpis"><div class="kpi"><span>Pending payouts</span><b>'+money(d.total)+'</b></div><div class="kpi"><span>Waiting</span><b>'+d.pending.length+'</b></div><div class="kpi"><span>Avg days to cash</span><b>'+(d.avgCash===null?'-':d.avgCash)+'</b></div><div class="kpi"><span>Longest wait</span><b>'+(d.pending.length?d.pending[0].waiting+' d':'-')+'</b></div></div>'+
  '<p class="muted" style="margin-top:10px">Expected = sale + shipping charged - platform fee. Enter the amount and date the money landed and tap Mark received. Older sales you already collected can be cleared the same way.</p>'+
- (d.pending.length?d.pending.map(x=>'<div class="sheetbox" style="margin-bottom:10px"><b>'+esc(x.watch)+'</b> <span class="muted">'+esc(x.stock)+'</span><br><span class="muted">'+esc(x.sold_on)+' · sold '+esc(x.sell_date)+' · waiting '+x.waiting+' days</span><div class="g2" style="align-items:end"><div><label>Amount received</label><input type="number" step="0.01" value="'+x.expected+'" data-a="'+esc(x.stock)+'"></div><div><label>Received on</label><input type="date" value="'+today+'" data-d="'+esc(x.stock)+'"></div></div><p class="muted" style="margin:2px 0 8px">Expected '+money(x.expected)+'. Change it if a different amount landed; you can edit it later under Sold.</p><button class="btn" data-m="'+esc(x.stock)+'">Mark received</button></div>').join(''):'<div class="alert ok">Nothing waiting. Every sale has a payout date.</div>');
+ (d.pending.length?'<div class="pgrid">'+d.pending.map(x=>'<div class="sheetbox"><b>'+esc(x.watch)+'</b> <span class="muted">'+esc(x.stock)+'</span><br><span class="muted">'+esc(x.sold_on)+' · sold '+esc(x.sell_date)+' · waiting '+x.waiting+' days</span><div class="g2" style="align-items:end"><div><label>Amount received</label><input type="number" step="0.01" value="'+x.expected+'" data-a="'+esc(x.stock)+'"></div><div><label>Received on</label><input type="date" value="'+today+'" data-d="'+esc(x.stock)+'"></div></div><p class="muted" style="margin:2px 0 8px">Expected '+money(x.expected)+'. Change it if a different amount landed; you can edit it later under Sold.</p><button class="btn" data-m="'+esc(x.stock)+'">Mark received</button></div>').join('')+'</div>':'<div class="alert ok">Nothing waiting. Every sale has a payout date.</div>');
  v.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const s=b.dataset.m,dt=v.querySelector('[data-d="'+s+'"]').value;if(!dt){toast('Pick the date');return}b.disabled=true;call('updateSale',s,{payout:dt,payout_amount:v.querySelector('[data-a="'+s+'"]').value}).then(()=>{toast('Marked received');payView()}).catch(()=>b.disabled=false)})})}
 function dl(name,type,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
 function taxView(){const b=$('#bk');b.innerHTML='<p class="muted">Loading…</p>';call('taxData').then(d=>{
