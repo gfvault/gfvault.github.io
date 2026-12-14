@@ -80,8 +80,8 @@ h3{font-size:18px;margin:18px 0 10px}
 header{padding:16px 14px 0}header h1{font-size:22px}main{padding:12px 14px 40px}}
 </style></head><body><div id="bar"></div>
 <div class="shell"><aside class="side"><a class="logo" href="https://gfvaultco.com" target="_blank" rel="noopener"><img class="face" src="https://gfvaultco.com/assets/email-face.png" alt="GF Vault"><span class="wm"><img src="https://gfvaultco.com/assets/email-wordmark-white.png" alt="GF Vault"><span>Command Center</span></span></a>
-<div class="tabs"><button data-v="dash">Dashboard</button><button data-v="inv" class="on">Inventory</button><button data-v="add">+ Add watch</button><button data-v="sold">Sold</button><button data-v="pay">Payouts</button><button data-v="books">Books &amp; taxes</button><button data-v="src">Sourcing</button><button data-v="leads">Leads</button><button data-v="rev">Reviews</button></div>
-<div class="sync">Runs on your Google Sheet, backed up nightly.<br><a href="portal-classic.html">Switch to classic view</a></div></aside>
+<div class="tabs"><button data-v="dash">Dashboard</button><button data-v="inv" class="on">Inventory</button><button data-v="add">+ Add watch</button><button data-v="sold">Sold</button><button data-v="pay">Payouts</button><button data-v="books">Books &amp; taxes</button><button data-v="src">Sourcing</button><button data-v="leads">Leads</button><button data-v="rev">Reviews</button><button data-v="calc">Net calculator</button></div>
+<div class="sync">Runs on your Google Sheet, backed up nightly.<br><a href="https://gfvaultco.com/" target="_blank" rel="noopener">Open the public site ↗</a><br><a href="portal-classic.html">Switch to classic view</a></div></aside>
 <div class="mainc"><header><div class="hd"><small id="pdate"></small><h1 id="ptitle">Inventory</h1></div><div class="acts"><span id="live" class="live">Connecting…</span><small id="who"></small><button id="out" class="btn ghost" style="width:auto;margin:0">Sign out</button></div></header>
 <main id="view"><p class="muted">Loading…</p></main></div></div><div id="msg"></div>
 <script>
@@ -131,7 +131,8 @@ function dash(quiet){const v=$('#view');if(DASH)paintDash(DASH);else if(!quiet)v
  call('dashboard').then(d=>{DASH=d;synced();try{localStorage.setItem('gfdash',JSON.stringify(d))}catch(e){}if(VIEW==='dash')paintDash(d)}).catch(()=>{})}
 function paintDash(d){const v=$('#view'),M=d.months||[],mx=Math.max(1,...M.map(x=>Math.abs(x))),MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  const needs=(d.needs||[]).map(n=>'<button class="need'+(n.hot?' hot':'')+'" data-s="'+esc(n.s)+'"><b>'+esc(n.t)+'</b><span>'+esc(n.d)+'</span></button>').join('')||'<p class="muted">Nothing needs you right now.</p>';
- const act=(d.act||[]).map(a=>'<div class="act"><span>'+esc(a.when)+'</span>'+esc(a.what)+'</div>').join('')||'<p class="muted">No changes logged yet.</p>';
+ const when=x=>{const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];let m=String(x).match(/^[A-Za-z]{3} ([A-Za-z]{3}) ([0-9]{1,2}) [0-9]{4} ([0-9]{1,2}):([0-9]{2})/),mo;if(m)mo=m[1];else{m=String(x).match(/^[0-9]{4}-([0-9]{2})-([0-9]{2})[ T]([0-9]{2}):([0-9]{2})/);if(!m)return x;mo=MO[+m[1]-1]}const h=+m[3];return mo+' '+(+m[2])+', '+((h%12)||12)+':'+m[4]+(h<12?' AM':' PM')};
+ const act=(d.act||[]).map(a=>'<div class="act"><span>'+esc(when(a.when))+'</span>'+esc(a.what)+'</div>').join('')||'<p class="muted">No changes logged yet.</p>';
  const rows=(d.inv||[]).map(w=>'<tr><td style="text-align:left"><b class="nm" data-s="'+esc(w.stock)+'">'+esc(w.name)+'</b><br><span class="muted">'+esc(w.stock+' · '+w.ref)+'</span></td><td>'+money(w.cost)+'</td><td>'+(Number(w.days)>=14?'<b style="color:#8A4B00">'+esc(w.days)+'</b>':esc(w.days))+'</td><td>'+tag(w.web)+'</td>'+
   ['grailzee','chrono24','ebay'].map(k=>'<td><button class="chb" data-s="'+esc(w.stock)+'" data-k="'+k+'" data-v="'+esc(w[k])+'" aria-label="'+esc(k+' status for '+w.stock+', tap to change')+'">'+tag(w[k])+'</button></td>').join('')+'</tr>').join('');
  v.innerHTML=chips(d.alerts)+'<div class="kpis">'+d.kpis.slice(0,4).map(k=>'<div class="kpi"><span>'+esc(k.label)+'</span><b>'+esc(k.value)+'</b></div>').join('')+'</div>'+
@@ -153,6 +154,7 @@ function heading(){const b=document.querySelector('.tabs button[data-v="'+VIEW+'
  t.textContent=VIEW==='dash'?(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Griffin':(b?b.textContent:'')}
 function render(){if(!D)return;const v=$('#view');heading();
  if(VIEW==='dash')return dash();
+ if(VIEW==='calc'){v.innerHTML='<div id="netcalc" class="sheetbox"></div>';const go=()=>window.GFCalc($('#netcalc'));if(window.GFCalc)return go();const sc=document.createElement('script');sc.src='calc.js';sc.onload=go;document.head.appendChild(sc);return}
  if(VIEW==='books')return books();
  if(VIEW==='leads')return leadsView();
  if(VIEW==='rev')return revView();

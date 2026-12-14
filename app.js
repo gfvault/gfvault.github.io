@@ -1,7 +1,7 @@
 // GF Vault site: hash-routed pages, inventory from data/inventory.json (built from the sheet by scripts/site_inventory.py), inquiries by email.
 const EMAIL = "gfvaultco@gmail.com", IG = "https://instagram.com/gfvault";
 // Live inventory: the dealer portal's public feed (Apps Script web app, ?feed=1). Fallback: data/inventory.json.
-const PORTAL_URL = "portal.html?v=9de1c337";   // the founders screen is a static page on this site (instant); it fetches its data from the Apps Script web app
+const PORTAL_URL = "portal.html?v=5532bde8";   // the founders screen is a static page on this site (instant); it fetches its data from the Apps Script web app
 const FEED_URL = "https://script.google.com/macros/s/AKfycbyXfGhkw1ClKhTPCar8ZsOjcPztJA4rVSXvnFUQ8IM5S0x6xQpGHIVui6Ykbf-GOIoa/exec";
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
@@ -25,6 +25,7 @@ function zoom(srcs, start) {
 }
 function route() {
   let name = location.hash.slice(1).split("?")[0];
+  if (name === "founders") { location.replace(PORTAL_URL); return; }   // the founders portal is its own page now, never shown inside the public site
   if (!VIEWS.includes(name)) name = "home";
   if (name === "review" && !REVIEWS_LIVE) { if (FEED_READY) name = "home"; else { document.querySelectorAll(".view").forEach(v => v.hidden = true); return; } }
   document.querySelectorAll(".view").forEach(v => v.hidden = v.dataset.view !== name);
@@ -32,14 +33,6 @@ function route() {
   if (name === "unsubscribe") unsub();
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + name));
   document.title = (name === "home" ? "" : {inventory: "Inventory", sold: "Sold", sell: "Inquire", review: "Leave a review", about: "About", contact: "Contact", founders: "Founders", faq: "FAQ", terms: "Terms of Service", privacy: "Privacy Policy", unsubscribe: "Unsubscribe"}[name] + " · ") + "GF Vault · Luxury Watch Company";
-  if (name === "founders") { const f = $("#portal"); if (!f.src) { ["https://script.google.com"].forEach(h => { const l = document.createElement("link"); l.rel = "preconnect"; l.href = h; document.head.appendChild(l); }); f.src = PORTAL_URL; } }   // preconnect only for founders, so visitors pay nothing
-  if (name === "founders") document.querySelector("#fbar").onclick = e => {   // Portal / Net calculator toggle; calc.js loads only here, never for visitors
-    const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.f === "refresh") { const f = $("#portal"); if (f.src) f.src = PORTAL_URL; f.hidden = false; $("#netcalc").hidden = true; document.querySelectorAll("#fbar button").forEach(x => x.classList.toggle("on", x.dataset.f === "portal")); return; }   // reload the portal: sign-in is kept, so it shows the latest sheet data
-    const calc = b.dataset.f === "calc";
-    document.querySelectorAll("#fbar button").forEach(x => x.classList.toggle("on", x === b)); $("#portal").hidden = calc; $("#netcalc").hidden = !calc;
-    if (calc) { const go = () => window.GFCalc($("#netcalc")); if (window.GFCalc) go(); else { const s = document.createElement("script"); s.src = "calc.js?v=6409ab15"; s.onload = go; document.head.appendChild(s); } }
-  };
   setModal(false); closeMenu(); scrollTo(0, 0);
 }
 function closeMenu() { $(".top").classList.remove("open"); $(".menu").setAttribute("aria-expanded", "false"); }

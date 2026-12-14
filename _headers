@@ -15,5 +15,8 @@
 /calc.js
   Cache-Control: public, max-age=31536000, immutable
 /portal.html
-  Cache-Control: public, max-age=31536000, immutable
-  X-Robots-Tag: noindex
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex, nofollow
+/portal-classic.html
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex, nofollow
