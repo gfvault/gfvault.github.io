@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta name="robots" content="noindex,nofollow"><base target="_top"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><base target="_top"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--navy:#0A2148;--atl:#1A4F86;--slate:#667484;--gun:#353E4A;--silver:#C4CDD6;--ice:#EEF2F6}
@@ -43,10 +43,37 @@ button:active:not(:disabled),.card:active{transform:scale(.97);filter:brightness
 @keyframes sp{to{transform:rotate(360deg)}}
 #bar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--atl);z-index:99;opacity:0}
 #bar.on{opacity:1;width:80%;transition:width 8s cubic-bezier(.1,.8,.2,1)}
+/* ---- Command Center look (2026-12-13). Classic look kept at /portal-classic.html ---- */
+body{background:var(--ice)}
+.shell{display:flex;min-height:100vh}
+.side{flex:none;width:236px;background:var(--navy);background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 9px);color:#fff;padding:24px 16px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:10px;padding:0 6px;text-decoration:none}.logo .face{width:46px;height:46px;flex:none}.logo .wm{display:flex;flex-direction:column;gap:4px}.logo .wm img{width:118px;height:auto;display:block}.logo .wm span{font-size:9px;letter-spacing:3px;color:var(--silver);text-transform:uppercase;font-weight:600}
+.side .tabs{position:static;display:flex;flex-direction:column;gap:3px;padding:0;background:transparent;border:0;overflow:visible}
+.side .tabs button{flex:none;text-align:left;border:0;background:transparent;color:#DCE4EC;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:500}
+.side .tabs button:hover{background:rgba(255,255,255,.08)}
+.side .tabs button.on{background:#fff;color:var(--navy);font-weight:700}
+.side .sync{margin-top:auto;background:rgba(255,255,255,.08);border-radius:12px;padding:12px;font-size:12px;line-height:1.5;color:#DCE4EC}.side .sync a{color:#fff;font-weight:600}
+.mainc{flex:1;min-width:0;display:flex;flex-direction:column}
+header{position:static;height:auto;background:transparent;border:0;padding:24px 28px 4px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+header .hd small{display:block;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--atl);font-weight:600}
+header h1{margin:4px 0 0;font-size:28px;letter-spacing:-.5px;color:var(--navy)}
+header .acts{display:flex;align-items:center;gap:10px}#out{display:none;border-radius:10px;padding:9px 14px;font-size:13px}#who{display:none!important}
+main{max-width:1180px;width:100%;margin:0;padding:16px 28px 48px}
+.card,.sheetbox,.kpi{border:0;border-radius:14px;box-shadow:0 1px 2px rgba(10,33,72,.06)}
+.card{padding:14px}
+.kpis{gap:14px}.kpi{padding:18px}.kpi b{font-size:26px;font-weight:800}.kpis .kpi:first-child{background:var(--navy)}.kpis .kpi:first-child span{color:var(--silver)}.kpis .kpi:first-child b{color:#fff}
+table.t{border-radius:14px;overflow:hidden}table.t th{text-transform:uppercase;letter-spacing:1px;color:#56606C}table.t td,table.t th{padding:11px 10px}
+h3{font-size:18px;margin:18px 0 10px}
+.btn{border-radius:10px}.pill{border-radius:6px}
+@media(max-width:860px){.shell{display:block}.side{position:sticky;top:0;z-index:5;width:auto;height:auto;padding:12px 12px 10px;gap:10px;overflow:visible}.logo .face{width:36px;height:36px}.logo .wm img{width:96px}.side .sync{display:none}
+.side .tabs{flex-direction:row;overflow-x:auto;gap:6px;scrollbar-width:none}.side .tabs::-webkit-scrollbar{display:none}.side .tabs button{white-space:nowrap;padding:8px 13px;background:rgba(255,255,255,.08);font-size:13px}
+header{padding:16px 14px 0}header h1{font-size:22px}main{padding:12px 14px 40px}}
 </style></head><body><div id="bar"></div>
-<header><div class="br"><img src="https://gfvaultco.com/assets/badge.webp" alt=""><span>GF VAULT</span><em>Founders</em></div><div><small id="who"></small><button id="out">Sign out</button></div></header>
-<div class="tabs"><button data-v="dash">Dashboard</button><button data-v="inv" class="on">Inventory</button><button data-v="add">+ Add watch</button><button data-v="sold">Sold</button><button data-v="src">Sourcing</button><button data-v="leads">Leads</button><button data-v="rev">Reviews</button><button data-v="pay">Payouts</button><button data-v="books">Books</button></div>
-<main id="view"><p class="muted">Loading…</p></main><div id="msg"></div>
+<div class="shell"><aside class="side"><a class="logo" href="https://gfvaultco.com" target="_blank" rel="noopener"><img class="face" src="https://gfvaultco.com/assets/email-face.png" alt="GF Vault"><span class="wm"><img src="https://gfvaultco.com/assets/email-wordmark-white.png" alt="GF Vault"><span>Command Center</span></span></a>
+<div class="tabs"><button data-v="dash">Dashboard</button><button data-v="inv" class="on">Inventory</button><button data-v="add">+ Add watch</button><button data-v="sold">Sold</button><button data-v="pay">Payouts</button><button data-v="books">Books &amp; taxes</button><button data-v="src">Sourcing</button><button data-v="leads">Leads</button><button data-v="rev">Reviews</button></div>
+<div class="sync">Runs on your Google Sheet, backed up nightly.<br><a href="portal-classic.html">Switch to classic view</a></div></aside>
+<div class="mainc"><header><div class="hd"><small id="pdate"></small><h1 id="ptitle">Inventory</h1></div><div class="acts"><small id="who"></small><button id="out" class="btn ghost" style="width:auto;margin:0">Sign out</button></div></header>
+<main id="view"><p class="muted">Loading…</p></main></div></div><div id="msg"></div>
 <script>
 let D=null,VIEW='inv';
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -87,7 +114,10 @@ function dash(){const v=$('#view');v.innerHTML='<p class="muted">Loading dashboa
  '<h3 style="margin-top:16px">Where to sell</h3><table class="t"><tr><th>Platform</th><th>Sold</th><th>Sales</th><th>Profit</th><th>Margin</th><th>Days</th></tr>'+d.plat.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table>'+
  (d.insights.length?'<h3 style="margin-top:16px">Insights</h3>'+d.insights.map(i=>'<p class="muted">'+esc(i)+'</p>').join(''):'');
  v.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{if(b.dataset.b)BKT=b.dataset.b;goTab(b.dataset.go)});$('#pc').onsubmit=e=>{e.preventDefault();const q=e.target.q.value.trim();if(q)window.open(askClaude('GF Vault deal analysis: '+q),'_blank')}}).catch(()=>{})}
-function render(){if(!D)return;const v=$('#view');
+function heading(){const b=document.querySelector('.tabs button[data-v="'+VIEW+'"]'),h=new Date().getHours(),t=$('#ptitle');if(!t)return;
+ $('#pdate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+ t.textContent=VIEW==='dash'?(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Griffin':(b?b.textContent:'')}
+function render(){if(!D)return;const v=$('#view');heading();
  if(VIEW==='dash')return dash();
  if(VIEW==='books')return books();
  if(VIEW==='leads')return leadsView();
