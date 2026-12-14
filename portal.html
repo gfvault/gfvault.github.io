@@ -199,7 +199,7 @@ function siteTick(w){return w.status&&!/^In Stock$|^Sold$/.test(w.status)?'':'<b
 function wireSite(v){v.querySelectorAll('.site').forEach(b=>b.onclick=e=>{e.stopPropagation();const w=D.watches.find(x=>x.stock===b.dataset.site);if(!w)return;const on=w.onsite===false;w.onsite=on;b.outerHTML=siteTick(w);wireSite(v);
  call('setOnSite',w.stock,on).then(()=>toast(on?'Showing on the website':'Hidden from the website')).catch(()=>{w.onsite=!on;render()})})}
 function card(w){const img=w.photo_list[0]?'<img loading="lazy" decoding="async" src="'+esc(tw(w.photo_list[0],600))+'" alt="">':'<div class="ph">Image coming soon</div>',sold=w.status==='Sold';
- const st=sold?[['Sold',esc(w.sold)],['Sale',money(w.sale)],['Profit',money(w.profit)]]:[['Cost',money(w.cost)],['Days',esc(w.days)],['Photos',w.photo_list.length]];
+ const st=sold?[['Sold',esc(w.sold)],['Sale',money(w.sale)],['Profit',w.profit===''?'Payout pending':money(w.profit)]]:[['Cost',money(w.cost)],['Days',esc(w.days)],['Photos',w.photo_list.length]];
  return '<div class="card" data-s="'+esc(w.stock)+'"><div class="cimg">'+img+'<span class="pill '+(sold?'sold':'')+'">'+esc(w.status||'')+'</span></div><div class="t"><b>'+esc(w.brand+' '+w.model)+'</b><span>'+esc(w.stock+' · '+w.ref)+'</span>'+
  '<div class="cst">'+st.map(x=>'<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('')+'</div>'+siteTick(w)+'</div></div>'}
 const askClaude=q=>'https://claude.ai/new?q='+encodeURIComponent(q);
@@ -429,7 +429,7 @@ function form(w){CURW=w&&w.row?w:null;syncUrl();const L=D.lists,isNew=!w.row,v=$
  const yr=/^open/i.test(w.watch_date)?'Open card':/^unknown/i.test(w.watch_date)?'Unknown':(w.watch_date?String(w.watch_date).slice(0,4):'');
  const ci=(DASH&&DASH.inv||[]).find(x=>x.stock===w.stock)||{};
  const facts=isNew?[]:[['Stock #',w.stock],['Reference',w.ref],['Serial',w.serial||'Not entered'],['Year',yr||'Not entered'],['Dial',w.dial||'Not entered'],['Condition',w.condition||'Not entered'],['Box and papers',w.set||'Not entered'],['Cost',money(w.cost)],['Days in stock',w.days],['Bought on',w.bought_on||'Not entered'],['Website price',w.web_price?money(w.web_price):'Inquire']]
-  .concat(w.status==='Sold'?[['Sold',w.sold],['Sale',money(w.sale)],['Profit',money(w.profit)]]:[]).concat(ci.grailzee?[['Grailzee',ci.grailzee],['Chrono24',ci.chrono24],['eBay',ci.ebay]]:[]);
+  .concat(w.status==='Sold'?[['Sold',w.sold],['Sale',money(w.sale)],['Profit',w.profit===''?'Payout pending (not counted yet)':money(w.profit)]]:[]).concat(ci.grailzee?[['Grailzee',ci.grailzee],['Chrono24',ci.chrono24],['eBay',ci.ebay]]:[]);
  const ov=isNew?'':'<div class="ovg"><div class="ovimg">'+(w.photo_list[0]?'<img src="'+esc(tw(w.photo_list[0],900))+'" alt="">':'<div class="ph">Image coming soon</div>')+'</div><div><div class="facts">'+facts.map(f=>'<div><small>'+esc(f[0])+'</small><b>'+esc(f[1])+'</b></div>').join('')+'</div>'+
   (w.next?'<div class="ovnext"><b>Next step:</b> '+esc(w.next)+'</div>':'<div style="height:14px"></div>')+
   '<div class="ovacts"><button type="button" class="btn" id="ovbot">Ask Vault Bot for a price check</button><a class="btn ghost" target="_blank" rel="noopener" href="'+askClaude('GF Vault deal analysis: price check on a watch in my inventory. '+[w.brand,w.model,w.ref,yr,w.dial&&w.dial+' dial',w.condition,w.set].filter(Boolean).join(', ')+'. My cost '+money(w.cost)+'. Where should I list it and what is my bottom dollar?')+'">Price check in Claude ↗</a>'+siteTick(w)+'</div></div></div>';
@@ -496,7 +496,7 @@ function saleBox(){const L=D.lists,today=new Date().toISOString().slice(0,10);re
  '<div class="g2"><div>'+fld('sell_date','Sell date',today,'date')+'</div><div>'+fld('sale_price','Sale price','','number')+'</div></div>'+
  '<div class="g2"><div><label>Sold on</label>'+sel('sold_on',L.platforms,'')+'</div><div><label>Payment</label>'+sel('payment',L.payments,'')+'</div></div>'+
  '<div class="g2"><div>'+fld('ship_charged','Shipping charged','','number')+'</div><div>'+fld('ship_out','Ship out (your cost)','','number')+'</div></div>'+
- '<div class="g2"><div>'+fld('platform_fee','Platform fee (blank = estimate)','','number')+'</div><div>'+fld('invoice','Invoice #',D.nextInvoice)+'</div></div>'+
+ '<div class="g2"><div>'+fld('platform_fee','Platform fee (estimated, change if needed)','','number')+'</div><div>'+fld('invoice','Invoice #',D.nextInvoice)+'</div></div>'+
  '<div class="g2"><div>'+fld('buyer','Buyer','')+'</div><div>'+fld('buyer_address','Buyer address / email / phone','')+'</div></div>'+
  '<div class="g2"><div>'+fld('other_cost','Other selling cost','','number')+'</div><div>'+fld('payout','Payout received (blank until paid)','','date')+'</div></div>'+
  '<label>Sale notes (private)</label><textarea name="notes" rows="2"></textarea>'+
@@ -505,21 +505,29 @@ function saleInfoBox(w){const L=D.lists,d=w.sale_d||{};return '<h3 style="margin
  '<div class="g2"><div>'+fld('sell_date','Sell date',d.sell_date,'date')+'</div><div>'+fld('sale_price','Sale price',d.sale_price,'number')+'</div></div>'+
  '<div class="g2"><div><label>Sold on</label>'+sel('sold_on',L.platforms,d.sold_on)+'</div><div><label>Payment</label>'+sel('payment',L.payments,d.payment)+'</div></div>'+
  '<div class="g2"><div>'+fld('ship_charged','Shipping charged',d.ship_charged,'number')+'</div><div>'+fld('ship_out','Ship out (your cost)',d.ship_out,'number')+'</div></div>'+
- '<div class="g2"><div>'+fld('platform_fee','Platform fee (blank = estimate)',d.platform_fee,'number')+'</div><div>'+fld('other_cost','Other selling cost',d.other_cost,'number')+'</div></div>'+
+ '<div class="g2"><div>'+fld('platform_fee','Platform fee (estimated, change if needed)',d.platform_fee,'number')+'</div><div>'+fld('other_cost','Other selling cost',d.other_cost,'number')+'</div></div>'+
  '<div class="g2"><div>'+fld('payout','Payout received (date)',d.payout,'date')+'</div><div>'+fld('payout_amount','Payout amount (what landed)',payAmt(d),'number')+'</div></div>'+
- '<p class="muted" style="margin:-4px 0 10px">Change the payout amount any time; the difference from sale + shipping is saved as the '+(/grailzee/i.test(d.sold_on||'')?'other selling cost (Grailzee bills its fee to your card)':'platform fee')+', so profit stays right.</p>'+
+ '<p class="muted" style="margin:-4px 0 10px">'+(d.payout?'Change the payout amount any time; the difference from sale + shipping is saved as the '+(/grailzee/i.test(d.sold_on||'')?'other selling cost (Grailzee bills its fee to your card)':'platform fee')+', so profit stays right.':'<b>Payout pending.</b> This sale does not count in profit until you enter the payout date. Then the amount that landed fills in, and you can correct it.')+'</p>'+
  '<div class="g2"><div>'+fld('invoice','Invoice #',d.invoice)+'</div><div></div></div>'+
  '<div class="g2"><div>'+fld('buyer','Buyer',d.buyer)+'</div><div>'+fld('buyer_address','Buyer address / email / phone',d.buyer_address)+'</div></div>'+
  '<label>Sale notes (private)</label><textarea name="notes" rows="2">'+esc(d.notes)+'</textarea><button class="btn" type="submit">Save sale details</button></form>'+invoiceBox(w)}
 const n0=v=>Number(String(v==null?'':v).replace(/[^0-9.-]/g,''))||0;
 function payKept(f){return /grailzee/i.test(f.sold_on.value)?f.other_cost:f.platform_fee}
-function payAmt(d){const g=/grailzee/i.test(d.sold_on||'');return Math.round((n0(d.sale_price)+n0(d.ship_charged)-n0(g?d.other_cost:d.platform_fee))*100)/100}
-function linkPay(f){const amt=f.payout_amount;if(!amt)return;const sync=()=>{amt.value=Math.round((n0(f.sale_price.value)+n0(f.ship_charged.value)-n0(payKept(f).value))*100)/100};
- amt.addEventListener('input',()=>{if(amt.value==='')return;payKept(f).value=Math.round((n0(f.sale_price.value)+n0(f.ship_charged.value)-n0(amt.value))*100)/100});
- ['sale_price','ship_charged','platform_fee','other_cost','sold_on'].forEach(k=>f[k]&&f[k].addEventListener('input',sync))}
-function wireSaleInfo(w){wireInvoice(w);linkPay($('#si'));autosave($('#si'),()=>Object.fromEntries(new FormData($('#si'))),o=>call('updateSale',w.stock,o),silentReload);$('#si').onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target));e.target.querySelector('button').disabled=true;
+function payAmt(d){if(!d.payout)return '';const g=/grailzee/i.test(d.sold_on||'');return Math.round((n0(d.sale_price)+n0(d.ship_charged)-n0(g?d.other_cost:d.platform_fee))*100)/100}
+function feeEst(on,price,ship){const r=(D.fees||[]).find(x=>x[0].toLowerCase()===String(on||'').toLowerCase());if(!r||!(n0(price)>0))return '';
+ const [nm,a,b,c,capA,capB,flat,os]=r,base=n0(price)+(/^y/i.test(os)?n0(ship):0),mid=Math.min(base,capB)-capA,top=base-capB;
+ return Math.round(((capA>0?Math.min(base,capA)*a+Math.max(mid,0)*b+Math.max(top,0)*c:base*a)+flat)*100)/100}
+function wireFee(f){const pf=f&&f.platform_fee;if(!pf)return;if(pf.value==='')pf.dataset.est='1';
+ const upd=()=>{if(pf.dataset.est!=='1')return;pf.value=feeEst(f.sold_on.value,f.sale_price.value,f.ship_charged.value);pf.dispatchEvent(new Event('feeest'))};
+ pf.addEventListener('input',()=>{pf.dataset.est=''});['sold_on','sale_price','ship_charged'].forEach(k=>{if(f[k]){f[k].addEventListener('input',upd);f[k].addEventListener('change',upd)}});upd()}
+function linkPay(f){const amt=f.payout_amount;if(!amt)return;const exp=()=>Math.round((n0(f.sale_price.value)+n0(f.ship_charged.value)-n0(payKept(f).value))*100)/100;
+ const sync=()=>{if(f.payout.value)amt.value=exp();else{amt.value='';amt.placeholder='Expected $'+exp().toLocaleString('en-US',{minimumFractionDigits:2})}};
+ amt.addEventListener('input',()=>{if(amt.value===''||!f.payout.value)return;payKept(f).value=Math.round((n0(f.sale_price.value)+n0(f.ship_charged.value)-n0(amt.value))*100)/100});
+ f.payout.addEventListener('change',()=>{if(f.payout.value&&amt.value==='')amt.value=exp();if(!f.payout.value)sync()});
+ ['sale_price','ship_charged','platform_fee','other_cost','sold_on'].forEach(k=>f[k]&&f[k].addEventListener('input',sync));f.platform_fee&&f.platform_fee.addEventListener('feeest',sync);if(!f.payout.value)sync()}
+function wireSaleInfo(w){wireInvoice(w);wireFee($('#si'));linkPay($('#si'));autosave($('#si'),()=>Object.fromEntries(new FormData($('#si'))),o=>call('updateSale',w.stock,o),silentReload);$('#si').onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target));e.target.querySelector('button').disabled=true;
  call('updateSale',w.stock,o).then(()=>{toast('Saved');return load()}).then(()=>form(D.watches.find(x=>x.stock===w.stock))).catch(()=>e.target.querySelector('button').disabled=false)}}
-function wireSale(w){$('#s').onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target));Object.keys(o).forEach(k=>o[k]=String(o[k]).trim());o.stock=w.stock;
+function wireSale(w){wireFee($('#s'));$('#s').onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target));Object.keys(o).forEach(k=>o[k]=String(o[k]).trim());o.stock=w.stock;
  if(!o.sale_price||!o.sold_on){toast('Sale price and Sold on are required');return}
  const b=e.target.querySelector('button');if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Tap again to confirm: sold for $'+o.sale_price;return}b.disabled=true;
  call('logSale',o).then(()=>{toast(w.stock+' sold');return load()}).then(()=>{VIEW='sold';render()})}}
