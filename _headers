@@ -6,6 +6,8 @@
   Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
   Cross-Origin-Opener-Policy: same-origin
   X-Frame-Options: SAMEORIGIN
+/assets/fonts/*
+  Access-Control-Allow-Origin: *
 /assets/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /style.css

@@ -1,3 +1,7 @@
+@font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:400;src:url(assets/fonts/inter-400.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:500;src:url(assets/fonts/inter-500.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:600;src:url(assets/fonts/inter-600.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:700;src:url(assets/fonts/inter-700.woff2) format('woff2')}
 @font-face{font-family:"Inter Fallback";src:local("Arial");size-adjust:107.6%;ascent-override:89.8%;descent-override:22.4%;line-gap-override:0%}
 :root{--navy:#0A2148;--atl:#1A4F86;--slate:#667484;--gun:#353E4A;--silver:#C4CDD6;--ice:#EEF2F6;--white:#fff;--r:14px}
 *{box-sizing:border-box;margin:0;padding:0}
