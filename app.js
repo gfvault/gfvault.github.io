@@ -1,7 +1,7 @@
-// GF Vault site: hash-routed pages, inventory from data/inventory.json (built from the sheet by scripts/site_inventory.py), inquiries by email.
+// GF Vault site: every page has its own address (/inventory, /about, /watch/...), served by one page, inventory from data/inventory.json (built from the sheet by scripts/site_inventory.py), inquiries by email.
 const EMAIL = "gfvaultco@gmail.com", IG = "https://instagram.com/gfvault";
 // Live inventory: the dealer portal's public feed (Apps Script web app, ?feed=1). Fallback: data/inventory.json.
-const PORTAL_URL = "portal.html?v=d8ea4d22";   // the founders screen is a static page on this site (instant); it fetches its data from the Apps Script web app
+const PORTAL_URL = "/portal";   // the founders screen is a static page on this site (instant); it fetches its data from the Apps Script web app
 const FEED_URL = "https://script.google.com/macros/s/AKfycbyXfGhkw1ClKhTPCar8ZsOjcPztJA4rVSXvnFUQ8IM5S0x6xQpGHIVui6Ykbf-GOIoa/exec";
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
@@ -23,21 +23,49 @@ function zoom(srcs, start) {
   d._go = go; d._idx = idx;
   document.body.appendChild(d); t.scrollLeft = start * t.clientWidth;
 }
+const seg = () => location.pathname.replace(/^\/+|\/+$/g, "").split("/");
+const slug = w => (title(w) + " " + (w.stock || "")).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+let WPUSH = false, PREVW = "";   // closing a watch goes back to the same scroll spot in the list
+function go(path, replace) { if (location.pathname + location.search !== path) history[replace ? "replaceState" : "pushState"](null, "", path); route(); }
+function closeWatch() { if (seg()[0] !== "watch") return setModal(false); if (WPUSH) { WPUSH = false; history.back(); } else go("/inventory", true); }
 function route() {
-  let name = location.hash.slice(1).split("?")[0];
+  const h = location.hash.slice(1);   // old #links (and emailed links) still work: #about becomes /about
+  if (h) { const [n, q] = h.split("?"); if (VIEWS.includes(n)) history.replaceState(null, "", (n === "home" ? "/" : "/" + n) + (q ? "?" + q : "")); }
+  let name = seg()[0] || "home";
+  if (name === "watch") {
+    const id = seg()[1] || "", all = WATCHES.concat(SOLD.map(s => Object.assign({}, s, {wasSold: true}))), w = all.find(x => slug(x) === id);
+    if (!w) { if (WATCHES.length || SOLD.length) go("/inventory", true); return; }   // still loading: show() calls route() again
+    const base = w.wasSold ? "sold" : "inventory"; PREVW = base;
+    document.querySelectorAll(".view").forEach(v => v.hidden = v.dataset.view !== base);
+    document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "/" + base));
+    document.title = title(w) + " · GF Vault"; canon("/watch/" + id);
+    if ($("#modal").hidden || $("#modal").dataset.w !== id) openWatch(w, true);
+    return;
+  }
   if (name === "founders") { location.replace(PORTAL_URL); return; }   // the founders portal is its own page now, never shown inside the public site
   if (!VIEWS.includes(name)) name = "home";
   if (name === "review" && !REVIEWS_LIVE) { if (FEED_READY) name = "home"; else { document.querySelectorAll(".view").forEach(v => v.hidden = true); return; } }
   document.querySelectorAll(".view").forEach(v => v.hidden = v.dataset.view !== name);
   const nt = $("#notify"); if (nt) nt.hidden = name === "founders" || name === "unsubscribe";
   if (name === "unsubscribe") unsub();
-  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + name));
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === (name === "home" ? "/" : "/" + name)));
+  canon(name === "home" ? "/" : "/" + name);
   document.title = (name === "home" ? "" : {inventory: "Inventory", sold: "Sold", sell: "Inquire", review: "Leave a review", about: "About", contact: "Contact", founders: "Founders", faq: "FAQ", terms: "Terms of Service", privacy: "Privacy Policy", unsubscribe: "Unsubscribe"}[name] + " · ") + "GF Vault · Luxury Watch Company";
-  setModal(false); closeMenu(); scrollTo(0, 0);
+  const keep = PREVW && PREVW === name; PREVW = "";
+  setModal(false); closeMenu(); if (!keep) scrollTo(0, 0);
 }
 function closeMenu() { $(".top").classList.remove("open"); $(".menu").setAttribute("aria-expanded", "false"); }
 $(".menu").addEventListener("click", () => $(".menu").setAttribute("aria-expanded", $(".top").classList.toggle("open")));
+function canon(p) { const l = document.querySelector('link[rel="canonical"]'); if (l) l.href = "https://gfvaultco.com" + p; }
+window.addEventListener("popstate", route);
 window.addEventListener("hashchange", route);
+document.addEventListener("click", e => {   // internal links change the address without reloading the page
+  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest("a[href]"); if (!a || a.target || a.hasAttribute("download")) return;
+  const u = new URL(a.href, location.href); if (u.origin !== location.origin) return;
+  const s0 = u.pathname.replace(/^\/+/, "").split("/")[0] || "home"; if (!VIEWS.includes(s0) && s0 !== "watch") return;
+  e.preventDefault(); go(u.pathname + u.search);
+});
 document.addEventListener("click", e => {
   const i = e.target.closest("[data-intent]");
   if (i) { $("#sellform").elements.intent.value = i.dataset.intent; syncForm(); }
@@ -45,7 +73,7 @@ document.addEventListener("click", e => {
   const t = e.target.closest("[data-brand]");
   if (t) {
     const b = t.dataset.brand;
-    brandFilter = b; query = $("#search").value = ""; filters(); render(); location.hash = "inventory";   // out of stock shows a "none available" note there
+    brandFilter = b; query = $("#search").value = ""; filters(); render(); go("/inventory");   // out of stock shows a "none available" note there
   }
   if (e.target.closest("[data-allbrands]")) { brandFilter = "All"; filters(); render(); }
 });
@@ -81,7 +109,7 @@ const soldCard = w => `
         <span class="price">${w.sold ? "Sold " + esc(new Date(w.sold + "-15T12:00:00").toLocaleDateString(undefined, {month: "long", year: "numeric"})) : "Sold"}<small>Details &rsaquo;</small></span>
       </div>
     </article>`;
-const none = `<div class="empty"><h3>New pieces are on the way</h3><p>Follow <a href="${IG}" target="_blank" rel="noopener">@gfvault</a> for new arrivals, or tell us what you're looking for.</p><a class="btn navy" href="#sell" data-intent="Find a specific watch">Request a watch</a></div>`;
+const none = `<div class="empty"><h3>New pieces are on the way</h3><p>Follow <a href="${IG}" target="_blank" rel="noopener">@gfvault</a> for new arrivals, or tell us what you're looking for.</p><a class="btn navy" href="/sell" data-intent="Find a specific watch">Request a watch</a></div>`;
 
 // Default: Brand A-Z (then model). Watches without photos sit at the bottom, except in the two newest sorts, which are exact.
 let sortMode = "brand";
@@ -105,13 +133,13 @@ function render() {
   const words = norm(query).split(" ").filter(Boolean);
   const list = WATCHES.filter(w => (brandFilter === "All" || w.brand === brandFilter) &&
     words.every(t => norm([w.brand, w.model, w.ref, w.year, w.dial && w.dial + " dial", w.set].filter(Boolean).join(" ")).includes(t)));
-  const noMatch = `<div class="empty"><h3>No matches in stock</h3><p>Try another search, or tell us what you're looking for.</p><a class="btn navy" href="#sell" data-intent="Find a specific watch">Request a watch</a></div>`;
+  const noMatch = `<div class="empty"><h3>No matches in stock</h3><p>Try another search, or tell us what you're looking for.</p><a class="btn navy" href="/sell" data-intent="Find a specific watch">Request a watch</a></div>`;
   const brandNone = brandFilter !== "All" && !WATCHES.some(w => w.brand === brandFilter);
-  const noBrand = `<div class="empty"><h3>No ${esc(brandFilter)} available at the moment</h3><p>Check back soon, or tell us what you're looking for and we'll help source it.</p><a class="btn navy" href="#sell" data-intent="Find a specific watch">Request a watch</a> <a class="more" href="#inventory" data-allbrands>View all inventory &rarr;</a></div>`;
+  const noBrand = `<div class="empty"><h3>No ${esc(brandFilter)} available at the moment</h3><p>Check back soon, or tell us what you're looking for and we'll help source it.</p><a class="btn navy" href="/sell" data-intent="Find a specific watch">Request a watch</a> <a class="more" href="/inventory" data-allbrands>View all inventory &rarr;</a></div>`;
   $("#grid").innerHTML = list.length ? list.map(card).join("") : WATCHES.length ? (brandNone ? noBrand : noMatch) : none;
   // photographed watches lead the homepage
   const feat = WATCHES.filter(w => !w.coming).sort((a, b) => !!(b.photos || []).length - !!(a.photos || []).length).slice(0, 4);
-  const ask = `<a class="askcard" href="#sell" data-intent="Find a specific watch"><b>Not seeing it?</b><span>Tell us what you want and we'll help source it.</span><em>Request a watch &rarr;</em></a>`;
+  const ask = `<a class="askcard" href="/sell" data-intent="Find a specific watch"><b>Not seeing it?</b><span>Tell us what you want and we'll help source it.</span><em>Request a watch &rarr;</em></a>`;
   $("#featured").innerHTML = feat.length ? feat.map(card).join("") + (feat.length < 4 ? ask : "") : none;
 }
 
@@ -137,7 +165,7 @@ function fitGallery() {
 }
 addEventListener("resize", fitGallery, {passive: true});
 
-function openWatch(w) {
+function openWatch(w, fromRoute) {
   const pics = w.photos && w.photos.length ? w.photos.map((p, k) => `<img src="${esc(thumb(p, 1200))}" srcset="${esc(thumb(p, 1200))} 1200w, ${esc(thumb(p, 2400))} 2400w" sizes="(max-width:900px) 100vw, 700px" data-full="${esc(thumb(p, 4096))}" alt="${esc(title(w))}" decoding="async"${k ? ' loading="lazy"' : ' fetchpriority="high"'}>`).join("") : `<div class="soon big"><img class="badge" src="assets/badge.webp?v=3" alt=""><span>Image coming soon</span></div>`;
   const rows = [["Reference", w.ref], ["Year", w.year], ["Dial", w.dial], ["Condition", w.condition], ["Box & papers", w.set], ["Stock #", w.stock]]
     .filter(r => r[1]).map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join("");
@@ -147,7 +175,7 @@ function openWatch(w) {
     ${w.coming ? `<span class="comingnote">Coming soon</span>` : ""}<span class="brandname">${esc(w.brand)}</span><h2>${esc(w.model)}</h2>
     <div class="dprice"><small>${w.wasSold ? "Status" : "Price"}</small><b>${w.wasSold ? (w.sold ? "Sold " + esc(new Date(w.sold + "-15T12:00:00").toLocaleDateString(undefined, {month: "long", year: "numeric"})) : "Sold") : price(w)}</b></div>
     ${comingNote}<table>${rows}</table>${hl.length ? `<div class="hlbox"><h4>Highlights</h4><ul class="hl">${hl.map(x => { const m = x.match(/^([^:]{2,26}):\s+(.+)$/); return m ? `<li><b>${esc(m[1])}</b><span>${esc(m[2])}</span></li>` : `<li>${esc(x)}</li>`; }).join("")}</ul></div>` : ""}
-    <div class="actions">${w.wasSold ? `<a class="cta" href="#sell" data-intent="Find a specific watch">Find me a similar watch</a>` : `<a class="cta" href="#sell" data-ask="${WATCHES.indexOf(w)}">Ask about this watch</a>`}<a class="cta ghost" href="${IG}" target="_blank" rel="noopener">DM @gfvault</a></div>
+    <div class="actions">${w.wasSold ? `<a class="cta" href="/sell" data-intent="Find a specific watch">Find me a similar watch</a>` : `<a class="cta" href="/sell" data-ask="${WATCHES.indexOf(w)}">Ask about this watch</a>`}<a class="cta ghost" href="${IG}" target="_blank" rel="noopener">DM @gfvault</a></div>
   </div></div>`;
   { const g = $("#modal-body .gallery"), c = $("#modal-body .gcount"), n = w.photos ? w.photos.length : 0;
     // Resize only after the swipe settles, then snap squarely onto one photo (resizing mid-swipe left iPhones stuck between two photos).
@@ -156,7 +184,8 @@ function openWatch(w) {
     if (g) { g.addEventListener("scroll", () => { if (c) c.textContent = (idx() + 1) + " / " + n; clearTimeout(t); t = setTimeout(settle, 140); }, {passive: true});
       if ("onscrollend" in window) g.addEventListener("scrollend", settle, {passive: true});
       g.addEventListener("load", fitGallery, true); } }
-  setModal(true);
+  setModal(true); $("#modal").dataset.w = slug(w);
+  if (!fromRoute) { PREVW = seg()[0] || "home"; history.pushState(null, "", "/watch/" + slug(w)); WPUSH = true; document.title = title(w) + " · GF Vault"; canon("/watch/" + slug(w)); }
   fitGallery();
 }
 ["#soldgrid", "#homesoldgrid"].forEach(id => {
@@ -168,8 +197,8 @@ function openWatch(w) {
 $(id).addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openWatch(WATCHES[c.dataset.i]); });
 $(id).addEventListener("keydown", e => { const c = e.target.closest(".card"); if (c && e.key === "Enter") openWatch(WATCHES[c.dataset.i]); });
 });
-$("#modal").addEventListener("click", e => { const g = e.target.closest(".gallery img[data-full]"); if (g) { const all = [...g.closest(".gallery").querySelectorAll("img[data-full]")]; return zoom(all.map(i => i.dataset.full), all.indexOf(g)); } if (e.target.id === "modal" || e.target.closest(".x")) setModal(false); });
-document.addEventListener("keydown", e => { const l = document.querySelector(".lightbox"); if (e.key === "Escape") { l ? l.remove() : setModal(false); } else if (l && l._go && (e.key === "ArrowRight" || e.key === "ArrowLeft")) l._go(l._idx() + (e.key === "ArrowRight" ? 1 : -1)); });
+$("#modal").addEventListener("click", e => { const g = e.target.closest(".gallery img[data-full]"); if (g) { const all = [...g.closest(".gallery").querySelectorAll("img[data-full]")]; return zoom(all.map(i => i.dataset.full), all.indexOf(g)); } if (e.target.id === "modal" || e.target.closest(".x")) closeWatch(); });
+document.addEventListener("keydown", e => { const l = document.querySelector(".lightbox"); if (e.key === "Escape") { l ? l.remove() : closeWatch(); } else if (l && l._go && (e.key === "ArrowRight" || e.key === "ArrowLeft")) l._go(l._idx() + (e.key === "ArrowRight" ? 1 : -1)); });
 
 const formNote = $("#formstatus").textContent;
 function resetFormNote() { $("#formstatus").className = "fine"; $("#formstatus").textContent = formNote; }
@@ -340,13 +369,14 @@ function setReviews(d) {
   const list = REVIEWS_LIVE ? (d.reviews || []).slice(0, 6) : [];
   $("#reviewsec").hidden = !list.length;
   $("#reviewgrid").innerHTML = list.map(r => `<article class="rcard"><span class="st" aria-label="${r.stars} out of 5 stars">${"\u2605".repeat(r.stars)}${"\u2606".repeat(5 - r.stars)}</span><p>${esc(r.text)}</p><span><b>${esc(r.name)}</b>${r.where ? ` <small>&middot; ${esc(r.where)}</small>` : ""}</span></article>`).join("");
-  if (location.hash === "#review") route();
+  if (seg()[0] === "review" || location.hash === "#review") route();
 }
 function show(watches, updated, sold) {
   WATCHES = [...watches]; sortWatches();
   SOLD = sold || []; renderSold();
   $("#updated").textContent = updated === "live" ? "Live inventory" : updated ? "Inventory updated " + updated : "";
   filters(); render();
+  if (seg()[0] === "watch") route();
 }
 const fallback = () => fetch("data/inventory.json", {cache: "no-store", ...tmo(10000)}).then(r => r.json())
   .then(d => d.watches && d.watches.length ? d : Promise.reject())
@@ -386,7 +416,7 @@ $("#notifyform").addEventListener("submit", async e => {
 
 // One-tap unsubscribe from the new-arrivals emails (link carries the address and its key)
 async function unsub() {
-  const q = new URLSearchParams(location.hash.split("?")[1] || ""), m = $("#unsubmsg"), email = q.get("e") || "", k = q.get("k") || "";
+  const q = new URLSearchParams(location.search || location.hash.split("?")[1] || ""), m = $("#unsubmsg"), email = q.get("e") || "", k = q.get("k") || "";
   if (!email || !k) { m.textContent = "This unsubscribe link is incomplete. Reply \"unsubscribe\" to any of our emails, or write to gfvaultco@gmail.com, and we will remove you."; return; }
   $("#unsubemail").textContent = email; m.textContent = "Removing you from the list\u2026";
   try {

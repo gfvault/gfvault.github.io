@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /portal
 Disallow: /portal.html
 Sitemap: https://gfvaultco.com/sitemap.xml

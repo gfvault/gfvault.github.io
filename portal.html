@@ -155,7 +155,10 @@ document.addEventListener('click',e=>{LASTB=e.target.closest('button');LASTT=Dat
 const API='https://script.google.com/macros/s/AKfycbyXfGhkw1ClKhTPCar8ZsOjcPztJA4rVSXvnFUQ8IM5S0x6xQpGHIVui6Ykbf-GOIoa/exec';
 /* Google's servers sometimes stall a request for 20+ seconds. Reads are therefore sent again after 2.5 s and 6 s (first answer wins); saves are sent once so nothing is ever saved twice. */
 const READS={portalData:1,booksData:1,dashboard:1,taxData:1,payoutsData:1,leadsData:1,reviewsData:1,safetyData:1,sourcingData:1,analytics:1};
-function post(fn,a,ms){return fetch(API,{method:'POST',body:JSON.stringify({fn:fn,args:a}),signal:AbortSignal.timeout(ms)}).then(r=>r.json())}
+/* On gfvaultco.com every call goes through /papi (Cloudflare copy, milliseconds); if that fails it goes straight to Apps Script */
+const EDGE=location.hostname==='gfvaultco.com'||location.hostname==='www.gfvaultco.com'?'/papi':'';
+function post(fn,a,ms){const b=JSON.stringify({fn:fn,args:a}),direct=()=>fetch(API,{method:'POST',body:b,signal:AbortSignal.timeout(ms)}).then(r=>r.json());
+ return EDGE?fetch(EDGE,{method:'POST',body:b,headers:{'content-type':'application/json'},signal:AbortSignal.timeout(ms)}).then(r=>r.ok?r.json():Promise.reject()).catch(direct):direct()}
 function send(fn,a){if(!READS[fn])return post(fn,a,fn==='uploadPhoto'?180000:60000);
  return new Promise((ok,no)=>{let n=0,fails=0,done=false;const go=()=>{if(done||n>=3)return;n++;post(fn,a,45000).then(j=>{if(!done){done=true;ok(j)}},()=>{fails++;if(!done&&fails>=3){done=true;no(new Error('x'))}})};go();setTimeout(go,2500);setTimeout(go,6000)})}
 function call(fn,...a){const btn=LASTB&&Date.now()-LASTT<400?LASTB:null,bar=$('#bar');if(btn)btn.classList.add('busy');BUSY++;bar.className='on';
@@ -167,11 +170,11 @@ let TOUCH=false;document.addEventListener('pointerdown',()=>{TOUCH=true},true);d
 function show(d){D=d;$('#who').textContent=d.user;$('#out').style.display='inline-block';document.querySelector('.tabs').style.display='flex'}
 /* Instant open: paint the last copy of the data saved on this device right away, then refresh it in the background (re-paints only if you have not touched anything yet). */
 function boot(){let cached=false;try{const c=TOKEN&&JSON.parse(localStorage.getItem('gfd')||'null');if(c&&c.watches&&c.lists){show(c);render();cached=true}}catch(e){}
- return call('portalData').then(d=>{synced();try{localStorage.setItem('gfd',JSON.stringify(d))}catch(e){}show(d);if(!cached||!TOUCH)render()}).catch(e=>{if(/LOCKED/.test(e.message))lock()})}
+ return call('portalData').then(d=>{synced();try{localStorage.setItem('gfd',JSON.stringify(d))}catch(e){}show(d);if(!cached||!TOUCH){const cw=CURW&&CURW.stock&&d.watches.find(x=>x.stock===CURW.stock);if(cw){POPPING=true;form(cw);POPPING=false}else render()}}).catch(e=>{if(/LOCKED/.test(e.message))lock()})}
 function load(){return call('portalData').then(d=>{try{localStorage.setItem('gfd',JSON.stringify(d))}catch(e){}show(d);render()}).catch(e=>{if(/LOCKED/.test(e.message))lock()})}
 function lock(){D=null;try{localStorage.removeItem('gfd');Object.keys(localStorage).filter(k=>/^gf(c_|ana|dash)/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}$('#out').style.display='none';document.querySelector('.tabs').style.display='none';$('#view').innerHTML='<div class="sheetbox" style="max-width:380px;margin:24px auto"><h3>Founder sign in</h3><p class="muted">GF Vault founders only.</p><form id="pw"><label>Email</label><input type="email" name="e" autocomplete="username" autocapitalize="none" required><label>Password</label><input type="password" name="p" autocomplete="current-password" required><button class="btn" type="submit">Sign in</button></form></div>';$('#pw').onsubmit=e=>{e.preventDefault();call('login',e.target.e.value,e.target.p.value).then(r=>{TOKEN=r.token;try{localStorage.setItem('gft',TOKEN)}catch(x){}load()}).catch(()=>{e.target.p.value=''})}}
 $('#out').onclick=()=>{call('logout').catch(()=>{});TOKEN='';try{localStorage.removeItem('gft')}catch(e){}lock()}
-document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;VIEW=b.dataset.v;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));render()};
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if((e.metaKey||e.ctrlKey||e.shiftKey)&&ROUTED){window.open('/portal'+(PV[b.dataset.v]?'/'+PV[b.dataset.v]:''),'_blank');return}VIEW=b.dataset.v;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));render()};
 const tw=(p,n)=>/=w[0-9]+$/.test(p)?p.split('=w')[0]+'=w'+n:p;   // ask Google for a smaller copy: lists load fast, full resolution stays on the site
 function siteTick(w){return w.status&&!/^In Stock$|^Sold$/.test(w.status)?'':'<button type="button" class="site'+(w.onsite===false?' off':'')+'" data-site="'+esc(w.stock)+'" aria-pressed="'+(w.onsite!==false)+'" aria-label="Show '+esc(w.stock)+' on the website">'+(w.onsite===false?'Hidden from site':'✓ On website')+'</button>'}
 function wireSite(v){v.querySelectorAll('.site').forEach(b=>b.onclick=e=>{e.stopPropagation();const w=D.watches.find(x=>x.stock===b.dataset.site);if(!w)return;const on=w.onsite===false;w.onsite=on;b.outerHTML=siteTick(w);wireSite(v);
@@ -309,10 +312,12 @@ function heading(){const b=document.querySelector('.tabs button[data-v="'+VIEW+'
  $('#pdate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
  t.textContent=VIEW==='dash'?(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Griffin':(b?b.textContent:'')}
 function render(){if(!D)return;const v=$('#view');heading();CURW=null;
+ if(PENDW){const w=D.watches.find(x=>x.stock===PENDW);PENDW='';if(w)return form(w)}
+ syncUrl();
  if(VIEW==='dash')return dash();
  if(VIEW==='ana')return ana();
  if(VIEW==='set')return setView();
- if(VIEW==='calc'){v.innerHTML='<div id="netcalc" class="sheetbox"></div>';const go=()=>window.GFCalc($('#netcalc'));if(window.GFCalc)return go();const sc=document.createElement('script');sc.src='calc.js?v=695';sc.onload=go;document.head.appendChild(sc);return}
+ if(VIEW==='calc'){v.innerHTML='<div id="netcalc" class="sheetbox"></div>';const go=()=>window.GFCalc($('#netcalc'));if(window.GFCalc)return go();const sc=document.createElement('script');sc.src='https://gfvaultco.com/calc.js?v=695';sc.onload=go;document.head.appendChild(sc);return}
  if(VIEW==='books')return books();
  if(VIEW==='leads')return leadsView();
  if(VIEW==='rev')return revView();
@@ -340,7 +345,7 @@ function prefetch(){if(window._pf||typeof post!=='function')return;window._pf=1;
  post('analytics',[TOKEN,ANAP==='life'?'life':+ANAP],45000).then(j=>{if(j&&j.r)try{localStorage.setItem('gfana_'+ANAP,JSON.stringify(j.r))}catch(e){}}).catch(()=>{});setTimeout(one,300)}
 let SETD=null;
 function setView(){const v=$('#view');if(SETD)paintSet(SETD);else v.innerHTML='<p class="muted">Loading settings…</p>';swr('settingsData',d=>{SETD=d;if(VIEW==='set')paintSet(d)}).catch(()=>{})}
-function paintSet(d){const v=$('#view'),I=(c,val)=>'<input class="sv" data-c="'+c+'" value="'+esc(val)+'" aria-label="'+c+'">',ok=x=>/PASS|✓/.test(x);
+function paintSet(d){if(!d||!d.plat)return;const v=$('#view'),I=(c,val)=>'<input class="sv" data-c="'+c+'" value="'+esc(val)+'" aria-label="'+c+'">',ok=x=>/PASS|✓/.test(x);
  const plat='<div style="overflow-x:auto"><table class="t st"><tr><th>Platform</th><th>Fee %</th><th>Tier 2 %</th><th>Tier 3 %</th><th>Tier 1 ends</th><th>Tier 2 ends</th><th>Flat $ per sale</th><th>Fee on shipping</th></tr>'+
   d.plat.map(p=>'<tr><td><b>'+esc(p.name)+'</b></td>'+[['B',p.fee],['C',p.t2],['D',p.t3],['E',p.e1],['F',p.e2],['G',p.flat],['H',p.ship]].map(x=>'<td>'+I(x[0]+p.row,x[1])+'</td>').join('')+'</tr>').join('')+'</table></div>';
  const pay='<div style="overflow-x:auto"><table class="t st"><tr><th>Method</th><th>Fee %</th><th>Fixed $</th><th>Fee when buying</th></tr>'+d.pay.map(p=>'<tr><td><b>'+esc(p.name)+'</b></td>'+[['L',p.fee],['M',p.fixed],['N',p.buy]].map(x=>'<td>'+I(x[0]+p.row,x[1])+'</td>').join('')+'</tr>').join('')+'</table></div>';
@@ -371,7 +376,7 @@ let WTAB='ov',IFL='all',ISORT='new';
 const IFS=[['all','All'],['arr','Arriving'],['photo','Needs photos'],['unl','Not listed anywhere'],['old','14+ days']];
 function iflt(w){const c=(DASH&&DASH.inv||[]).find(x=>x.stock===w.stock)||{};return IFL==='all'||IFL==='arr'&&!w.delivered||IFL==='photo'&&!w.photo_list.length||IFL==='unl'&&c.grailzee==='Not listed'&&c.chrono24==='Not listed'&&c.ebay==='Not listed'||IFL==='old'&&Number(w.days)>=14}
 function isrt(a){const n=x=>Number(x)||0;return a.slice().sort(ISORT==='old'?(x,y)=>n(y.days)-n(x.days):ISORT==='cost'?(x,y)=>n(y.cost)-n(x.cost):ISORT==='profit'?(x,y)=>n(y.profit)-n(x.profit):()=>0)}
-function form(w){CURW=w&&w.row?w:null;const L=D.lists,isNew=!w.row,v=$('#view'),today=new Date().toISOString().slice(0,10);
+function form(w){CURW=w&&w.row?w:null;syncUrl();const L=D.lists,isNew=!w.row,v=$('#view'),today=new Date().toISOString().slice(0,10);
  const years=[];for(let y=new Date().getFullYear();y>=1990;y--)years.push(y);
  const canSell=!isNew&&(w.status==='In Stock'||w.status==='Sold');
  const tabs=isNew?[['det','Watch'],['buy','Purchase'],['web','Website']]:[['ov','Overview'],['det','Watch'],['buy','Purchase'],['ph','Photos ('+w.photo_list.length+')'],['web','Website']].concat(canSell?[['sale',w.status==='Sold'?'Sale':'Sell it']]:[]);
@@ -640,5 +645,17 @@ function ivRender(w,r){const b=$('#ivbox'),ok=!r.missing.length;
  $('#ivsave').onclick=()=>{const s=$('#ivsave');s.disabled=true;call('saveInvoiceInfo',w.stock,{name:val('iv_name'),email:val('iv_email'),phone:val('iv_phone'),address:val('iv_address'),taxMode:val('iv_tax'),taxAmount:val('iv_taxamt')}).then(x=>{toast('Saved');if(w.sale_d){w.sale_d.buyer=x.buyer;w.sale_d.buyer_address=[x.address,x.email,x.phone].filter(Boolean).join(String.fromCharCode(10))}ivRender(w,x)}).catch(()=>s.disabled=false)};
  $('#ivs').onclick=()=>{const s=$('#ivs');if(!s.dataset.ok){s.dataset.ok=1;s.textContent='Tap again to send to '+r.email;return}s.disabled=true;call('sendInvoice',w.stock).then(x=>{toast('Invoice sent to '+x.to);s.textContent='Sent ✓'}).catch(()=>{s.disabled=false;delete s.dataset.ok;s.textContent='Email PDF to '+r.email})};
  $('#ivd').onclick=()=>call('invoiceDownload',w.stock).then(x=>{const bin=atob(x.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);dl(x.name,'application/pdf',new Blob([u],{type:'application/pdf'}))})}
+/* Every tab has its own address (/portal/payouts, /portal/watch/GF26-013): back, refresh, bookmarks and new browser tabs all work like a normal site */
+const PV={dash:'',ana:'analytics',inv:'inventory',add:'add',sold:'sold',pay:'payouts',books:'books',src:'sourcing',leads:'leads',rev:'reviews',calc:'calculator',set:'settings'};
+const ROUTED=location.hostname.indexOf('script.google')<0&&location.hostname.indexOf('googleusercontent')<0;
+let POPPING=false,PENDW='';
+function pathFor(){return '/portal'+(CURW&&CURW.stock&&VIEW!=='add'?'/watch/'+CURW.stock:(PV[VIEW]?'/'+PV[VIEW]:''))}
+function syncUrl(){if(!ROUTED||POPPING)return;const p=pathFor();if(location.pathname!==p)history.pushState(null,'',p);document.title=(CURW&&CURW.stock?CURW.brand+' '+CURW.model:(document.querySelector('.tabs button[data-v="'+VIEW+'"]')||{}).textContent||'Dashboard')+' · GF Vault Command Center'}
+function readPath(){const s=location.pathname.split('/').filter(Boolean);if(s[0]!=='portal'&&s[0]!=='portal.html')return;
+ if(s[1]==='watch'){PENDW=decodeURIComponent(s[2]||'');VIEW='inv'}else{const v=Object.keys(PV).find(k=>PV[k]===(s[1]||''));VIEW=v||'dash'}
+ document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===VIEW))}
+if(ROUTED){readPath();if(location.pathname.indexOf('/portal.html')===0)history.replaceState(null,'','/portal'+location.pathname.slice(12))}
+window.addEventListener('popstate',()=>{if(!ROUTED||!D)return;POPPING=true;readPath();render();POPPING=false});
+document.querySelector('.tabs').addEventListener('auxclick',e=>{const b=e.target.closest('button');if(b&&e.button===1&&ROUTED)window.open('/portal'+(PV[b.dataset.v]?'/'+PV[b.dataset.v]:''),'_blank')});
 boot();
 </script></body></html>

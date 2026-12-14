@@ -19,3 +19,9 @@
 /portal.html
   Cache-Control: no-cache
   X-Robots-Tag: noindex, nofollow
+/portal
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex, nofollow
+/portal/*
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex, nofollow
