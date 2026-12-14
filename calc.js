@@ -39,6 +39,16 @@ window.GFCalc = function (root, opts) {
 .gfc-hero .row{display:flex;flex-wrap:wrap;gap:18px 34px;margin-top:14px}
 .gfc-hero .k{font-size:12.5px;color:#B9C8DA}.gfc-hero .v{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .gfc-hero .v.sm{font-size:24px}.gfc-hero .v.neg{color:#FFB4AB}.gfc-hero .v.pos{color:#9BE3B5}
+.gfc-pick{display:flex;flex-wrap:wrap;gap:10px;margin:-4px 0 16px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.14)}
+.gfc-pick label{flex:1 1 200px;min-width:0}.gfc-pick label.cu{flex:0 1 120px}
+.gfc-pick span{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#B9C8DA;margin-bottom:5px}
+.gfc .gfc-pick select,.gfc .gfc-pick input{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;font-weight:600;padding:10px 12px;border-radius:10px}
+.gfc .gfc-pick select option{color:#353E4A}
+.gfc-hero .op{font-size:13px;font-weight:500;color:#B9C8DA;margin-left:6px}.gfc-hero .vsb{margin-left:8px;color:#FFD08A;letter-spacing:0;text-transform:none}
+.gfc-hero .v small{font-size:14px;font-weight:600;color:#B9C8DA}
+.gfc-tbl tr[data-pick],.gfc-card[data-pick]{cursor:pointer}.gfc-tbl tr.sel td{box-shadow:inset 0 0 0 9999px rgba(232,163,61,.08)}.gfc-tbl tr.sel td:first-child{box-shadow:inset 3px 0 0 #E8A33D,inset 0 0 0 9999px rgba(232,163,61,.08)}
+.gfc-card.sel{box-shadow:inset 3px 0 0 #E8A33D}
+.gfc-tbl .nt b,.gfc-card .meta b{color:#353E4A;font-weight:600}
 .gfc-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:18px;background:rgba(255,255,255,.12)}
 .gfc-bar i{display:block;height:100%}
 .gfc-leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:12.5px;color:#DCE4EE}
@@ -118,9 +128,35 @@ window.GFCalc = function (root, opts) {
     return out;
   }
 
+  // Fee options per site (researched Dec 14, 2026): Grailzee Classic $49 / Marketplace $99 / up to $149, first listing free;
+  // Bezel 12% at Level 1 falling to 5.5% at the top level, $225 minimum; Chrono24 6.95% now, 6.5% before Dec 13, 2026.
+  const W0 = {id: "waived", label: "Fee waived ($0)", zero: true}, CU = {id: "custom", label: "Custom"};
+  function feeOpts(c) {
+    const pctTxt = c.t2 ? c.pct + "% / " + c.t2 + "% / " + c.t3 + "% tiers" : c.pct + "%";
+    switch (c.k) {
+      case "ebay": return [{id: "std", label: "Standard (" + pctTxt + " + $0.40)"}, W0, CU];
+      case "chrono24": return [{id: "std", label: c.pct + "% (current rate)"}, {id: "p65", label: "6.5% (old rate)", pct: 6.5}, W0, CU];
+      case "grailzee": return [{id: "c49", label: "Classic: $49", flat: 49}, {id: "m99", label: "Marketplace: $99", flat: 99}, {id: "t149", label: "$149 listing", flat: 149}, {id: "waived", label: "Free (first listing / waived)", zero: true}, CU];
+      case "bezel": return [{id: "l1", label: "Level 1: 12%", pct: 12}, {id: "top", label: "Top level: 5.5%", pct: 5.5}, W0, CU];
+      case "facebook": return [{id: "std", label: "Meta checkout: " + c.pct + "%"}, {id: "waived", label: "Local / off-app: $0", zero: true}, CU];
+      case "paypal": return [{id: "std", label: "You pay: " + c.pct + "% + " + m2(c.flat)}, {id: "waived", label: "Buyer pays the fee", zero: true}, CU];
+      default: return [];
+    }
+  }
+  function defOpt(c) { if (c.k === "grailzee") return c.flat <= 49 ? "c49" : c.flat <= 99 ? "m99" : "t149"; if (c.k === "bezel") return "l1"; return "std"; }
+  function eff(c) {     // the channel with the fee option you picked applied
+    const os = feeOpts(c); if (!os.length) return Object.assign({}, c, {opt: ""});
+    const id = (S.fo || {})[c.k] || defOpt(c), o = os.find(x => x.id === id) || os[0], e = Object.assign({}, c, {opt: o.label, optId: o.id});
+    if (o.zero) Object.assign(e, {pct: 0, t2: 0, t3: 0, flat: 0, min: 0});
+    else if (o.id === "custom") { const v = num((S.fc || {})[c.k]); if (c.k === "grailzee") Object.assign(e, {pct: 0, flat: v, opt: "Custom: " + m0(v)}); else Object.assign(e, {pct: v, t2: 0, t3: 0, flat: 0, opt: "Custom: " + v + "%"}); }
+    else { if (o.pct != null) Object.assign(e, {pct: o.pct, t2: 0, t3: 0}); if (o.flat != null) e.flat = o.flat; }
+    return e;
+  }
+
   // ---------- state ----------
   const SAVED = LS("gfcalc") || {};
-  const S = Object.assign({mode: "sell", price: "", want: "", shipC: "", shipM: "75", misc: "", paid: "", tax: "", ad: "", stock: ""}, SAVED);
+  const S = Object.assign({mode: "sell", price: "", want: "", shipC: "", shipM: "75", misc: "", paid: "", tax: "", ad: "", stock: "", hero: "best", fo: {}, fc: {}}, SAVED);
+  S.fo = S.fo || {}; S.fc = S.fc || {}; S.hero = S.hero || "best";
   const W = (opts.watches || []).filter(w => w && w.stock && w.status !== "Sold" && !/return|refund/i.test(w.status || ""));
 
   function fee(c, P, ship, taxPct, adPct) {
@@ -180,40 +216,48 @@ window.GFCalc = function (root, opts) {
         (S.mode === "sell" ? "Every channel is compared side by side, best first." : "You'll see the price to list at on each channel.") + "</div>";
       return;
     }
-    const rows = channels().map(c => {
+    const rows = channels().map(eff).map(c => {
       const P = S.mode === "sell" ? price : priceFor(c, want), ship = num(S.shipC), f = fee(c, P, ship, num(S.tax), num(S.ad)), net = S.mode === "sell" ? P + ship - f - costs : Math.floor(P + ship - f - costs);
       return {c: c, P: P, fee: f, net: net, profit: paid > 0 ? net - paid : null, fpct: P + ship > 0 ? f / (P + ship) * 100 : 0};
     });
     if (S.mode === "sell") rows.sort((a, b) => b.net - a.net); else rows.sort((a, b) => a.P - b.P);
     const best = rows[0], maxV = Math.max.apply(null, rows.map(r => S.mode === "sell" ? r.net : r.P).concat([1]));
 
-    // hero: the best channel, with a split of where the money goes
-    const gross = best.P + num(S.shipC);
+    // hero: the platform you picked (or the best one), with a split of where the money goes
+    const sel = S.hero !== "best" && rows.find(r => r.c.k === S.hero) || best;
+    const gross = sel.P + num(S.shipC);
     const segs = paid > 0
-      ? [["What you paid", Math.min(paid, gross), "#8FA6C1"], ["Fees", best.fee, "#E8A33D"], ["Shipping and other", costs, "#C4CDD6"], [best.profit >= 0 ? "Profit" : "Loss", Math.abs(best.profit), best.profit >= 0 ? "#4CC283" : "#E5484D"]]
-      : [["Fees", best.fee, "#E8A33D"], ["Shipping and other", costs, "#C4CDD6"], ["You keep", Math.max(0, best.net), "#4CC283"]];
+      ? [["What you paid", Math.min(paid, gross), "#8FA6C1"], ["Fees", sel.fee, "#E8A33D"], ["Shipping and other", costs, "#C4CDD6"], [sel.profit >= 0 ? "Profit" : "Loss", Math.abs(sel.profit), sel.profit >= 0 ? "#4CC283" : "#E5484D"]]
+      : [["Fees", sel.fee, "#E8A33D"], ["Shipping and other", costs, "#C4CDD6"], ["You keep", Math.max(0, sel.net), "#4CC283"]];
     const tot = segs.reduce((s, x) => s + x[1], 0) || 1;
-    let h = '<div class="gfc-hero"><div class="lab">' + (S.mode === "sell" ? "Best channel" : "Lowest price that gets you there") + '</div><div class="ch">' + esc(best.c.name) + "</div><div class=\"row\">";
-    if (S.mode === "want") h += '<div><div class="k">List at</div><div class="v">' + m0(best.P) + "</div></div>";
-    h += '<div><div class="k">You keep</div><div class="v' + (S.mode === "want" ? " sm" : "") + (best.net < 0 ? " neg" : "") + '">' + m0(best.net) + "</div></div>";
-    if (best.profit !== null) h += '<div><div class="k">Profit</div><div class="v sm ' + (best.profit < 0 ? "neg" : "pos") + '">' + m0(best.profit) + '</div></div><div><div class="k">Return on cost</div><div class="v sm">' + (best.profit / paid * 100).toFixed(1) + "%</div></div>";
-    h += '<div><div class="k">Fees</div><div class="v sm">' + m0(best.fee) + "</div></div></div>";
+    const sopts = feeOpts(sel.c);
+    let h = '<div class="gfc-hero"><div class="gfc-pick"><label><span>Platform</span><select data-h="1"><option value="best"' + (S.hero === "best" ? " selected" : "") + '>Best: ' + esc(best.c.name) + "</option>" +
+      rows.map(r => '<option value="' + r.c.k + '"' + (S.hero === r.c.k ? " selected" : "") + ">" + esc(r.c.name) + "</option>").join("") + "</select></label>" +
+      (sopts.length ? '<label><span>Fee type</span><select data-fo="' + sel.c.k + '">' + sopts.map(o => '<option value="' + o.id + '"' + (o.id === sel.c.optId ? " selected" : "") + ">" + esc(o.label) + "</option>").join("") + "</select></label>" : "") +
+      (sel.c.optId === "custom" ? '<label class="cu"><span>' + (sel.c.k === "grailzee" ? "Flat fee $" : "Fee %") + '</span><input data-fc="' + sel.c.k + '" inputmode="decimal" value="' + esc(S.fc[sel.c.k] || "") + '" placeholder="0"></label>' : "") + "</div>";
+    h += '<div class="lab">' + (sel === best ? (S.mode === "sell" ? "Best channel" : "Lowest price that gets you there") : "Your pick") + (sel !== best ? ' <span class="vsb">' + (S.mode === "sell" ? m0(sel.net - best.net) + " vs best" : "+" + m0(sel.P - best.P) + " vs best") + "</span>" : "") + '</div><div class="ch">' + esc(sel.c.name) + (sel.c.opt ? ' <span class="op">' + esc(sel.c.opt) + "</span>" : "") + '</div><div class="row">';
+    if (S.mode === "want") h += '<div><div class="k">List at</div><div class="v">' + m0(sel.P) + "</div></div>";
+    h += '<div><div class="k">You keep</div><div class="v' + (S.mode === "want" ? " sm" : "") + (sel.net < 0 ? " neg" : "") + '">' + m0(sel.net) + "</div></div>";
+    if (sel.profit !== null) h += '<div><div class="k">Profit</div><div class="v sm ' + (sel.profit < 0 ? "neg" : "pos") + '">' + m0(sel.profit) + '</div></div>' +
+      '<div><div class="k">Profit % of sale</div><div class="v sm' + (sel.profit < 0 ? " neg" : "") + '">' + (gross > 0 ? (sel.profit / gross * 100).toFixed(1) : "0.0") + '%</div></div>' +
+      '<div><div class="k">Return on cost</div><div class="v sm' + (sel.profit < 0 ? " neg" : "") + '">' + (sel.profit / paid * 100).toFixed(1) + "%</div></div>";
+    h += '<div><div class="k">Fees</div><div class="v sm">' + m0(sel.fee) + ' <small>' + sel.fpct.toFixed(1) + "%</small></div></div></div>";
     h += '<div class="gfc-bar">' + segs.filter(x => x[1] > 0).map(x => '<i style="width:' + (x[1] / tot * 100).toFixed(2) + "%;background:" + x[2] + '" title="' + esc(x[0]) + '"></i>').join("") + "</div>";
     h += '<div class="gfc-leg">' + segs.filter(x => x[1] > 0).map(x => '<span><b style="background:' + x[2] + '"></b>' + esc(x[0]) + " " + m0(x[1]) + "</span>").join("") + "</div></div>";
 
     // comparison table (desktop) and cards (phone)
-    h += '<div class="gfc-h3">' + (S.mode === "sell" ? "Every channel at " + m0(price) : "Price to list at to keep " + m0(want)) + "</div>";
+    h += '<div class="gfc-h3">' + (S.mode === "sell" ? "Every channel at " + m0(price) : "Price to list at to keep " + m0(want)) + ' <span style="text-transform:none;letter-spacing:0;font-weight:500;color:#667484">\u00b7 tap one to show it up top</span></div>';
     const vs = r => r === best ? "" : S.mode === "sell" ? m0(r.net - best.net) + " vs best" : "+" + m0(r.P - best.P) + " vs best";
     h += '<table class="gfc-tbl"><tr><th>Channel</th>' + (S.mode === "want" ? "<th>List at</th>" : "") + "<th>Fees</th><th>Fee %</th><th>You keep</th>" + (paid > 0 ? "<th>Profit</th>" : "") + "</tr>" +
-      rows.map((r, i) => '<tr class="' + (i ? "" : "best") + '"><td><span class="nm">' + esc(r.c.name) + "</span>" + (i ? "" : '<span class="tag">Best</span>') + '<span class="nt">' + esc(r.c.note) + '</span><span class="meter"><i style="width:' + Math.max(2, (S.mode === "sell" ? r.net / maxV : best.P / r.P) * 100).toFixed(1) + '%"></i></span></td>' +
+      rows.map((r, i) => '<tr data-pick="' + r.c.k + '" class="' + (i ? "" : "best") + (r === sel ? " sel" : "") + '"><td><span class="nm">' + esc(r.c.name) + "</span>" + (i ? "" : '<span class="tag">Best</span>') + '<span class="nt">' + (r.c.opt ? "<b>" + esc(r.c.opt) + ".</b> " : "") + esc(r.c.note) + '</span><span class="meter"><i style="width:' + Math.max(2, (S.mode === "sell" ? r.net / maxV : best.P / r.P) * 100).toFixed(1) + '%"></i></span></td>' +
         (S.mode === "want" ? '<td class="keep">' + m0(r.P) + '<br><span class="diff">' + vs(r) + "</span></td>" : "") +
         "<td>" + m2(r.fee) + "</td><td>" + r.fpct.toFixed(1) + '%</td><td><span class="keep' + (r.net < 0 ? " neg" : "") + '">' + m0(r.net) + "</span>" + (S.mode === "sell" ? '<br><span class="diff">' + vs(r) + "</span>" : "") + "</td>" +
         (paid > 0 ? '<td class="' + (r.profit < 0 ? "neg" : "pos") + '" style="font-weight:700">' + m0(r.profit) + "</td>" : "") + "</tr>").join("") + "</table>";
-    h += '<div class="gfc-cards">' + rows.map((r, i) => '<div class="gfc-card' + (i ? "" : " best") + '"><div class="t"><span class="nm">' + esc(r.c.name) + (i ? "" : ' <span class="tag" style="font-size:10.5px;background:#0A2148;color:#fff;border-radius:999px;padding:2px 7px">Best</span>') + "</span>" +
+    h += '<div class="gfc-cards">' + rows.map((r, i) => '<div data-pick="' + r.c.k + '" class="gfc-card' + (i ? "" : " best") + (r === sel ? " sel" : "") + '"><div class="t"><span class="nm">' + esc(r.c.name) + (i ? "" : ' <span class="tag" style="font-size:10.5px;background:#0A2148;color:#fff;border-radius:999px;padding:2px 7px">Best</span>') + "</span>" +
       '<span class="keep' + (r.net < 0 ? " neg" : "") + '">' + (S.mode === "want" ? m0(r.P) : m0(r.net)) + "</span></div>" +
       '<div class="meta">' + (S.mode === "want" ? "<span>List at \u00b7 keep " + m0(r.net) + "</span>" : "<span>You keep</span>") + "<span>Fees " + m0(r.fee) + " (" + r.fpct.toFixed(1) + "%)</span>" +
       (r.profit !== null ? '<span class="' + (r.profit < 0 ? "neg" : "pos") + '">Profit ' + m0(r.profit) + "</span>" : "") + (i ? "<span>" + vs(r) + "</span>" : "") + "</div>" +
-      '<div class="meta"><span>' + esc(r.c.note) + "</span></div></div>").join("") + "</div>";
+      '<div class="meta"><span>' + (r.c.opt ? "<b>" + esc(r.c.opt) + ".</b> " : "") + esc(r.c.note) + "</span></div></div>").join("") + "</div>";
     o.innerHTML = h;
   }
 
@@ -247,6 +291,20 @@ window.GFCalc = function (root, opts) {
   if (ws && S.stock) pick(S.stock, false);
   q("#gfc_clear").onclick = () => { ["price", "want", "shipC", "misc", "paid", "tax", "ad", "stock"].forEach(k => S[k] = ""); S.shipM = "75";
     root.querySelectorAll("input[data-k]").forEach(e => e.value = comma(S[e.dataset.k])); if (ws) ws.value = ""; wi(""); draw(); };
+
+  const out = q("#gfc_out");
+  out.addEventListener("change", e => {
+    const el = e.target;
+    if (el.dataset.h) S.hero = el.value;
+    else if (el.dataset.fo) S.fo[el.dataset.fo] = el.value;
+    else if (el.dataset.fc) S.fc[el.dataset.fc] = el.value.replace(/[^0-9.]/g, "");
+    else return;
+    draw();
+  });
+  out.addEventListener("click", e => {
+    const r = e.target.closest("[data-pick]"); if (!r || e.target.closest("select,input")) return;
+    S.hero = r.dataset.pick; draw(); const hb = q(".gfc-hero"); if (hb && hb.getBoundingClientRect().top < 0) hb.scrollIntoView({behavior: "smooth", block: "start"});
+  });
 
   drawRates(); draw();
   if (opts.rates) Promise.resolve().then(opts.rates).then(d => {

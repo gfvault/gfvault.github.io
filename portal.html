@@ -317,7 +317,7 @@ function render(){if(!D)return;const v=$('#view');heading();CURW=null;
  if(VIEW==='dash')return dash();
  if(VIEW==='ana')return ana();
  if(VIEW==='set')return setView();
- if(VIEW==='calc'){v.innerHTML='<div id="netcalc" class="sheetbox"></div>';const go=()=>window.GFCalc($('#netcalc'),{watches:(D&&D.watches)||[],rates:()=>call('settingsData'),watchInfo:s=>call('calcWatch',s)});if(window.GFCalc)return go();const sc=document.createElement('script');sc.src='https://gfvaultco.com/calc.js?v=3bd47233';sc.onload=go;document.head.appendChild(sc);return}
+ if(VIEW==='calc'){v.innerHTML='<div id="netcalc" class="sheetbox"></div>';const go=()=>window.GFCalc($('#netcalc'),{watches:(D&&D.watches)||[],rates:()=>call('settingsData'),watchInfo:s=>call('calcWatch',s)});if(window.GFCalc)return go();const sc=document.createElement('script');sc.src='https://gfvaultco.com/calc.js?v=d4260e68';sc.onload=go;document.head.appendChild(sc);return}
  if(VIEW==='books')return books();
  if(VIEW==='leads')return leadsView();
  if(VIEW==='rev')return revView();
