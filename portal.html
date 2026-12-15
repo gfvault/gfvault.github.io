@@ -128,6 +128,7 @@ textarea{min-height:110px;line-height:1.5;resize:vertical}textarea[name=descript
 .mfl .ln b{white-space:nowrap;color:var(--navy);font-variant-numeric:tabular-nums}.mfl .ln.tot{border-top:2px solid var(--navy);margin-top:2px}.mfl .ln.tot span{color:var(--navy);font-weight:700}.mfl .ln.tot b{font-size:17px}.mfl .ln.pos b{color:#1D7A46}.mfl .ln.neg b{color:#B3261E}
 .mfr{margin:8px 0 0;font-size:12.5px;color:var(--slate)}
 @media(max-width:900px){.mfg{grid-template-columns:minmax(0,1fr)}.mf{padding:14px}}
+.yrr{background:#F6F8FB;border-radius:12px;padding:12px 14px}.yrr[hidden]{display:none}.yrrh{font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:6px}.yrrh span{display:block;font-weight:500;color:var(--slate);margin-top:2px}
 .g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;margin-top:18px;align-items:start}.g12>section{margin:0!important;min-width:0}.c12{grid-column:span 12}.c8{grid-column:span 8}.c6{grid-column:span 6}.c4{grid-column:span 4}@media(max-width:1100px){.c8,.c6,.c4{grid-column:span 12}}
 .g12 h3{margin:0 0 4px;font-size:17px}.g12 .sub{margin:0 0 14px;font-size:13px;color:var(--slate)}.cardx{background:#fff;border-radius:16px;padding:20px 22px;box-shadow:0 1px 2px rgba(10,33,72,.06)}.scrolly{max-height:430px;overflow-y:auto}
 .hbx{display:flex;flex-direction:column;gap:2px}.hbr{display:grid;grid-template-columns:minmax(80px,170px) 1fr minmax(70px,auto);gap:12px;align-items:center;padding:6px 0}.hbr .hl{font-size:14px;color:var(--gun);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hbr .ht{height:12px;background:var(--ice);border-radius:6px;overflow:hidden}.hbr .ht i{display:block;height:100%;border-radius:6px}.hbr b{text-align:right;font-size:14px;color:var(--navy)}.hbr small{grid-column:2/4;margin-top:-4px;font-size:12px;color:var(--slate)}
@@ -389,6 +390,15 @@ function render(){if(!D)return;const v=$('#view');heading();CURW=null;
  $('#q').oninput=e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#list .card').forEach(c=>c.style.display=c.textContent.toLowerCase().includes(q)?'':'none')};
  v.querySelectorAll('.card').forEach(c=>c.onclick=()=>form(D.watches.find(w=>w.stock===c.dataset.s)));wireSite(v)}
 function sel(name,opts,val,blank){return '<select name="'+name+'"><option value="">'+esc(blank||'')+'</option>'+opts.map(o=>'<option'+(String(o)===String(val)?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>'}
+/* Open card / no card: the production years it could be from, e.g. "Open card · est. 2017–2022" or "No card · est. 2019–Present" (2026-12-14) */
+const YR_OPEN='Open card',YR_NAKED='No card (naked)';
+function yrKind(wd){wd=String(wd||'');return /^open/i.test(wd)?YR_OPEN:/^(no card|naked)/i.test(wd)?YR_NAKED:/^unknown/i.test(wd)?'Unknown':''}
+function yrRange(wd){const m=String(wd||'').match(/est[.] ([0-9]{4})(?:–([0-9]{4}|Present))?/i);return m?[m[1],m[2]||m[1]]:['','']}
+function yrText(wd){const k=yrKind(wd);if(k===YR_OPEN||k===YR_NAKED){const r=yrRange(wd);return (k===YR_OPEN?'Open card':'No card')+(r[0]?' · est. '+r[0]+(r[1]!==r[0]?'–'+r[1]:''):'')}return k||(wd?String(wd).slice(0,4):'')}
+function yrCompose(o){const k=o.year;if(k===YR_OPEN||k===YR_NAKED){let a=o.yr_from||'',b=o.yr_to||'';if(a&&b&&b!=='Present'&&+b<+a){const x=a;a=b;b=x}if(!a&&b&&b!=='Present')a=b;
+  o.watch_date=(k===YR_OPEN?'Open card':'No card')+(a?' · est. '+a+(b&&b!==a?'–'+b:''):'')}
+ else if(!o.watch_date&&k)o.watch_date=k==='Unknown'?'Unknown':k+'-01-01';
+ delete o.year;delete o.yr_from;delete o.yr_to;return o}
 function fld(name,lab,val,type){return '<label>'+lab+'</label><input name="'+name+'" type="'+(type||'text')+'" value="'+esc(val)+'"'+(type==='number'?' inputmode="decimal" step="any"':'')+'>'}
 /* Instant tabs: paint the last copy straight away, then refresh in the background (only repaint if something changed and you are not typing) */
 function swr(fn,paint,arg){const k='gfc_'+fn+(arg!==undefined?'_'+arg:''),v0=VIEW;let c=null;try{c=localStorage.getItem(k)}catch(e){}
@@ -437,7 +447,7 @@ function form(w){CURW=w&&w.row?w:null;syncUrl();const L=D.lists,isNew=!w.row,v=$
  const tabs=isNew?[['det','Watch'],['buy','Purchase'],['web','Website']]:[['ov','Overview'],['det','Watch'],['buy','Purchase'],['ph','Photos ('+w.photo_list.length+')'],['web','Website']].concat(canSell?[['sale',w.status==='Sold'?'Sale':'Sell it']]:[]);
  let cur=isNew?'det':WTAB;if(!tabs.some(t=>t[0]===cur))cur=tabs[0][0];
  const P=(id,html)=>'<div class="wpane" data-p="'+id+'"'+(id===cur?'':' hidden')+'>'+html+'</div>',F=(h,wide)=>'<div'+(wide?' class="wide"':'')+'>'+h+'</div>';
- const yr=/^open/i.test(w.watch_date)?'Open card':/^unknown/i.test(w.watch_date)?'Unknown':(w.watch_date?String(w.watch_date).slice(0,4):'');
+ const yk=yrKind(w.watch_date),yr=yrText(w.watch_date),yrSel=yk||(w.watch_date?String(w.watch_date).slice(0,4):''),yrR=yrRange(w.watch_date),rng=yk===YR_OPEN||yk===YR_NAKED;
  const ci=(DASH&&DASH.inv||[]).find(x=>x.stock===w.stock)||{};
  const facts=isNew?[]:[['Stock #',w.stock],['Reference',w.ref],['Serial',w.serial||'Not entered'],['Year',yr||'Not entered'],['Dial',w.dial||'Not entered'],['Condition',w.condition||'Not entered'],['Box and papers',w.set||'Not entered'],['Cost',money(w.cost)],['Days in stock',w.days],['Bought on',w.bought_on||'Not entered'],['Website price',w.web_price?money(w.web_price):'Inquire']]
   .concat(w.status==='Sold'?[['Sold',w.sold],['Sale',money(w.sale)],['Profit',w.profit===''?'Payout pending (not counted yet)':money(w.profit)]]:[]).concat(ci.grailzee?[['Grailzee',ci.grailzee],['Chrono24',ci.chrono24],['eBay',ci.ebay]]:[]);
@@ -445,7 +455,8 @@ function form(w){CURW=w&&w.row?w:null;syncUrl();const L=D.lists,isNew=!w.row,v=$
   (w.next?'<div class="ovnext"><b>Next step:</b> '+esc(w.next)+'</div>':'<div style="height:14px"></div>')+
   '<div class="ovacts"><button type="button" class="btn" id="ovbot">Ask Vault Bot for a price check</button><a class="btn ghost" target="_blank" rel="noopener" href="'+askClaude('GF Vault deal analysis: price check on a watch in my inventory. '+[w.brand,w.model,w.ref,yr,w.dial&&w.dial+' dial',w.condition,w.set].filter(Boolean).join(', ')+'. My cost '+money(w.cost)+'. Where should I list it and what is my bottom dollar?')+'">Price check in Claude ↗</a>'+siteTick(w)+'</div></div></div>';
  const det='<div class="fgrid">'+F('<label>Brand</label><input name="brand" list="bl" value="'+esc(w.brand)+'" placeholder="Pick or type a new brand" autocomplete="off"><datalist id="bl">'+L.brands.map(b=>'<option value="'+esc(b)+'">').join('')+'</datalist>')+F(fld('model','Model',w.model))+F(fld('ref','Reference',w.ref))+F(fld('serial','Serial',w.serial))+
-  F('<label>Year (card / papers)</label>'+sel('year',['Unknown','Open card'].concat(years),yr,'Not entered'))+F(fld('watch_date','Exact card date (optional)',w.watch_date,'date'))+F(fld('dial','Dial',w.dial))+F('<label>Condition</label>'+sel('condition',L.conditions,w.condition))+F('<label>Box &amp; papers (contents)</label>'+sel('set',L.sets,w.set))+'</div>';
+  F('<label>Year (card / papers)</label>'+sel('year',['Unknown',YR_OPEN,YR_NAKED].concat(years),yrSel,'Not entered'))+F(fld('watch_date','Exact card date (optional)',rng||yk?'':w.watch_date,'date'))+
+  '<div class="wide yrr"'+(rng?'':' hidden')+'><div class="yrrh">Production years <span>Pick the years this watch could be from. Same year in both = that year.</span></div><div class="g2"><div><label>Made from</label>'+sel('yr_from',years.slice().reverse(),yrR[0],'Pick a year')+'</div><div><label>Made to</label>'+sel('yr_to',['Present'].concat(years),yrR[1],'Pick a year')+'</div></div></div>'+F(fld('dial','Dial',w.dial))+F('<label>Condition</label>'+sel('condition',L.conditions,w.condition))+F('<label>Box &amp; papers (contents)</label>'+sel('set',L.sets,w.set))+'</div>';
  const buy='<div class="fgrid"><div class="wsec">Cost</div>'+F(fld('buy_price','Buy price',w.buy_price,'number'))+F(fld('ship_in','Ship in',w.ship_in,'number'))+F(fld('service','Service / other cost',w.service,'number'))+
   '<div class="wsec">Dates</div>'+F(fld('buy_date','Buy date',w.buy_date||today,'date'))+F(fld('delivered','Delivered (blank = in transit)',w.delivered,'date'))+(isNew?'':F(fld('return_date','Return started (blank = none)',w.return_date,'date'))+F(fld('refund_date','Refund received',w.refund_date,'date')))+
   '<div class="wsec">Where from</div>'+F('<label>Bought on</label>'+sel('bought_on',L.platforms,w.bought_on))+F('<label>Paid with</label>'+sel('paid_with',L.payments,w.paid_with))+F(fld('seller','Seller',w.seller))+F(fld('seller_contact','Seller contact (phone / email)',w.seller_contact))+
@@ -462,12 +473,13 @@ function form(w){CURW=w&&w.row?w:null;syncUrl();const L=D.lists,isNew=!w.row,v=$
  $('#back').onclick=()=>{WTAB='ov';VIEW=isNew?'inv':VIEW;render()};
  if($('#ovbot'))$('#ovbot').onclick=()=>{askOpen();askSend('Price check my '+wtxt(w)+'. Give the dealer exit, bottom dollar retail, where to list it and whether to drop the price.')};
  wireSite(v);
+ {const ys=$('#f').year,box=$('#f').querySelector('.yrr'),wd=$('#f').watch_date;if(ys&&box)ys.addEventListener('change',()=>{const r=ys.value===YR_OPEN||ys.value===YR_NAKED;box.hidden=!r;if(r||ys.value==='Unknown')wd.value=''})}
  $('#f').onsubmit=e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target));
-  if(!o.watch_date&&o.year)o.watch_date=(o.year==='Open card'||o.year==='Unknown')?o.year:o.year+'-01-01';delete o.year;
+  yrCompose(o);
   if(!o.brand||!o.model){toast('Brand and model are required');v.querySelector('.wtabs button[data-p=det]').click();return}
   e.target.querySelector('.wsave button').disabled=true;
   call('saveWatch',o).then(r=>{toast('Saved '+r.stock);if(isNew)WTAB='ph';return load().then(()=>form(D.watches.find(x=>x.stock===r.stock)))}).catch(()=>e.target.querySelector('.wsave button').disabled=false)};
- if(!isNew)autosave($('#f'),()=>{const o=Object.fromEntries(new FormData($('#f')));if(!o.watch_date&&o.year)o.watch_date=(o.year==='Open card'||o.year==='Unknown')?o.year:o.year+'-01-01';delete o.year;return(!o.brand||!o.model)?null:o},o=>call('saveWatch',o),silentReload);
+ if(!isNew)autosave($('#f'),()=>{const o=yrCompose(Object.fromEntries(new FormData($('#f'))));return(!o.brand||!o.model)?null:o},o=>call('saveWatch',o),silentReload);
  if(!isNew)wirePhotos(w);if(!isNew&&w.status==='In Stock')wireSale(w);if(!isNew&&w.status==='Sold')wireSaleInfo(w);v.scrollIntoView()}
 function photoBox(w){return '<p class="muted" style="margin-top:0">Photo 1 is the main picture (front of the watch). Photo 2 shows when someone hovers over it on the site (angled side). Press and hold a photo, then drag it to a new spot to reorder.</p><div class="photos">'+(w.photo_list.length?w.photo_list.map((p,i,a)=>'<div class="pt" data-p="'+esc(p)+'"><img draggable="false" loading="lazy" decoding="async" src="'+esc(tw(p,600))+'"><i class="n">'+(i?i+1:'Main')+'</i><button class="x" data-p="'+esc(p)+'">×</button>'+'</div>').join(''):'<p class="muted">No photos yet. The website shows "Image coming soon".</p>')+
  '</div><input type="file" id="files" accept="image/*" multiple style="margin-top:10px"><p class="muted" id="up"></p>'}
