@@ -1,6 +1,14 @@
 <!DOCTYPE html><html><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><base target="_top"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" href="https://gfvaultco.com/assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:400;src:url(https://gfvaultco.com/assets/fonts/inter-400.woff2) format('woff2')}@font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:500;src:url(https://gfvaultco.com/assets/fonts/inter-500.woff2) format('woff2')}@font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:600;src:url(https://gfvaultco.com/assets/fonts/inter-600.woff2) format('woff2')}@font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:700;src:url(https://gfvaultco.com/assets/fonts/inter-700.woff2) format('woff2')}@font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:800;src:url(https://gfvaultco.com/assets/fonts/inter-800.woff2) format('woff2')}</style>
 <style>
+.fcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;margin-bottom:12px}.fcrumb button{background:none;border:0;color:var(--atl);font-weight:600;padding:2px 0;cursor:pointer;font-size:14px}.fcrumb span{color:var(--silver)}.fcrumb b{color:var(--navy)}
+.fbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,max-content));gap:8px;margin-bottom:12px}.fbar .btn{margin:0;width:auto;min-height:44px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;text-decoration:none;cursor:pointer}.fnew{display:flex;gap:8px;margin-bottom:12px}.fnew input{flex:1;min-width:0}.fprog{background:var(--ice);color:var(--navy);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.flist{border:1px solid var(--ice);border-radius:12px;overflow:hidden;background:#fff}.frow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-bottom:1px solid var(--ice);background:#fff;text-align:left;font:inherit;color:var(--gun)}.frow:last-child{border-bottom:0}
+.frow>i{flex:0 0 42px;height:42px;border-radius:9px;background:var(--navy);color:#fff;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;display:flex;align-items:center;justify-content:center}.fdir>i{background:var(--ice);color:var(--navy)}
+.frow>a,.frow>span:not(.facts2){flex:1;min-width:0;color:inherit;text-decoration:none}.frow b{display:block;color:var(--navy);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frow small{display:block;color:var(--slate);font-size:12px;margin-top:2px}
+.fdir{cursor:pointer}.fdir:hover,.frow:hover{background:#F8FAFC}.fdir em{font-style:normal;font-size:22px;color:var(--silver)}.facts2{display:flex;gap:6px;flex:0 0 auto}.fx{border:1px solid var(--silver);background:#fff;color:var(--navy);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer}
+.fren{flex:1;display:flex;gap:6px;min-width:0}.fren input{flex:1;min-width:0}.fdrag{outline:2px dashed var(--atl);outline-offset:4px}.fempty{padding:18px 4px}.fnew[hidden],.facts2[hidden],.fprog[hidden]{display:none!important}
+@media(max-width:600px){.fbar{grid-template-columns:1fr 1fr}.fbar .btn{padding:0 10px;font-size:14px}.flist{margin-bottom:64px}.frow{padding:11px 10px;gap:10px}.frow>i{flex-basis:36px;height:36px}.facts2{flex-direction:column}}
 :root{--navy:#0A2148;--atl:#1A4F86;--slate:#667484;--gun:#353E4A;--silver:#C4CDD6;--ice:#EEF2F6}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,-apple-system,Arial,sans-serif;color:var(--gun);background:#f6f8fa}
 header{background:#fff;color:var(--navy);height:58px;padding:0 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:3;border-bottom:1px solid var(--ice)}
@@ -177,7 +185,7 @@ h3{font-size:18px;margin:18px 0 10px}
 header{padding:16px 14px 0}header h1{font-size:22px}main{padding:12px 14px 40px}}
 </style></head><body><div id="bar"></div>
 <div class="shell"><aside class="side"><a class="logo" href="https://gfvaultco.com" target="_blank" rel="noopener"><img class="face" src="https://gfvaultco.com/assets/email-face.png" alt="GF Vault"><span class="wm"><img src="https://gfvaultco.com/assets/email-wordmark-white.png" alt="GF Vault"><span>Command Center</span></span></a>
-<div class="tabs"><button data-v="dash" class="on">Dashboard</button><button data-v="ana">Analytics</button><button data-v="inv">Inventory</button><button data-v="add">+ Add watch</button><button data-v="sold">Sold</button><button data-v="pay">Payouts</button><button data-v="books">Books &amp; taxes</button><button data-v="src">Sourcing</button><button data-v="leads">Leads</button><button data-v="rev">Reviews</button><button data-v="calc">Net calculator</button><button data-v="set">Settings</button></div>
+<div class="tabs"><button data-v="dash" class="on">Dashboard</button><button data-v="ana">Analytics</button><button data-v="inv">Inventory</button><button data-v="add">+ Add watch</button><button data-v="sold">Sold</button><button data-v="pay">Payouts</button><button data-v="books">Books &amp; taxes</button><button data-v="src">Sourcing</button><button data-v="leads">Leads</button><button data-v="rev">Reviews</button><button data-v="files">Files</button><button data-v="calc">Net calculator</button><button data-v="set">Settings</button></div>
 <div class="sync">Runs on your Google Sheet, backed up nightly.<br><a href="https://gfvaultco.com/" target="_blank" rel="noopener">Open the public site ↗</a></div></aside>
 <div class="mainc"><header><div class="hd"><small id="pdate"></small><h1 id="ptitle">Dashboard</h1></div><div class="acts"><span id="live" class="live">Connecting…</span><small id="who"></small><button id="out" class="btn ghost" style="width:auto;margin:0">Sign out</button></div></header>
 <main id="view"><p class="muted">Loading…</p></main></div></div><button id="askfab" type="button" aria-label="Open Vault Bot" aria-expanded="false"><span class="lbl">Vault Bot</span><svg class="c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -199,7 +207,7 @@ const READS={portalData:1,booksData:1,dashboard:1,taxData:1,payoutsData:1,leadsD
 const EDGE=location.hostname==='gfvaultco.com'||location.hostname==='www.gfvaultco.com'?'/papi':'';
 function post(fn,a,ms){const b=JSON.stringify({fn:fn,args:a}),direct=()=>fetch(API,{method:'POST',body:b,signal:AbortSignal.timeout(ms)}).then(r=>r.json());
  return EDGE?fetch(EDGE,{method:'POST',body:b,headers:{'content-type':'application/json'},signal:AbortSignal.timeout(ms)}).then(r=>r.ok?r.json():Promise.reject()).catch(direct):direct()}
-function send(fn,a){if(!READS[fn])return post(fn,a,fn==='uploadPhoto'?180000:60000);
+function send(fn,a){if(!READS[fn])return post(fn,a,fn==='uploadPhoto'||fn==='filesUpload'?180000:60000);
  return new Promise((ok,no)=>{let n=0,fails=0,done=false;const go=()=>{if(done||n>=3)return;n++;post(fn,a,45000).then(j=>{if(!done){done=true;ok(j)}},()=>{fails++;if(!done&&fails>=3){done=true;no(new Error('x'))}})};go();setTimeout(go,2500);setTimeout(go,6000)})}
 function call(fn,...a){const btn=LASTB&&Date.now()-LASTT<400?LASTB:null,bar=$('#bar');if(btn)btn.classList.add('busy');BUSY++;bar.className='on';
  const fin=()=>{BUSY--;if(btn)btn.classList.remove('busy');if(BUSY<=0){BUSY=0;bar.className=''}};
@@ -397,6 +405,7 @@ function render(){if(!D)return;const v=$('#view');heading();CURW=null;
  if(VIEW==='rev')return revView();
  if(VIEW==='pay')return payView();
  if(VIEW==='src')return srcView();
+ if(VIEW==='files'){v.innerHTML='<div class="sheetbox" id="fbox"></div>';return filesUI($('#fbox'),{start:FDIR})}
  if(VIEW==='add')return form({});
  const ret=w=>/return|refund/i.test(w.status||'')||(!!w.return_date&&w.status!=='Sold');
  const done=w=>ret(w)&&(!!w.refund_date||/refunded/i.test(w.status||'')),list=D.watches.filter(w=>VIEW==='sold'?w.status==='Sold':w.status!=='Sold'&&!ret(w)),rl=VIEW==='sold'?D.watches.filter(done):D.watches.filter(w=>ret(w)&&!done(w));
@@ -462,7 +471,7 @@ function isrt(a){const n=x=>Number(x)||0;return a.slice().sort(ISORT==='old'?(x,
 function form(w){CURW=w&&w.row?w:null;syncUrl();const L=D.lists,isNew=!w.row,v=$('#view'),today=new Date().toISOString().slice(0,10);
  const years=[];for(let y=new Date().getFullYear();y>=1990;y--)years.push(y);
  const canSell=!isNew&&(w.status==='In Stock'||w.status==='Sold');
- const tabs=isNew?[['det','Watch'],['buy','Purchase'],['web','Website']]:[['ov','Overview'],['det','Watch'],['buy','Purchase'],['ph','Photos ('+w.photo_list.length+')'],['web','Website']].concat(canSell?[['sale',w.status==='Sold'?'Sale':'Sell it']]:[]);
+ const tabs=isNew?[['det','Watch'],['buy','Purchase'],['web','Website']]:[['ov','Overview'],['det','Watch'],['buy','Purchase'],['ph','Photos ('+w.photo_list.length+')'],['web','Website']].concat(canSell?[['sale',w.status==='Sold'?'Sale':'Sell it']]:[]).concat([['fl','Files']]);
  let cur=isNew?'det':WTAB;if(!tabs.some(t=>t[0]===cur))cur=tabs[0][0];
  const P=(id,html)=>'<div class="wpane" data-p="'+id+'"'+(id===cur?'':' hidden')+'>'+html+'</div>',F=(h,wide)=>'<div'+(wide?' class="wide"':'')+'>'+h+'</div>';
  const yk=yrKind(w.watch_date),yr=yrText(w.watch_date),yrSel=yk||(w.watch_date?String(w.watch_date).slice(0,4):''),yrR=yrRange(w.watch_date),rng=yk===YR_OPEN||yk===YR_NAKED;
@@ -485,9 +494,10 @@ function form(w){CURW=w&&w.row?w:null;syncUrl();const L=D.lists,isNew=!w.row,v=$
  (isNew?'':P('ov',ov))+
  '<form id="f"><input type="hidden" name="row" value="'+(w.row||'')+'">'+P('det',det)+P('buy',buy)+P('web',web)+
  '<div class="wsave"'+(['det','buy','web'].indexOf(cur)<0?' hidden':'')+'><button class="btn" type="submit">'+(isNew?'Add to inventory':'Save changes')+'</button><span>'+(isNew?'Photos and selling open up once it is saved.':'Changes also save on their own as you type.')+'</span></div></form>'+
- (isNew?'':P('ph',photoBox(w))+(canSell?P('sale',w.status==='In Stock'?saleBox(w):saleInfoBox(w)):''))+'</div>';
+ (isNew?'':P('fl','<div id="wfiles"></div>')+P('ph',photoBox(w))+(canSell?P('sale',w.status==='In Stock'?saleBox(w):saleInfoBox(w)):''))+'</div>';
  v.querySelectorAll('.wtabs button').forEach(b=>b.onclick=()=>{cur=b.dataset.p;if(!isNew)WTAB=cur;v.querySelectorAll('.wtabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});
-  v.querySelectorAll('.wpane').forEach(p=>p.hidden=p.dataset.p!==cur);v.querySelector('.wsave').hidden=['det','buy','web'].indexOf(cur)<0});
+  v.querySelectorAll('.wpane').forEach(p=>p.hidden=p.dataset.p!==cur);v.querySelector('.wsave').hidden=['det','buy','web'].indexOf(cur)<0;if(cur==='fl')wfiles(w)});
+ if(cur==='fl')wfiles(w);
  $('#back').onclick=()=>{WTAB='ov';VIEW=isNew?'inv':VIEW;render()};
  if($('#ovbot'))$('#ovbot').onclick=()=>{askOpen();askSend('Price check my '+wtxt(w)+'. Give the dealer exit, bottom dollar retail, where to list it and whether to drop the price.')};
  wireSite(v);
@@ -746,6 +756,38 @@ function payView(){$('#view').innerHTML='<p class="muted">Loading…</p>';swr('p
  '<p class="muted" style="margin-top:10px">Expected = sale + shipping charged - platform fee. Enter the amount and date the money landed and tap Mark received. Older sales you already collected can be cleared the same way.</p>'+
  (d.pending.length?'<div class="pgrid">'+d.pending.map(x=>'<div class="sheetbox"><b>'+esc(x.watch)+'</b> <span class="muted">'+esc(x.stock)+'</span><br><span class="muted">'+esc(x.sold_on)+' · sold '+esc(x.sell_date)+' · waiting '+x.waiting+' days</span><div class="g2" style="align-items:end"><div><label>Amount received</label><input type="number" step="0.01" value="'+x.expected+'" data-a="'+esc(x.stock)+'"></div><div><label>Received on</label><input type="date" value="'+today+'" data-d="'+esc(x.stock)+'"></div></div><p class="muted" style="margin:2px 0 8px">Expected '+money(x.expected)+'. Change it if a different amount landed; you can edit it later under Sold.</p><button class="btn" data-m="'+esc(x.stock)+'">Mark received</button></div>').join('')+'</div>':'<div class="alert ok">Nothing waiting. Every sale has a payout date.</div>');
  v.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const s=b.dataset.m,dt=v.querySelector('[data-d="'+s+'"]').value;if(!dt){toast('Pick the date');return}b.disabled=true;call('updateSale',s,{payout:dt,payout_amount:v.querySelector('[data-a="'+s+'"]').value}).then(()=>{toast('Marked received');payView()}).catch(()=>b.disabled=false)})})}
+/* Files (2026-12-15): browse the GF Vault Files folder, make folders, upload anything (receipts, invoices, papers). Each watch has its own folder, shown on its Files tab. */
+let FDIR='';
+function fsize(n){n=Number(n)||0;return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+function ficon(m){m=String(m);return m.indexOf('pdf')>=0?'PDF':m.indexOf('image')>=0?'IMG':/sheet|excel|csv/.test(m)?'XLS':/word|document/.test(m)?'DOC':'FILE'}
+function wfiles(w){const el=$('#wfiles');if(el&&!el.dataset.on){el.dataset.on=1;filesUI(el,{stock:w.stock})}}
+function filesUI(el,o){
+ const wname=s=>{const w=D&&D.watches.find(x=>x.stock===s);return w?s+' · '+w.brand+' '+w.model:s};
+ const go=id=>{if(!el.firstChild)el.innerHTML='<p class="muted">Loading files…</p>';return call('filesList',o.stock?'':(id||''),o.stock||'').then(paint).catch(()=>{el.innerHTML='<p class="muted">Files could not load. <button type="button" class="btn ghost" id="fretry">Try again</button></p>';el.querySelector('#fretry').onclick=()=>go(id)})};
+ const read=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+ const q=s=>el.querySelector(s);
+ const paint=d=>{if(!o.stock)FDIR=d.id;const here=d.path[d.path.length-1].name,inWatches=here==='Watches',inArc=here==='Archive';
+  const crumb=o.stock?'':'<div class="fcrumb">'+d.path.map((p,i)=>{const nm=i>0&&d.path[i-1].name==='Watches'?wname(p.name):p.name;return i<d.path.length-1?'<button type="button" data-go="'+esc(p.id)+'">'+esc(nm)+'</button><span>/</span>':'<b>'+esc(nm)+'</b>'}).join('')+'</div>';
+  el.innerHTML=crumb+(o.stock?'<p class="muted" style="margin-top:0">Receipts, invoices, papers, shipping labels and anything else for this watch. Sent invoices are saved here on their own.</p>':'')+
+  '<div class="fbar">'+(inArc?'':'<label class="btn">Upload files<input type="file" multiple hidden data-fup="1"></label>')+(o.stock||inArc?'':'<button type="button" class="btn ghost" data-fnew="1">New folder</button>')+'<a class="btn ghost" target="_blank" rel="noopener" href="'+esc(d.url)+'">Open in Drive ↗</a></div>'+
+  '<div class="fnew" hidden><input placeholder="Folder name" maxlength="80"><button type="button" class="btn" data-fok="1">Create</button><button type="button" class="btn ghost" data-fx="1">Cancel</button></div><div class="fprog" hidden></div>'+
+  (d.folders.length+d.files.length?'<div class="flist">'+d.folders.map(f=>'<button type="button" class="frow fdir" data-go="'+esc(f.id)+'"><i>DIR</i><span><b>'+esc(inWatches?wname(f.name):f.name)+'</b><small>Folder</small></span><em>›</em></button>').join('')+
+   d.files.map(f=>'<div class="frow"><i>'+ficon(f.mime)+'</i><a target="_blank" rel="noopener" href="'+esc(f.url)+'"><b>'+esc(f.name)+'</b><small>'+fsize(f.size)+' · '+new Date(f.when).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</small></a><span class="facts2"><button type="button" class="fx" data-ren="'+esc(f.id)+'" data-n="'+esc(f.name)+'">Rename</button>'+(inArc?'':'<button type="button" class="fx" data-arc="'+esc(f.id)+'">Archive</button>')+'</span></div>').join('')+'</div>'
+   :'<p class="muted fempty">'+(o.stock?'No files for this watch yet.':inArc?'Nothing archived.':'This folder is empty. Upload files or drop them here.')+'</p>');
+  el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  const up=list=>{list=Array.from(list||[]);if(!list.length||inArc)return;const big=list.filter(f=>f.size>25*1048576);if(big.length){toast(big[0].name+' is over 25 MB');list=list.filter(f=>f.size<=25*1048576)}if(!list.length)return;
+   const pr=q('.fprog');let i=0;pr.hidden=false;
+   const next=()=>{if(i>=list.length){pr.hidden=true;toast(list.length===1?'Uploaded':'Uploaded '+list.length+' files');return go(d.id)}const f=list[i++];pr.textContent='Uploading '+i+' of '+list.length+': '+f.name+'…';
+    return read(f).then(u=>call('filesUpload',o.stock?'':d.id,o.stock||'',f.name,u)).then(next,()=>{pr.hidden=true;go(d.id)})};next()};
+  const fu=q('[data-fup]');if(fu)fu.onchange=()=>up(fu.files);
+  el.ondragover=e=>{e.preventDefault();el.classList.add('fdrag')};el.ondragleave=()=>el.classList.remove('fdrag');el.ondrop=e=>{e.preventDefault();el.classList.remove('fdrag');up(e.dataTransfer.files)};
+  const nb=q('[data-fnew]'),box=q('.fnew'),ni=box.querySelector('input'),ok=q('[data-fok]');
+  if(nb){nb.onclick=()=>{box.hidden=false;ni.focus()};q('[data-fx]').onclick=()=>{box.hidden=true};
+   const mk=()=>{const n=ni.value.trim();if(!n)return;ok.disabled=true;call('filesMkdir',d.id,n).then(()=>{toast('Folder created');go(d.id)}).catch(()=>ok.disabled=false)};ok.onclick=mk;ni.onkeydown=e=>{if(e.key==='Enter')mk()}}
+  el.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>{const row=b.closest('.frow'),a=row.querySelector('a'),old=b.dataset.n;a.outerHTML='<span class="fren"><input value="'+esc(old)+'" maxlength="120"><button type="button" class="btn">Save</button></span>';
+   const rb=row.querySelector('.fren'),inp=rb.querySelector('input'),sv=()=>{const n=inp.value.trim();if(!n||n===old)return go(d.id);call('filesRename',b.dataset.ren,n,false).then(()=>{toast('Renamed');go(d.id)})};rb.querySelector('button').onclick=sv;inp.onkeydown=e=>{if(e.key==='Enter')sv()};inp.focus();inp.select();row.querySelector('.facts2').hidden=true});
+  el.querySelectorAll('[data-arc]').forEach(b=>b.onclick=()=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Tap again';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Archive'}},4000);return}b.disabled=true;call('filesArchive',b.dataset.arc).then(()=>{toast('Moved to Archive');go(d.id)}).catch(()=>b.disabled=false)})};
+ return go(o.start||'')}
 function dl(name,type,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
 function taxView(){const b=$('#bk');b.innerHTML='<p class="muted">Loading…</p>';call('taxData').then(d=>{
  b.innerHTML='<div class="sheetbox"><h3>'+esc(d.title)+'</h3><p class="muted">'+esc(d.checks)+' · read from the Accountant tab, so it always matches the sheet.</p><table class="t">'+d.lines.map(r=>'<tr><td>'+esc(r[0])+' · '+esc(r[1])+(r[3]?'<br><span class="muted">'+esc(r[3])+'</span>':'')+'</td><td><b>'+esc(r[2])+'</b></td></tr>').join('')+'</table></div>'+
@@ -775,7 +817,7 @@ function ivRender(w,r){const b=$('#ivbox'),ok=!r.missing.length;
  $('#ivs').onclick=()=>{const s=$('#ivs');if(!s.dataset.ok){s.dataset.ok=1;s.textContent='Tap again to send to '+r.email;return}s.disabled=true;call('sendInvoice',w.stock).then(x=>{toast('Invoice sent to '+x.to);s.textContent='Sent ✓'}).catch(()=>{s.disabled=false;delete s.dataset.ok;s.textContent='Email PDF to '+r.email})};
  $('#ivd').onclick=()=>call('invoiceDownload',w.stock).then(x=>{const bin=atob(x.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);dl(x.name,'application/pdf',new Blob([u],{type:'application/pdf'}))})}
 /* Every tab has its own address (/portal/payouts, /portal/watch/GF26-013): back, refresh, bookmarks and new browser tabs all work like a normal site */
-const PV={dash:'',ana:'analytics',inv:'inventory',add:'add',sold:'sold',pay:'payouts',books:'books',src:'sourcing',leads:'leads',rev:'reviews',calc:'calculator',set:'settings'};
+const PV={dash:'',ana:'analytics',inv:'inventory',add:'add',sold:'sold',pay:'payouts',books:'books',src:'sourcing',leads:'leads',rev:'reviews',calc:'calculator',files:'files',set:'settings'};
 const ROUTED=location.hostname.indexOf('script.google')<0&&location.hostname.indexOf('googleusercontent')<0;
 let POPPING=false,PENDW='';
 function pathFor(){return '/portal'+(CURW&&CURW.stock&&VIEW!=='add'?'/watch/'+CURW.stock:(PV[VIEW]?'/'+PV[VIEW]:''))}
