@@ -553,7 +553,7 @@ function saleInfoBox(w){const d=w.sale_d||{};return '<h3 style="margin-top:0">Sa
  '<div class="g2"><div>'+fld('sell_date','Sell date',d.sell_date,'date')+'</div><div>'+fld('invoice','Invoice #',d.invoice)+'</div></div>'+
  moneyBox(d,w,false)+
  '<div class="g2"><div>'+fld('buyer','Buyer',d.buyer)+'</div><div>'+fld('buyer_address','Buyer address / email / phone',d.buyer_address)+'</div></div>'+
- '<label>Sale notes (private)</label><textarea name="notes" rows="2">'+esc(d.notes)+'</textarea><button class="btn" type="submit">Save sale details</button></form>'+invoiceBox(w)}
+ '<label>Sale notes (private)</label><textarea name="notes" rows="2">'+esc(d.notes)+'</textarea><button class="btn" type="submit">Save sale details</button></form>'+invoiceBox(w)+trackBox(w)}
 const n0=v=>Number(String(v==null?'':v).replace(/[^0-9.-]/g,''))||0,r2=v=>Math.round(v*100)/100,usd=v=>(v<0?'-':'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 /* Fee and payout math (2026-12-14). Same rules as the sheet: Settings A6:H20 for platform fees (tiers, flat $, and whether the fee also hits shipping),
    Settings K6:N20 for payment fees. Platform payout = sale + shipping charged - platform fee - payment fee (Grailzee bills its fee to your card, so it pays the full amount).
@@ -612,7 +612,7 @@ function wireMoney(f,w){if(!f||!f.platform_fee)return;const pf=f.platform_fee,am
  f.sold_on.addEventListener('change',()=>{mode=pdt.value&&amt.value!==''&&!/grailzee/i.test(f.sold_on.value)?'payout':'est';calc()});   /* a new platform means a new fee */
  f._money=()=>{const o=Object.fromEntries(new FormData(f));Object.keys(o).forEach(k=>o[k]=String(o[k]).trim());if(mode==='est')o.platform_fee='';if(!o.payout)delete o.payout_amount;return o};
  calc()}
-function wireSaleInfo(w){const f=$('#si');wireInvoice(w);wireMoney(f,w);autosave(f,()=>f._money(),o=>call('updateSale',w.stock,o),silentReload);f.onsubmit=e=>{e.preventDefault();const o=f._money();e.target.querySelector('button').disabled=true;
+function wireSaleInfo(w){const f=$('#si');wireInvoice(w);wireTrack(w);wireMoney(f,w);autosave(f,()=>f._money(),o=>call('updateSale',w.stock,o),silentReload);f.onsubmit=e=>{e.preventDefault();const o=f._money();e.target.querySelector('button').disabled=true;
  call('updateSale',w.stock,o).then(()=>{toast('Saved');return load()}).then(()=>form(D.watches.find(x=>x.stock===w.stock))).catch(()=>e.target.querySelector('button').disabled=false)}}
 function wireSale(w){wireMoney($('#s'),w);$('#s').onsubmit=e=>{e.preventDefault();const o=$('#s')._money();o.stock=w.stock;
  if(!o.sale_price||!o.sold_on){toast('Sale price and Sold on are required');return}
@@ -814,6 +814,18 @@ function safeRender(s){const b=$('#bk'),ok=s.ageDays!==null&&s.ageDays<=1;
  '<h3 style="margin-top:16px">Recent changes</h3>'+(s.log.length?'<table class="t">'+s.log.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>').join('')+'</table>':'<p class="muted">No changes logged yet.</p>');
  $('#bn').onclick=()=>{$('#bn').disabled=true;$('#bn').textContent='Backing up…';call('backupNow').then(r=>{toast('Backup saved');safeRender(r)}).catch(()=>{$('#bn').disabled=false;$('#bn').textContent='Back up now'})}}
 function invoiceBox(w){const d=w.sale_d||{};return '<h3 style="margin-top:18px">Invoice</h3>'+(d.invoice?'<p class="muted">Invoice # '+esc(d.invoice)+'. Every watch with the same invoice # is included.</p><div id="ivbox"><p class="muted">Loading invoice…</p></div>':'<p class="muted">Add an invoice # above and save to start the invoice.</p>')}
+function trackBox(w){return '<h3 style="margin-top:18px">Shipping and tracking</h3><div id="trkbox"><p class="muted">Loading tracking…</p></div>'}
+function wireTrack(w){call('trackingGet',w.stock).then(r=>trkRender(w,r))}
+function trkRender(w,r){const b=$('#trkbox');if(!b)return;
+ const opts=Object.keys(r.carriers).map(k=>'<option value="'+k+'"'+(k===r.carrier?' selected':'')+'>'+esc(r.carriers[k])+'</option>').join('');
+ b.innerHTML='<p class="muted">'+(r.auto?'Checked automatically every few hours. When the carrier says Delivered (not ready for pickup), a thank-you and review request is emailed to the buyer.':'Automatic checking is not switched on yet. Save the number, then tap Mark delivered when it arrives.')+'</p>'+
+ '<div class="g2"><div><label>Carrier</label><select name="trk_c">'+opts+'</select></div><div><label>Tracking number</label><input name="trk_n" value="'+esc(r.number)+'" autocapitalize="characters" autocomplete="off"></div></div>'+
+ '<label style="display:flex;gap:8px;align-items:flex-start;margin:10px 0"><input type="checkbox" name="trk_t" style="width:auto;margin-top:3px"'+(r.thanks==='Yes'?' checked':'')+'><span>Email the buyer a thank-you and review request when it is delivered. Leave unchecked for older sales you are only saving the number for.</span></label>'+
+ '<button class="btn" id="trksave" type="button">Save tracking</button>'+
+ (r.number||r.delivered?'<div class="alert" style="margin-top:12px"><b>'+esc(r.status||'Saved')+'</b>'+(r.updated?' · checked '+esc(r.updated):'')+(r.delivered?'<br>Delivered '+esc(r.delivered):'')+(r.thanked?'<br>Thank-you sent: '+esc(r.thanked):'')+(r.note?'<br><span class="muted">'+esc(r.note)+'</span>':'')+(r.link?'<br><a href="'+esc(r.link)+'" target="_blank" rel="noopener">Open tracking page</a>':'')+'</div>':'')+
+ (r.delivered?'':'<button class="btn" id="trkdone" type="button" style="margin-top:10px">Mark delivered</button>');
+ $('#trksave').onclick=()=>{const s=$('#trksave');s.disabled=true;call('trackingSave',w.stock,b.querySelector('[name=trk_c]').value,b.querySelector('[name=trk_n]').value,b.querySelector('[name=trk_t]').checked).then(x=>{toast('Tracking saved');trkRender(w,x)}).catch(()=>s.disabled=false)};
+ const d=$('#trkdone');if(d)d.onclick=()=>{if(!d.dataset.ok){d.dataset.ok=1;d.textContent='Tap again to email the buyer a thank-you';return}d.disabled=true;call('trackingDelivered',w.stock).then(x=>{toast(x.sent?'Thank-you emailed':'Marked delivered');trkRender(w,x)}).catch(()=>{d.disabled=false;delete d.dataset.ok;d.textContent='Mark delivered'})}}
 function wireInvoice(w){if(!(w.sale_d&&w.sale_d.invoice))return;call('invoicePreview',w.stock).then(r=>ivRender(w,r))}
 function ivRender(w,r){const b=$('#ivbox'),ok=!r.missing.length;
  b.innerHTML='<div class="sheetbox"><b>Buyer and tax details</b><p class="muted">Saved to the sale, and used on the invoice.</p>'+fld('iv_name','Buyer name',r.buyer)+
