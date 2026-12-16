@@ -101,7 +101,7 @@ window.GFCalc = function (root, opts) {
       {name: "Facebook Checkout (shipped)", fee: "10%", flat: "0", ship: "Yes"},
       {name: "Dealer Direct", fee: "0%", flat: "0", ship: "No"}
     ],
-    pay: [{name: "PayPal G&S \u2013 I pay the fee", fee: "2.99%", fixed: "0.49"}]
+    pay: [{name: "PayPal G&S \u2013 seller covers fee", fee: "2.99%", fixed: "0.49"}]
   };
   let RATES = LS("gfcalc_rates") || FALLBACK, SRC = LS("gfcalc_rates") ? "saved" : "built-in";
   const MINS = {bezel: 225};   // minimum commission Bezel charges (Settings notes)
@@ -124,7 +124,7 @@ window.GFCalc = function (root, opts) {
       out.push({k: k, name: p.name.replace(/ \(shipped\)/, ", shipped"), pct: num(p.fee), t2: num(p.t2), t3: num(p.t3), e1: num(p.e1) || 1e12, e2: num(p.e2) || 1e12,
         flat: num(p.flat), onShip: /^y/i.test(p.ship || ""), min: MINS[k] || 0, note: NOTES[k]});
     });
-    const pp = (RATES.pay || []).find(x => /paypal/i.test(x.name) && /i pay/i.test(x.name));
+    const pp = (RATES.pay || []).find(x => /paypal/i.test(x.name) && /i pay|seller covers/i.test(x.name));
     if (pp) out.push({k: "paypal", name: "PayPal G&S (you pay fee)", pct: num(pp.fee), flat: num(pp.fixed), onShip: true, payFee: true, note: NOTES.paypal});
     out.push({k: "direct", name: "Direct: wire / Zelle", pct: 0, flat: 0, onShip: false, note: NOTES.direct});
     return out;

@@ -566,7 +566,7 @@ function feeRule(on){const r=feeRow(on);if(!r)return 'No fee rate in Settings fo
  let s=capA>0?p(a)+' up to $'+capA.toLocaleString()+', '+p(b)+' up to $'+capB.toLocaleString()+', '+p(c)+' above':a>0?p(a):'';
  if(a>0)s+=/^y/i.test(os)?' of item + shipping':' of the item only (not shipping)';if(flat)s+=(s?' + ':'')+'$'+flat.toLocaleString()+(a>0?' per order':' flat');
  if(/grailzee/i.test(nm))s+=', billed to your card';return s||'No platform fee'}
-function payFeeEst(m,gross){const r=(D.payfees||[]).find(x=>x[0].toLowerCase()===String(m||'').toLowerCase());return r&&r[1]>0&&gross>0?r2(gross*r[1]+r[2]):0}
+function payFeeEst(m,gross){const r=(D.payfees||[]).find(x=>x[0].toLowerCase()===String(m||'').toLowerCase());return r&&!/buyer covers/i.test(String(m||''))&&r[1]>0&&gross>0?r2(gross*r[1]+r[2]):0}
 function moneyBox(d,w,isNew){const L=D.lists,lk='<span class="lk" aria-hidden="true"></span>';
  return '<div class="mf"><div class="mfh"><div><h4>Money</h4><p>Fees, payout and profit work themselves out. Locked fields are calculated.</p></div><button type="button" class="btn ghost mflock">Unlock fee</button></div><div class="mfg"><div class="mfin">'+
  '<div class="g2"><div>'+fld('sale_price','Sale price',d.sale_price,'number')+'</div><div>'+fld('ship_charged','Shipping charged to buyer',d.ship_charged,'number')+'</div></div>'+
@@ -819,6 +819,8 @@ function ivRender(w,r){const b=$('#ivbox'),ok=!r.missing.length;
  b.innerHTML='<div class="sheetbox"><b>Buyer and tax details</b><p class="muted">Saved to the sale, and used on the invoice.</p>'+fld('iv_name','Buyer name',r.buyer)+
  '<div class="g2"><div>'+fld('iv_email','Buyer email',r.email,'email')+'</div><div>'+fld('iv_phone','Phone (optional)',r.phone,'tel')+'</div></div>'+
  '<label>Billing address (street, city, state, ZIP)</label><textarea name="iv_address" rows="3">'+esc(r.address)+'</textarea>'+
+ '<div class="g2"><div><label>Payment details on invoice</label><select name="iv_pay">'+Object.keys(r.payModes).map(k=>'<option value="'+k+'"'+(r.payShow===k?' selected':'')+'>'+esc(r.payModes[k])+'</option>').join('')+'</select></div><div><label>Payment method (set on the sale)</label><div class="muted" style="padding:10px 0">'+esc(r.method||'Not set')+'</div></div></div>'+
+ '<p class="muted">Bank details only print when the buyer still has to pay by wire or Zelle. Pick Hide if they already paid, such as through PayPal.</p>'+
  '<div class="g2"><div><label>Sales tax</label><select name="iv_tax"><option value="">Choose…</option>'+Object.keys(r.modes).map(k=>'<option value="'+k+'"'+(r.taxMode===k?' selected':'')+'>'+esc(r.modes[k])+'</option>').join('')+'</select></div><div>'+fld('iv_taxamt','Tax amount (if charged)',r.tax||'','number')+'</div></div>'+
  '<p class="muted">Enter the exact tax you are charging. Tennessee has single-article rules, so confirm the amount with your accountant if unsure.</p><button class="btn ghost" id="ivsave" type="button">Save details</button></div>'+
  '<h3 style="margin-top:14px">Preview</h3><div class="sheetbox" style="overflow:auto">'+r.html+'</div>'+
@@ -826,7 +828,7 @@ function ivRender(w,r){const b=$('#ivbox'),ok=!r.missing.length;
  (ok?'<div class="alert ok" style="margin-top:10px">Everything needed is here. The PDF will be emailed to '+esc(r.email)+', with a copy to GF Vault.</div>':'<div class="alert" style="margin-top:10px">To send this invoice you still need: '+r.missing.map(esc).join(', ')+'.</div>')+
  '<button class="btn" id="ivs" type="button"'+(ok?'':' disabled')+'>Email PDF to '+esc(r.email||'buyer')+'</button><button class="btn ghost" id="ivd" type="button"'+(ok?'':' disabled')+'>Download PDF</button>';
  const val=n=>b.querySelector('[name="'+n+'"]').value;
- $('#ivsave').onclick=()=>{const s=$('#ivsave');s.disabled=true;call('saveInvoiceInfo',w.stock,{name:val('iv_name'),email:val('iv_email'),phone:val('iv_phone'),address:val('iv_address'),taxMode:val('iv_tax'),taxAmount:val('iv_taxamt')}).then(x=>{toast('Saved');if(w.sale_d){w.sale_d.buyer=x.buyer;w.sale_d.buyer_address=[x.address,x.email,x.phone].filter(Boolean).join(String.fromCharCode(10))}ivRender(w,x)}).catch(()=>s.disabled=false)};
+ $('#ivsave').onclick=()=>{const s=$('#ivsave');s.disabled=true;call('saveInvoiceInfo',w.stock,{name:val('iv_name'),email:val('iv_email'),phone:val('iv_phone'),address:val('iv_address'),taxMode:val('iv_tax'),taxAmount:val('iv_taxamt'),payShow:val('iv_pay')}).then(x=>{toast('Saved');if(w.sale_d){w.sale_d.buyer=x.buyer;w.sale_d.buyer_address=[x.address,x.email,x.phone].filter(Boolean).join(String.fromCharCode(10))}ivRender(w,x)}).catch(()=>s.disabled=false)};
  $('#ivs').onclick=()=>{const s=$('#ivs');if(!s.dataset.ok){s.dataset.ok=1;s.textContent='Tap again to send to '+r.email;return}s.disabled=true;call('sendInvoice',w.stock).then(x=>{toast('Invoice sent to '+x.to);s.textContent='Sent ✓'}).catch(()=>{s.disabled=false;delete s.dataset.ok;s.textContent='Email PDF to '+r.email})};
  $('#ivd').onclick=()=>call('invoiceDownload',w.stock).then(x=>{const bin=atob(x.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);dl(x.name,'application/pdf',new Blob([u],{type:'application/pdf'}))})}
 /* Every tab has its own address (/portal/payouts, /portal/watch/GF26-013): back, refresh, bookmarks and new browser tabs all work like a normal site */
