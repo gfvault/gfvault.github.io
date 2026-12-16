@@ -185,7 +185,7 @@ h3{font-size:18px;margin:18px 0 10px}
 header{padding:16px 14px 0}header h1{font-size:22px}main{padding:12px 14px 40px}}
 </style></head><body><div id="bar"></div>
 <div class="shell"><aside class="side"><a class="logo" href="https://gfvaultco.com" target="_blank" rel="noopener"><img class="face" src="https://gfvaultco.com/assets/email-face.png" alt="GF Vault"><span class="wm"><img src="https://gfvaultco.com/assets/email-wordmark-white.png" alt="GF Vault"><span>Command Center</span></span></a>
-<div class="tabs"><button data-v="dash" class="on">Dashboard</button><button data-v="ana">Analytics</button><button data-v="inv">Inventory</button><button data-v="add">+ Add watch</button><button data-v="sold">Sold</button><button data-v="pay">Payouts</button><button data-v="books">Books &amp; taxes</button><button data-v="src">Sourcing</button><button data-v="leads">Leads</button><button data-v="rev">Reviews</button><button data-v="files">Files</button><button data-v="calc">Net calculator</button><button data-v="set">Settings</button></div>
+<div class="tabs"><button data-v="dash" class="on">Dashboard</button><button data-v="ana">Analytics</button><button data-v="inv">Inventory</button><button data-v="add">+ Add watch</button><button data-v="sold">Sold</button><button data-v="pay">Payouts</button><button data-v="aud">Audit</button><button data-v="books">Books &amp; taxes</button><button data-v="src">Sourcing</button><button data-v="leads">Leads</button><button data-v="rev">Reviews</button><button data-v="files">Files</button><button data-v="calc">Net calculator</button><button data-v="set">Settings</button></div>
 <div class="sync">Runs on your Google Sheet, backed up nightly.<br><a href="https://gfvaultco.com/" target="_blank" rel="noopener">Open the public site ↗</a></div></aside>
 <div class="mainc"><header><div class="hd"><small id="pdate"></small><h1 id="ptitle">Dashboard</h1></div><div class="acts"><span id="live" class="live">Connecting…</span><small id="who"></small><button id="out" class="btn ghost" style="width:auto;margin:0">Sign out</button></div></header>
 <main id="view"><p class="muted">Loading…</p></main></div></div><button id="askfab" type="button" aria-label="Open Vault Bot" aria-expanded="false"><span class="lbl">Vault Bot</span><svg class="c" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -202,7 +202,7 @@ let BUSY=0,LASTB=null,LASTT=0;
 document.addEventListener('click',e=>{LASTB=e.target.closest('button');LASTT=Date.now()},true);
 const API='https://script.google.com/macros/s/AKfycbyXfGhkw1ClKhTPCar8ZsOjcPztJA4rVSXvnFUQ8IM5S0x6xQpGHIVui6Ykbf-GOIoa/exec';
 /* Google's servers sometimes stall a request for 20+ seconds. Reads are therefore sent again after 2.5 s and 6 s (first answer wins); saves are sent once so nothing is ever saved twice. */
-const READS={portalData:1,booksData:1,dashboard:1,taxData:1,payoutsData:1,leadsData:1,reviewsData:1,safetyData:1,sourcingData:1,analytics:1,calcWatch:1};
+const READS={portalData:1,booksData:1,dashboard:1,taxData:1,payoutsData:1,auditData:1,leadsData:1,reviewsData:1,safetyData:1,sourcingData:1,analytics:1,calcWatch:1};
 /* On gfvaultco.com every call goes through /papi (Cloudflare copy, milliseconds); if that fails it goes straight to Apps Script */
 const EDGE=location.hostname==='gfvaultco.com'||location.hostname==='www.gfvaultco.com'?'/papi':'';
 function post(fn,a,ms){const b=JSON.stringify({fn:fn,args:a}),direct=()=>fetch(API,{method:'POST',body:b,signal:AbortSignal.timeout(ms)}).then(r=>r.json());
@@ -404,6 +404,7 @@ function render(){if(!D)return;const v=$('#view');heading();CURW=null;
  if(VIEW==='leads')return leadsView();
  if(VIEW==='rev')return revView();
  if(VIEW==='pay')return payView();
+ if(VIEW==='aud')return audView();
  if(VIEW==='src')return srcView();
  if(VIEW==='files'){v.innerHTML='<div class="sheetbox" id="fbox"></div>';return filesUI($('#fbox'),{start:FDIR})}
  if(VIEW==='add')return form({});
@@ -863,8 +864,15 @@ function ivRender(w,r){const b=$('#ivbox'),ok=!r.missing.length,sameShip=!String
  $('#ivs').onclick=()=>{const s=$('#ivs');if(!s.dataset.ok){s.dataset.ok=1;s.textContent='Tap again to send to '+r.email;return}s.disabled=true;call('sendInvoice',w.stock).then(x=>{toast('Invoice sent to '+x.to);s.textContent='Sent ✓'}).catch(()=>{s.disabled=false;delete s.dataset.ok;s.textContent='Email PDF to '+r.email})};
  const pb=$('#ivp');if(pb)pb.onclick=()=>{if(!pb.dataset.ok){pb.dataset.ok=1;pb.textContent='Tap again to email the paid invoice to '+r.email;return}pb.disabled=true;call('markInvoicePaid',w.stock).then(x=>{toast('Marked paid. Receipt emailed to '+x.to);ivRender(w,x)}).catch(()=>{pb.disabled=false;delete pb.dataset.ok;pb.textContent='Payment received: mark paid and email receipt'})};
  $('#ivd').onclick=()=>call('invoiceDownload',w.stock).then(x=>{const bin=atob(x.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);dl(x.name,'application/pdf',new Blob([u],{type:'application/pdf'}))})}
+/* Sale audit (2026-12-16): per-sale checklist of the records an auditor would ask for. */
+function audView(){$('#view').innerHTML='<p class="muted">Loading…</p>';swr('auditData',d=>{const v=$('#view'),sy={ok:'✓',miss:'✗',wait:'…'};
+ v.innerHTML='<div class="kpis"><div class="kpi"><span>Sales audited</span><b>'+d.watches.length+'</b></div><div class="kpi"><span>Fully documented</span><b>'+d.complete+'</b></div><div class="kpi"><span>Items missing</span><b>'+d.missing+'</b></div><div class="kpi"><span>Not due yet</span><b>'+d.waiting+'</b></div></div>'+
+ '<p class="muted" style="margin-top:10px">Every sold watch is checked for the records an auditor or the 1099-K match would ask for. ✓ on file, ✗ missing, … not due yet. A new sale is checked automatically within 10 minutes and the missing items are emailed to the business inbox.</p>'+
+ (d.watches.length?'<div class="pgrid">'+d.watches.map(w=>'<div class="sheetbox"><b>'+esc(w.watch)+'</b> <span class="muted">'+esc(w.stock)+'</span><br><span class="muted">'+esc(w.sold_on)+' · sold '+esc(w.sell_date)+' · '+money(w.price)+' · '+w.done+' of '+w.total+' on file</span>'+
+  '<div style="margin-top:8px">'+w.items.map(i=>'<div style="margin:3px 0"><b>'+sy[i.state]+'</b> '+esc(i.label)+(i.hint?'<br><span class="muted" style="margin-left:18px">'+esc(i.hint)+'</span>':'')+'</div>').join('')+'</div>'+
+  (w.folder?'<p style="margin:8px 0 0"><a href="'+esc(w.folder)+'" target="_blank" rel="noopener">Open the Files folder</a></p>':'')+'</div>').join('')+'</div>':'<div class="alert ok">No sales yet.</div>')})}
 /* Every tab has its own address (/portal/payouts, /portal/watch/GF26-013): back, refresh, bookmarks and new browser tabs all work like a normal site */
-const PV={dash:'',ana:'analytics',inv:'inventory',add:'add',sold:'sold',pay:'payouts',books:'books',src:'sourcing',leads:'leads',rev:'reviews',calc:'calculator',files:'files',set:'settings'};
+const PV={dash:'',ana:'analytics',inv:'inventory',add:'add',sold:'sold',pay:'payouts',aud:'audit',books:'books',src:'sourcing',leads:'leads',rev:'reviews',calc:'calculator',files:'files',set:'settings'};
 const ROUTED=location.hostname.indexOf('script.google')<0&&location.hostname.indexOf('googleusercontent')<0;
 let POPPING=false,PENDW='';
 function pathFor(){return '/portal'+(CURW&&CURW.stock&&VIEW!=='add'?'/watch/'+CURW.stock:(PV[VIEW]?'/'+PV[VIEW]:''))}
