@@ -427,6 +427,20 @@ function yrCompose(o){const k=o.year;if(k===YR_OPEN||k===YR_NAKED){let a=o.yr_fr
  else if(!o.watch_date&&k)o.watch_date=k==='Unknown'?'Unknown':k+'-01-01';
  delete o.year;delete o.yr_from;delete o.yr_to;return o}
 function fld(name,lab,val,type){return '<label>'+lab+'</label><input name="'+name+'" type="'+(type||'text')+'" value="'+esc(val)+'"'+(type==='number'?' inputmode="decimal" step="any"':'')+'>'}
+/* Buyer details are separate fields (name, email, phone, street, apt, city, state, ZIP). The sheet keeps them as one multi-line cell, so these two helpers split and join it. */
+function buyerSplit(raw){const NL=String.fromCharCode(10),o={email:'',phone:'',street:'',street2:'',city:'',state:'',zip:''},a=[];
+ String(raw||'').split(NL).map(x=>x.trim()).filter(Boolean).forEach(l=>{const e=l.match(/[^ @,;<>]+@[^ @,;<>]+[.][^ @,;<>]+/);if(e){if(!o.email)o.email=e[0];return}
+  if(/^[+()0-9][0-9 ().+-]*$/.test(l)&&l.replace(/[^0-9]/g,'').length>=7){if(!o.phone)o.phone=l;return}
+  if(a.indexOf(l)<0)a.push(l)});
+ const m=a.length?a[a.length-1].match(/^(.*?),?[ ]+([A-Za-z][A-Za-z])[ ]+([0-9]{5}(?:-[0-9]{4})?)$/):null;
+ if(m){o.city=m[1].replace(/,$/,'').trim();o.state=m[2].toUpperCase();o.zip=m[3];a.pop();if(!a.length&&o.city.indexOf(',')>0){const i=o.city.lastIndexOf(',');a.push(o.city.slice(0,i).trim());o.city=o.city.slice(i+1).trim()}}
+ o.street=a[0]||'';o.street2=a.slice(1).join(', ');return o}
+function buyerJoin(o,withContact){const st=String(o.b_state||'').toUpperCase(),cs=(o.b_city||'')+((o.b_city&&(st||o.b_zip))?', ':'')+st+((st&&o.b_zip)?' ':'')+(o.b_zip||'');
+ return [o.b_street,o.b_street2,cs].concat(withContact?[o.b_email,o.b_phone]:[]).map(x=>String(x||'').trim()).filter(Boolean).join(String.fromCharCode(10))}
+function addrFields(p,b){return fld(p+'street','Street address',b.street)+fld(p+'street2','Apt, suite or unit (optional)',b.street2)+
+ '<div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px"><div>'+fld(p+'city','City',b.city)+'</div><div>'+fld(p+'state','State',b.state)+'</div><div>'+fld(p+'zip','ZIP',b.zip)+'</div></div>'}
+function buyerBlock(d){const b=buyerSplit((d||{}).buyer_address);return '<div class="sheetbox" style="margin:10px 0"><b>Buyer</b>'+fld('buyer','Full name',(d||{}).buyer)+
+ '<div class="g2"><div>'+fld('b_email','Email',b.email,'email')+'</div><div>'+fld('b_phone','Phone (optional)',b.phone,'tel')+'</div></div>'+addrFields('b_',b)+'</div>'}
 /* Instant tabs: paint the last copy straight away, then refresh in the background (only repaint if something changed and you are not typing) */
 function swr(fn,paint,arg){const k='gfc_'+fn+(arg!==undefined?'_'+arg:''),v0=VIEW;let c=null;try{c=localStorage.getItem(k)}catch(e){}
  if(c){try{paint(JSON.parse(c))}catch(e){c=null}}
@@ -546,13 +560,13 @@ function wirePhotos(w){$('#files').onchange=async e=>{const fs=[...e.target.file
 function saleBox(w){const L=D.lists,today=new Date().toISOString().slice(0,10);return '<h3 style="margin-top:0">Log the sale</h3><form id="s">'+
  '<div class="g2"><div>'+fld('sell_date','Sell date',today,'date')+'</div><div>'+fld('invoice','Invoice #',w.stock)+'</div></div>'+
  moneyBox({},w,true)+
- '<div class="g2"><div>'+fld('buyer','Buyer','')+'</div><div>'+fld('buyer_address','Buyer address / email / phone','')+'</div></div>'+
+ buyerBlock({})+
  '<label>Sale notes (private)</label><textarea name="notes" rows="2"></textarea>'+
  '<button class="btn" type="submit">Mark as sold</button></form>'}
 function saleInfoBox(w){const d=w.sale_d||{};return '<h3 style="margin-top:0">Sale details</h3><p class="muted">Everything from the Sell tab for this watch. Change anything and it saves.</p><form id="si">'+
  '<div class="g2"><div>'+fld('sell_date','Sell date',d.sell_date,'date')+'</div><div>'+fld('invoice','Invoice #',d.invoice)+'</div></div>'+
  moneyBox(d,w,false)+
- '<div class="g2"><div>'+fld('buyer','Buyer',d.buyer)+'</div><div>'+fld('buyer_address','Buyer address / email / phone',d.buyer_address)+'</div></div>'+
+ buyerBlock(d)+
  '<label>Sale notes (private)</label><textarea name="notes" rows="2">'+esc(d.notes)+'</textarea><button class="btn" type="submit">Save sale details</button></form>'+invoiceBox(w)+trackBox(w)}
 const n0=v=>Number(String(v==null?'':v).replace(/[^0-9.-]/g,''))||0,r2=v=>Math.round(v*100)/100,usd=v=>(v<0?'-':'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 /* Fee and payout math (2026-12-14). Same rules as the sheet: Settings A6:H20 for platform fees (tiers, flat $, and whether the fee also hits shipping),
@@ -610,9 +624,9 @@ function wireMoney(f,w){if(!f||!f.platform_fee)return;const pf=f.platform_fee,am
  ['sale_price','ship_charged','ship_out','other_cost'].forEach(k=>f[k].addEventListener('input',()=>calc()));
  f.payment.addEventListener('change',()=>calc());
  f.sold_on.addEventListener('change',()=>{mode=pdt.value&&amt.value!==''&&!/grailzee/i.test(f.sold_on.value)?'payout':'est';calc()});   /* a new platform means a new fee */
- f._money=()=>{const o=Object.fromEntries(new FormData(f));Object.keys(o).forEach(k=>o[k]=String(o[k]).trim());if(mode==='est')o.platform_fee='';if(!o.payout)delete o.payout_amount;return o};
+ f._money=()=>{const o=Object.fromEntries(new FormData(f));Object.keys(o).forEach(k=>o[k]=String(o[k]).trim());if('b_street' in o){o.buyer_address=buyerJoin(o,true);['b_email','b_phone','b_street','b_street2','b_city','b_state','b_zip'].forEach(k=>delete o[k])}if(mode==='est')o.platform_fee='';if(!o.payout)delete o.payout_amount;return o};
  calc()}
-function wireSaleInfo(w){const f=$('#si');wireInvoice(w);wireTrack(w);wireMoney(f,w);autosave(f,()=>f._money(),o=>call('updateSale',w.stock,o),silentReload);f.onsubmit=e=>{e.preventDefault();const o=f._money();e.target.querySelector('button').disabled=true;
+function wireSaleInfo(w){const f=$('#si');wireInvoice(w);wireTrack(w);wireMoney(f,w);autosave(f,()=>f._money(),o=>call('updateSale',w.stock,o),()=>silentReload().then(()=>wireInvoice(w)));f.onsubmit=e=>{e.preventDefault();const o=f._money();e.target.querySelector('button').disabled=true;
  call('updateSale',w.stock,o).then(()=>{toast('Saved');return load()}).then(()=>form(D.watches.find(x=>x.stock===w.stock))).catch(()=>e.target.querySelector('button').disabled=false)}}
 function wireSale(w){wireMoney($('#s'),w);$('#s').onsubmit=e=>{e.preventDefault();const o=$('#s')._money();o.stock=w.stock;
  if(!o.sale_price||!o.sold_on){toast('Sale price and Sold on are required');return}
@@ -827,10 +841,10 @@ function trkRender(w,r){const b=$('#trkbox');if(!b)return;
  $('#trksave').onclick=()=>{const s=$('#trksave');s.disabled=true;call('trackingSave',w.stock,b.querySelector('[name=trk_c]').value,b.querySelector('[name=trk_n]').value,b.querySelector('[name=trk_t]').checked).then(x=>{toast('Tracking saved');trkRender(w,x)}).catch(()=>s.disabled=false)};
  const d=$('#trkdone');if(d)d.onclick=()=>{if(!d.dataset.ok){d.dataset.ok=1;d.textContent='Tap again to email the buyer a thank-you';return}d.disabled=true;call('trackingDelivered',w.stock).then(x=>{toast(x.sent?'Thank-you emailed':'Marked delivered');trkRender(w,x)}).catch(()=>{d.disabled=false;delete d.dataset.ok;d.textContent='Mark delivered'})}}
 function wireInvoice(w){call('invoicePreview',w.stock).then(r=>ivRender(w,r))}
-function ivRender(w,r){const b=$('#ivbox'),ok=!r.missing.length;
- b.innerHTML='<div class="sheetbox"><b>Buyer and tax details</b><p class="muted">Saved to the sale, and used on the invoice.</p>'+fld('iv_name','Buyer name',r.buyer)+
- '<div class="g2"><div>'+fld('iv_email','Buyer email',r.email,'email')+'</div><div>'+fld('iv_phone','Phone (optional)',r.phone,'tel')+'</div></div>'+
- '<label>Billing address (street, city, state, ZIP)</label><textarea name="iv_address" rows="3">'+esc(r.address)+'</textarea>'+
+function ivRender(w,r){const b=$('#ivbox'),ok=!r.missing.length,sameShip=!String(r.shipTo||'').trim();
+ b.innerHTML='<div class="sheetbox"><b>Buyer and tax details</b><p class="muted">Saved to the sale, and used on the invoice.</p>'+'<div style="padding:6px 0"><b>Bill to</b><br>'+esc(r.buyer||'No name yet')+'<br>'+(esc(r.address).split(String.fromCharCode(10)).join('<br>')||'No address yet')+'<br><span class="muted">'+esc([r.email,r.phone].filter(Boolean).join(' · '))+'</span><p class="muted">Change the name, email, phone or address in Sale details above.</p></div>'+
+ '<label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" name="iv_same" style="width:auto"'+(sameShip?' checked':'')+'><span><b>Ship to</b> is the same as bill to</span></label>'+
+ '<div id="ivship" style="display:'+(sameShip?'none':'block')+'">'+addrFields('s_',buyerSplit(r.shipTo||''))+'</div>'+
  '<div class="g2"><div><label>Payment details on invoice</label><select name="iv_pay">'+Object.keys(r.payModes).map(k=>'<option value="'+k+'"'+(r.payShow===k?' selected':'')+'>'+esc(r.payModes[k])+'</option>').join('')+'</select></div><div><label>Payment method (set on the sale)</label><div class="muted" style="padding:10px 0">'+esc(r.method||'Not set')+'</div></div></div>'+
  '<div class="g2"><div><label>Payment status</label><select name="iv_paid"><option value="no"'+(r.paid?'':' selected')+'>Not paid yet (balance due)</option><option value="yes"'+(r.paid?' selected':'')+'>Already paid (prints PAID)</option></select></div><div class="muted" style="padding:30px 0 0">'+(r.paid?'Paid '+esc(r.paidDate):'')+'</div></div>'+
  '<p class="muted">Already paid prints PAID IN FULL with a $0.00 balance and hides the bank details. If it is not paid yet, you can tap Payment received at the bottom once it lands and the buyer gets an updated paid invoice.</p>'+
@@ -842,7 +856,8 @@ function ivRender(w,r){const b=$('#ivbox'),ok=!r.missing.length;
  '<button class="btn" id="ivs" type="button"'+(ok?'':' disabled')+'>Email PDF to '+esc(r.email||'buyer')+'</button><button class="btn ghost" id="ivd" type="button"'+(ok?'':' disabled')+'>Download PDF</button>'+
  (r.paid?'':'<div class="sheetbox" style="margin-top:14px"><b>Payment arrived?</b><p class="muted">Marks this invoice paid, fills in the payout received date on the sale, and emails the buyer an updated invoice marked paid, with a thank-you.</p><button class="btn" id="ivp" type="button"'+(ok?'':' disabled')+'>Payment received: mark paid and email receipt</button></div>');
  const val=n=>b.querySelector('[name="'+n+'"]').value;
- $('#ivsave').onclick=()=>{const s=$('#ivsave');s.disabled=true;call('saveInvoiceInfo',w.stock,{name:val('iv_name'),email:val('iv_email'),phone:val('iv_phone'),address:val('iv_address'),taxMode:val('iv_tax'),taxAmount:val('iv_taxamt'),payShow:val('iv_pay'),paid:val('iv_paid')}).then(x=>{toast('Saved');if(w.sale_d){w.sale_d.buyer=x.buyer;w.sale_d.buyer_address=[x.address,x.email,x.phone].filter(Boolean).join(String.fromCharCode(10))}ivRender(w,x)}).catch(()=>s.disabled=false)};
+ b.querySelector('[name=iv_same]').onchange=e=>{$('#ivship').style.display=e.target.checked?'none':'block'};
+ $('#ivsave').onclick=()=>{const s=$('#ivsave');s.disabled=true;call('saveInvoiceInfo',w.stock,{name:r.buyer,email:r.email,phone:r.phone,address:r.address,shipTo:b.querySelector('[name=iv_same]').checked?'':buyerJoin({b_street:val('s_street'),b_street2:val('s_street2'),b_city:val('s_city'),b_state:val('s_state'),b_zip:val('s_zip')}),taxMode:val('iv_tax'),taxAmount:val('iv_taxamt'),payShow:val('iv_pay'),paid:val('iv_paid')}).then(x=>{toast('Saved');if(w.sale_d){w.sale_d.buyer=x.buyer;w.sale_d.buyer_address=[x.address,x.email,x.phone].filter(Boolean).join(String.fromCharCode(10))}ivRender(w,x)}).catch(()=>s.disabled=false)};
  $('#ivs').onclick=()=>{const s=$('#ivs');if(!s.dataset.ok){s.dataset.ok=1;s.textContent='Tap again to send to '+r.email;return}s.disabled=true;call('sendInvoice',w.stock).then(x=>{toast('Invoice sent to '+x.to);s.textContent='Sent ✓'}).catch(()=>{s.disabled=false;delete s.dataset.ok;s.textContent='Email PDF to '+r.email})};
  const pb=$('#ivp');if(pb)pb.onclick=()=>{if(!pb.dataset.ok){pb.dataset.ok=1;pb.textContent='Tap again to email the paid invoice to '+r.email;return}pb.disabled=true;call('markInvoicePaid',w.stock).then(x=>{toast('Marked paid. Receipt emailed to '+x.to);ivRender(w,x)}).catch(()=>{pb.disabled=false;delete pb.dataset.ok;pb.textContent='Payment received: mark paid and email receipt'})};
  $('#ivd').onclick=()=>call('invoiceDownload',w.stock).then(x=>{const bin=atob(x.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);dl(x.name,'application/pdf',new Blob([u],{type:'application/pdf'}))})}
