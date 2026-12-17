@@ -185,7 +185,7 @@ main{max-width:none;width:100%;box-sizing:border-box;margin:0;padding:16px 28px 
 .ana .t td,.ana .t th{white-space:nowrap}.ana .t td:first-child{text-align:left}.ana .scroll{overflow-x:auto}.neg{color:#8A1F1F}.pos{color:#1D5B33}
 .card,.sheetbox,.kpi{border:0;border-radius:14px;box-shadow:0 1px 2px rgba(10,33,72,.06)}
 .card{padding:14px}
-.kpis{gap:14px}.kpi{padding:18px}.kpi b{font-size:26px;font-weight:800}.kpis .kpi:first-child{background:var(--navy)}.kpis .kpi:first-child span{color:var(--silver)}.kpis .kpi:first-child b{color:#fff}
+.kpis{gap:14px}.kpi{padding:18px}.kpi b{font-size:26px;font-weight:800}.kpi b.neg{color:#B3261E}#dtop:not(:empty){margin-bottom:14px}.kpis .kpi:first-child{background:var(--navy)}.kpis .kpi:first-child span{color:var(--silver)}.kpis .kpi:first-child b{color:#fff}
 table.t{border-radius:14px;overflow:hidden}table.t th{text-transform:uppercase;letter-spacing:1px;color:#56606C}table.t td,table.t th{padding:11px 10px}
 h3{font-size:18px;margin:18px 0 10px}
 .btn{border-radius:10px}.pill{border-radius:6px}
@@ -286,7 +286,7 @@ function liveTick(){const l=$('#live');if(!l)return;if(!SYNCED){l.textContent='C
 setInterval(liveTick,5000);
 setInterval(()=>{if(document.visibilityState!=='visible'||!D)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(VIEW==='dash')dash(true);else silentReload()},60000);
 function dash(quiet){const v=$('#view');if(DASH)paintDash(DASH);else if(!quiet)v.innerHTML='<p class="muted">Loading dashboard…</p>';
- call('dashboard').then(d=>{DASH=d;synced();setTimeout(prefetch,800);try{localStorage.setItem('gfdash',JSON.stringify(d))}catch(e){}if(VIEW==='dash')paintDash(d)}).catch(()=>{})}
+ call('dashboard').then(d=>{DASH=d;synced();setTimeout(prefetch,800);try{localStorage.setItem('gfdash',JSON.stringify(d))}catch(e){}if(VIEW==='dash'){paintDash(d);const y=d.year||new Date().getFullYear();call('analytics',+y).then(a=>{try{localStorage.setItem('gfana_'+y,JSON.stringify(a))}catch(e){}const el=$('#dtop');if(el&&VIEW==='dash')el.innerHTML=dashTop(a)}).catch(()=>{})}}).catch(()=>{})}
 function kpiPanels(K){/* Dashboard numbers, grouped: Performance, Goal, Money. Labels come from the sheet; anything unknown lands in Money. */
  const P=[],G=[],Mo=[];let goal=null,growth=null,hero=null;
  const short=v=>{const s=String(v||'');const m=s.match(/^(-?)[$]([0-9,]+)[.][0-9]{2}$/);if(!m)return s;const n=Number(m[2].replace(/,/g,''));return n>=1000?m[1]+'$'+m[2]:s};
@@ -321,6 +321,10 @@ function pendBox(p,booked,bookedLab){if(!p||!p.n)return '';const cash=p.basis===
  p.list.map(x=>'<tr data-s="'+esc(x.stock)+'"><td><b>'+esc(x.name)+'</b><small>'+esc(x.stock)+(x.feeEst?' · fee estimated':'')+'</small></td><td>'+esc(x.on)+'</td><td>'+esc(x.sold)+'</td><td>'+x.days+(x.days===1?' day':' days')+'</td><td>'+fm(x.payout)+'</td><td class="'+(x.profit<0?'neg':'pos')+'">'+fm(x.profit)+'</td></tr>').join('')+
  '</tbody></table></div><p class="psub">Tap a watch to open it. When the money lands, put the payout date on its Sale tab'+(cash?' and it moves into your numbers.':'.')+'</p></section>'}
 function wirePend(v){v.querySelectorAll('.inprog tr[data-s]').forEach(r=>r.onclick=()=>{const w=D&&D.watches.find(x=>x.stock===r.dataset.s);if(!w)return;WTAB='sale';VIEW='sold';heading();form(w);window.scrollTo(0,0)})}
+/* Dashboard top strip: revenue, gross profit, expenses, net, from the cached Analytics numbers for the year */
+function dashTop(a){if(!a||!a.kpi)return '';const K={};a.kpi.forEach(k=>K[k[0]]=k[1]);const n=x=>Number(x)||0,t=(l,v)=>'<div class="kpi"><span>'+l+'</span><b class="'+(v<0?'neg':'')+'">'+fm(v)+'</b></div>',p=a.pend&&a.pend.payout?n(a.pend.payout):0;
+ return '<div class="kpis">'+t('Revenue',n(K['Revenue']))+t('Gross profit',n(K['Gross profit']))+t('Expenses',n(K['Expenses logged']))+t('Net profit',n(K['Net after expenses']))+(p?t('Owed to you',p):'')+'</div>'}
+function dashTopLoad(y){let c=null;try{c=JSON.parse(localStorage.getItem('gfana_'+y)||'null')}catch(e){}return c}
 function paintDash(d){const v=$('#view'),M=d.months||[],mx=Math.max(1,...M.map(x=>Math.abs(x))),MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  const when=x=>{const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];let m=String(x).match(/^[A-Za-z]{3} ([A-Za-z]{3}) ([0-9]{1,2}) [0-9]{4} ([0-9]{1,2}):([0-9]{2})/),mo;if(m)mo=m[1];else{m=String(x).match(/^[0-9]{4}-([0-9]{2})-([0-9]{2})[ T]([0-9]{2}):([0-9]{2})/);if(!m)return x;mo=MO[+m[1]-1]}const h=+m[3];return mo+' '+(+m[2])+', '+((h%12)||12)+':'+m[4]+(h<12?' AM':' PM')};
  const NS=d.needs||[];
@@ -331,7 +335,7 @@ function paintDash(d){const v=$('#view'),M=d.months||[],mx=Math.max(1,...M.map(x
   ['grailzee','chrono24','ebay'].map(k=>'<td><button class="chb" data-s="'+esc(w.stock)+'" data-k="'+k+'" data-v="'+esc(w[k])+'" aria-label="'+esc(k+' status for '+w.stock+', tap to change')+'">'+tag(w[k])+'</button></td>').join('')+'</tr>').join('');
  const pl=(d.pl||[]).map(r=>'<div><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>').join('');
  const plat=(d.plat||[]).filter(r=>r[0]!=='All platforms');
- v.innerHTML=chips(d.alerts)+kpiPanels(d.kpis||[])+(()=>{const k=(d.kpis||[]).find(x=>/^net profit/i.test(String(x.label)));return pendBox(d.pend,k?Number(String(k.value).replace(/[^0-9.-]/g,'')):null,'Net profit')})()+
+ v.innerHTML='<div id="dtop">'+dashTop(dashTopLoad(d.year||new Date().getFullYear()))+'</div>'+chips(d.alerts)+kpiPanels(d.kpis||[])+(()=>{const k=(d.kpis||[]).find(x=>/^net profit/i.test(String(x.label)));return pendBox(d.pend,k?Number(String(k.value).replace(/[^0-9.-]/g,'')):null,'Net profit')})()+
  '<div class="g12"><section class="cardx c8"><h3>Needs you today'+(NS.length?' · '+NS.length:'')+'</h3><p class="sub">Check things off as you handle them. Add a note so you remember what you did.</p><div class="needs">'+needs+'</div></section>'+
  '<section class="cardx c4"><h3>Live activity</h3><p class="sub">Every change, newest first.</p><div class="scrolly">'+act+'</div></section>'+
  '<section class="cardx c12"><h3>Inventory on every channel</h3><p class="sub">Tap a Grailzee, Chrono24 or eBay tag to change it: Not listed, Listed, Boosted, Sold.</p><div style="overflow-x:auto"><table class="t ch"><tr><th>Watch</th><th>Cost</th><th>Days</th><th>Website</th><th>Grailzee</th><th>Chrono24</th><th>eBay</th></tr>'+(rows||'<tr><td colspan="7">No watches in stock.</td></tr>')+'</table></div></section>'+
@@ -418,12 +422,12 @@ function flowBox(a){const K={};(a.kpi||[]).forEach(k=>K[k[0]]=k[1]);const S=a.so
 function paintAna(a){const v=$('#view'),M=a.months||[],PL=a.year==='life'?'all time':String(a.year),K={};a.kpi.forEach(k=>K[k[0]]=k);
  const yrs=(a.years||[]).map(String);if(yrs.indexOf(ANAP)<0&&ANAP!=='life')yrs.unshift(ANAP);
  const kv=k=>k[2]==='$'?fm(k[1]):k[2]==='%'?Number(k[1]).toFixed(1)+'%':k[2]==='d'?esc(k[1])+' days':Number(k[1]).toLocaleString();
- const TOP=['Revenue','Gross profit','Net after expenses','Avg margin','Avg ROI','Avg days to sell','Sold','Capital in stock'];
+ const TOP=['Revenue','Gross profit','Expenses logged','Net after expenses','Avg margin','Avg ROI','Avg days to sell','Sold','Capital in stock'];
  const g=a.brand||[],pf=a.platform||[],hold=a.hold||[];
  const money=[['Platform fees',(K['Platform fees paid']||[0,0])[1]],['Shipping out',(K['Shipping out']||[0,0])[1]],['Shipping in and service',(K['Shipping in and service']||[0,0])[1]]].concat((a.expenses||[]).map(e=>[e[0],e[1]])).filter(x=>x[1]).sort((x,y)=>y[1]-x[1]);
  const flip=(L,t)=>'<div><h4>'+t+'</h4><div class="mini">'+(L.length?L.map(r=>'<div><span>'+esc(r[1])+' <small class="muted">'+esc(r[0])+'</small></span><b class="'+(r[2]<0?'neg':'')+'">'+fm(r[2])+'</b></div>').join(''):'<div><span class="muted">Nothing yet.</span></div>')+'</div></div>';
  v.innerHTML='<div class="ana"><div class="aper" role="group" aria-label="Time period"><span>Showing</span>'+['life'].concat(yrs).map(p=>'<button type="button" data-p="'+p+'"'+(p===ANAP?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+(p==='life'?'Lifetime':p)+'</button>').join('')+'<small>In-stock numbers are always as of today.</small></div>'+
- '<div class="kpis">'+TOP.filter(t=>K[t]).map(t=>'<div class="kpi"><span>'+esc(t)+'</span><b>'+kv(K[t])+'</b></div>').join('')+'</div>'+pendBox(a.pend,K['Net after expenses']?K['Net after expenses'][1]:null,'Net after expenses')+'<div id="flowbox">'+flowBox(a)+'</div>'+
+ '<div class="kpis">'+TOP.filter(t=>K[t]).map(t=>'<div class="kpi"><span>'+esc(t==='Expenses logged'?'Expenses':t)+'</span><b>'+kv(K[t])+'</b></div>').join('')+'</div>'+pendBox(a.pend,K['Net after expenses']?K['Net after expenses'][1]:null,'Net after expenses')+'<div id="flowbox">'+flowBox(a)+'</div>'+
  '<div class="g12"><section class="cardx c12"><h3>Revenue and profit by month</h3><p class="sub">'+esc(PL==='all time'?'Every month since your first buy.':'Each month of '+PL+'.')+'</p>'+cols(M.map(r=>[r[0],r[4],r[5]]))+'</section>'+
  '<section class="cardx c6"><h3>Profit by brand</h3><p class="sub">What makes you the most money.</p>'+hbars(g.map(r=>[r[0],r[3],r[1]+' sold · '+Number(r[4]).toFixed(1)+'% margin · '+r[7]+' days avg']),fm)+'</section>'+
  '<section class="cardx c6"><h3>Profit by platform</h3><p class="sub">Where each sale happened.</p>'+hbars(pf.map(r=>[r[0],r[3],r[1]+' sold · '+Number(r[4]).toFixed(1)+'% margin · '+r[7]+' days avg']),fm)+'</section>'+
