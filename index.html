@@ -25,7 +25,7 @@
 <link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/badge.webp?v=3" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=ef939ea7">
+<link rel="stylesheet" href="style.css?v=4263d49f">
 </head>
 <body>
 <noscript><p style="padding:16px;text-align:center;font-family:Arial,sans-serif">GF Vault needs JavaScript to show inventory. DM @gfvault on Instagram or email gfvaultco@gmail.com.</p></noscript>
@@ -108,7 +108,7 @@
 <section class="view" data-view="review" hidden><div class="phead"><div class="wrap"><p class="eyebrow">Reviews</p><h1>Leave a review</h1><p>Bought from us or sold us a watch? We'd love to hear how it went.</p></div></div>
   <div class="sec"><div class="wrap" style="max-width:680px"><form id="reviewform" class="form">
         <div class="row2"><label>Your name<input name="name" autocomplete="name" maxlength="60" required></label><label>City (optional)<input name="where" maxlength="60" placeholder="Collierville, TN"></label></div>
-        <label>Rating<select name="stars"><option value="5">&#9733;&#9733;&#9733;&#9733;&#9733; Excellent</option><option value="4">&#9733;&#9733;&#9733;&#9733; Very good</option><option value="3">&#9733;&#9733;&#9733; Good</option><option value="2">&#9733;&#9733; Fair</option><option value="1">&#9733; Poor</option></select></label>
+        <div class="rate"><span class="rlab" id="ratelab">Rating</span><div class="pick"><div class="stars" id="starpick" role="slider" tabindex="0" aria-labelledby="ratelab" aria-valuemin="0" aria-valuemax="5" aria-valuenow="5" aria-valuetext="5 out of 5 stars"><span class="s">&#9733;</span><span class="s">&#9733;</span><span class="s">&#9733;</span><span class="s">&#9733;</span><span class="s">&#9733;</span></div><output id="starval">5 out of 5</output></div><span class="fine">Tap a star. Tap the left half for a half star.</span><input type="hidden" name="stars" value="5"></div>
         <label>Your review<textarea name="notes" rows="5" minlength="10" maxlength="1500" required placeholder="What was it like working with GF Vault?"></textarea></label>
         <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <button type="submit">Send review</button>
@@ -155,6 +155,6 @@
 </footer>
 
 <div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true"><button class="x" aria-label="Close">&times;</button><div id="modal-body"></div></div></div>
-<script src="app.js?v=43aee324"></script>
+<script src="app.js?v=162112d7"></script>
 </body>
 </html>

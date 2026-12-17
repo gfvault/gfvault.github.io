@@ -8,7 +8,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 let WATCHES = [], SOLD = [], brandFilter = "All", query = "";
 
 const VIEWS = ["home", "inventory", "sold", "sell", "review", "about", "contact", "founders", "terms", "privacy", "faq", "unsubscribe"];
-let REVIEWS_LIVE = false, FEED_READY = false;   // the review page and home section only appear once reviews are switched on in the founders portal
+let REVIEWS_LIVE = false, FEED_READY = false;   // the home reviews section only appears once reviews are switched on in the founders portal; the /review page is always open
 const setModal = open => { $("#modal").hidden = !open; document.body.classList.toggle("lock", open); if (!open) document.querySelectorAll(".lightbox").forEach(l => l.remove()); };
 function zoom(srcs, start) {
   if (!Array.isArray(srcs)) srcs = [srcs]; start = start || 0;
@@ -44,7 +44,6 @@ function route() {
   }
   if (name === "founders") { location.replace(PORTAL_URL); return; }   // the founders portal is its own page now, never shown inside the public site
   if (!VIEWS.includes(name)) name = "home";
-  if (name === "review" && !REVIEWS_LIVE) { if (FEED_READY) name = "home"; else { document.querySelectorAll(".view").forEach(v => v.hidden = true); return; } }
   document.querySelectorAll(".view").forEach(v => v.hidden = v.dataset.view !== name);
   const nt = $("#notify"); if (nt) nt.hidden = name === "founders" || name === "unsubscribe";
   if (name === "unsubscribe") unsub();
@@ -293,7 +292,7 @@ $("#sellform").addEventListener("submit", async e => {
     const j = await r.json();
     if (!j.ok) throw new Error("not sent");
     const lost = files.length && j.photos !== body.photos.length;
-    form.reset(); status.className = lost ? "fine failed" : "fine sent";
+    form.reset(); setStars(5); status.className = lost ? "fine failed" : "fine sent";
     status.textContent = lost ? "Your inquiry was sent, but your photos may not have arrived. Please email them to gfvaultco@gmail.com."
       : "Sent. Thanks \u2014 we'll be in touch soon.";
   } catch {
@@ -312,7 +311,7 @@ $("#contactform").addEventListener("submit", async e => {
     const r = await fetch(FEED_URL, {method: "POST", body: JSON.stringify(body), signal: AbortSignal.timeout(20000)});
     const j = await r.json();
     if (!j.ok) throw new Error("not sent");
-    form.reset(); status.className = "fine sent"; status.textContent = "Sent. Thanks \u2014 we'll be in touch soon.";
+    form.reset(); setStars(5); status.className = "fine sent"; status.textContent = "Sent. Thanks \u2014 we'll be in touch soon.";
   } catch {
     status.className = "fine failed"; status.textContent = "We couldn't confirm your message was sent. Please email gfvaultco@gmail.com.";
   }
@@ -328,7 +327,7 @@ $("#reviewform").addEventListener("submit", async e => {
     const r = await fetch(FEED_URL, {method: "POST", body: JSON.stringify(body), signal: AbortSignal.timeout(20000)});
     const j = await r.json();
     if (!j.ok) throw new Error("not sent");
-    form.reset(); status.className = "fine sent"; status.textContent = "Thank you! Your review was sent.";
+    form.reset(); setStars(5); status.className = "fine sent"; status.textContent = "Thank you! Your review was sent.";
     if (j.google) { status.append(" "); const a = document.createElement("a"); a.href = j.google; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Post it on Google too"; status.append(a); }
   } catch {
     status.className = "fine failed"; status.textContent = "We couldn't confirm your review was sent. Please try again, or email gfvaultco@gmail.com.";
@@ -364,11 +363,27 @@ function fromSheet(list) {
     price: Number(String(w.price).replace(/[^0-9.]/g, "")) || null,
     photos: String(w.photos || "").split(/\s+/).filter(Boolean)}));
 }
+function starsHtml(n) { n = Math.max(0, Math.min(5, Number(n) || 0)); let h = ""; for (let i = 1; i <= 5; i++) h += `<span class="s" style="--f:${Math.round(Math.max(0, Math.min(1, n - (i - 1))) * 100)}%">\u2605</span>`; return h; }
+function setStars(v) {
+  const el = $("#starpick"); v = Math.max(0, Math.min(5, Math.round(v * 2) / 2));
+  el.querySelectorAll(".s").forEach((s, i) => s.style.setProperty("--f", Math.round(Math.max(0, Math.min(1, v - i)) * 100) + "%"));
+  document.querySelector("#reviewform [name=stars]").value = v; el.setAttribute("aria-valuenow", v);
+  const t = (v % 1 ? v.toFixed(1) : v) + " out of 5"; $("#starval").textContent = t; el.setAttribute("aria-valuetext", t + " stars");
+}
+(function () {
+  const el = $("#starpick"); if (!el) return; let down = false;
+  const at = e => { const r = el.getBoundingClientRect(), x = Math.max(0, Math.min(r.width, e.clientX - r.left)); let v = Math.ceil(x / r.width * 10) / 2; return v; };
+  el.addEventListener("pointerdown", e => { down = true; try { el.setPointerCapture(e.pointerId); } catch (x) {} const cur = Number(document.querySelector("#reviewform [name=stars]").value), v = at(e); setStars(v === 0.5 && cur === 0.5 ? 0 : v); e.preventDefault(); });
+  el.addEventListener("pointermove", e => { if (down) setStars(at(e)); });
+  el.addEventListener("pointerup", () => { down = false; }); el.addEventListener("pointercancel", () => { down = false; });
+  el.addEventListener("keydown", e => { const c = Number(document.querySelector("#reviewform [name=stars]").value), k = {ArrowRight: c + .5, ArrowUp: c + .5, ArrowLeft: c - .5, ArrowDown: c - .5, Home: 0, End: 5}[e.key]; if (k !== undefined) { setStars(k); e.preventDefault(); } });
+  setStars(5);
+})();
 function setReviews(d) {
   FEED_READY = true; REVIEWS_LIVE = !!(d && d.reviewsLive);
   const list = REVIEWS_LIVE ? (d.reviews || []).slice(0, 6) : [];
   $("#reviewsec").hidden = !list.length;
-  $("#reviewgrid").innerHTML = list.map(r => `<article class="rcard"><span class="st" aria-label="${r.stars} out of 5 stars">${"\u2605".repeat(r.stars)}${"\u2606".repeat(5 - r.stars)}</span><p>${esc(r.text)}</p><span><b>${esc(r.name)}</b>${r.where ? ` <small>&middot; ${esc(r.where)}</small>` : ""}</span></article>`).join("");
+  $("#reviewgrid").innerHTML = list.map(r => `<article class="rcard"><span class="st" aria-label="${r.stars} out of 5 stars">${starsHtml(r.stars)}</span><p>${esc(r.text)}</p><span><b>${esc(r.name)}</b>${r.where ? ` <small>&middot; ${esc(r.where)}</small>` : ""}</span></article>`).join("");
   if (seg()[0] === "review" || location.hash === "#review") route();
 }
 function show(watches, updated, sold) {

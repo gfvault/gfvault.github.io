@@ -92,7 +92,11 @@ button[type=submit],.cta{background:var(--navy);color:#fff;border:0;padding:14px
 button[type=submit]:hover,.cta:hover{background:var(--atl)}
 /* reviews */
 .rcard{border:1px solid var(--ice);border-radius:var(--r);padding:20px;background:#fff;display:flex;flex-direction:column;gap:8px}
-.rcard .st{color:#C9A227;letter-spacing:2px;font-size:17px}.rcard p{margin:0;color:var(--gun);line-height:1.55}.rcard b{color:var(--navy)}.rcard small{color:var(--slate)}
+.rcard p{margin:0;color:var(--gun);line-height:1.55}.rcard b{color:var(--navy)}.rcard small{color:var(--slate)}
+.rate{display:grid;gap:6px}.rate .rlab{font-size:13px;font-weight:600;color:var(--navy)}.rate .pick{display:flex;align-items:center;gap:14px}.rate output{font:600 14px Inter,Arial;color:var(--slate)}
+.stars,.rcard .st{display:inline-flex}.stars{gap:2px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;padding:2px 0}.stars:focus-visible{outline:2px solid var(--atl);outline-offset:3px;border-radius:6px}
+.s{font-size:38px;line-height:1;--f:0%;background:linear-gradient(90deg,#C9A227 var(--f),#D5DAE1 var(--f));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.rcard .st{gap:1px}.rcard .st .s{font-size:19px}
 /* press + sending feedback */
 button,.btn,.cta,.card,nav a,.filters button{-webkit-tap-highlight-color:transparent;transition:transform .08s,filter .08s,background .15s}
 button:active:not(:disabled),.btn:active,.cta:active,.card:active,nav a:active{transform:scale(.97);filter:brightness(.9)}
