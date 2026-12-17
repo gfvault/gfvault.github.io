@@ -452,7 +452,7 @@ function paintAna(a){const v=$('#view'),M=a.months||[],PL=a.year==='life'?'all t
  '<section class="cardx c6"><h3>Best and weakest flips</h3><p class="sub">By profit.</p><div class="flips">'+flip(a.best||[],'Best')+flip(a.worst||[],'Weakest')+'</div></section>'+
  '<details class="cardx c12"><summary><h3>All the numbers</h3></summary><div class="kpis">'+a.kpi.filter(k=>TOP.indexOf(k[0])<0).map(k=>'<div class="kpi"><span>'+esc(k[0])+'</span><b>'+kv(k)+'</b></div>').join('')+'</div></details>'+
  '<section class="cardx c12"><h3>Detail tables</h3><p class="sub">Pick any breakdown.</p><div class="dsel"><select id="adsel" aria-label="Breakdown">'+ADET.map(x=>'<option value="'+x[0]+'"'+(x[0]===ADS?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></div><div id="adout">'+adet(a,ADS)+'</div></section></div></div>';
- if(PSCROLL){const el=document.getElementById(PSCROLL);if(el){PSCROLL=null;setTimeout(()=>el.scrollIntoView({block:'start'}),60)}}
+ if(PSCROLL){const id=PSCROLL,go=()=>{const el=document.getElementById(id);if(el)el.scrollIntoView({block:'start'})};PSCROLL=null;setTimeout(go,60);setTimeout(go,600)}
  wirePend(v);swr('booksData',d=>{BKF=d;const el=$('#flowbox');if(el&&VIEW==='ana')el.innerHTML=flowBox(a)});v.querySelectorAll('.aper button').forEach(b=>b.onclick=()=>anaPick(b.dataset.p));$('#adsel').onchange=e=>{ADS=e.target.value;$('#adout').innerHTML=adet(a,ADS)}}
 function heading(){const b=document.querySelector('.tabs button[data-v="'+VIEW+'"]'),h=new Date().getHours(),t=$('#ptitle');if(!t)return;
  $('#pdate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
