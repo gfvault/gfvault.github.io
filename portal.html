@@ -772,12 +772,12 @@ const OPEN=['New','Replied','Offer sent'];
 function ago(h){return h<1?'just now':h<24?h+'h ago':Math.floor(h/24)+'d ago'}
 let RV=null;
 function revView(){$('#view').innerHTML='<p class="muted">Loading…</p>';swr('reviewsData',d=>{RV=d;revRender()})}
-function revRender(){const v=$('#view'),d=RV,pend=d.reviews.filter(x=>x.status==='Pending').length,st=n=>'★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n);
+function revRender(){const v=$('#view'),d=RV,pend=d.reviews.filter(x=>x.status==='Pending').length,st=n=>'★'.repeat(Math.floor(n))+(n%1?'½':'')+'☆'.repeat(5-Math.ceil(n));
  v.innerHTML='<div class="split eq"><div class="sheetbox"><b>Reviews on the website: '+(d.live?'LIVE':'OFF')+'</b><p class="muted">'+(d.live?'Approved reviews show on the home page, and invoices ask buyers to leave one.':'Nothing shows on the site yet, and invoices do not mention reviews. Add or approve some reviews, then go live.')+'</p>'+
  fld('rv_google','Google review link (optional, add it once you have a Google profile)',d.google,'url')+
  '<button class="btn" id="rvlive" type="button">'+(d.live?'Turn off':'Go live')+'</button><button class="btn ghost" id="rvg" type="button">Save Google link</button></div>'+
  '<div class="sheetbox"><b>Add a review</b><p class="muted">Paste one a customer sent you (text, DM, email). It is approved right away.</p>'+fld('rv_name','Name (like Mike R.)','')+
- '<div class="g2"><div>'+fld('rv_where','Where (optional)','')+'</div><div><label>Stars</label><select name="rv_stars"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div></div>'+
+ '<div class="g2"><div>'+fld('rv_where','Where (optional)','')+'</div><div><label>Stars</label><select name="rv_stars"><option>5</option><option>4.5</option><option>4</option><option>3.5</option><option>3</option><option>2.5</option><option>2</option><option>1.5</option><option>1</option><option>0.5</option><option>0</option></select></div></div>'+
  '<label>Review</label><textarea name="rv_text" rows="3"></textarea>'+fld('rv_source','Where it came from (text, Instagram, eBay…)','')+'<button class="btn" id="rvadd" type="button">Add review</button></div></div>'+
  '<h3 style="margin-top:14px">All reviews'+(pend?' ('+pend+' waiting for you)':'')+'</h3>'+
  (d.reviews.length?d.reviews.map(x=>'<div class="card" style="padding:12px"><b>'+esc(x.name)+'</b> · '+st(x.stars)+' <span class="muted">'+esc(x.status)+' · '+esc(x.when)+(x.source?' · '+esc(x.source):'')+'</span><p style="margin:6px 0;white-space:pre-wrap">'+esc(x.text)+'</p>'+
