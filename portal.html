@@ -302,14 +302,16 @@ function kpiPanels(K){/* Dashboard numbers, grouped: Performance, Goal, Money. L
   if(/sales|sold|avg|roi|days/i.test(lab)&&!/pending|cash|debt|asset/i.test(lab))P.push(o);else Mo.push(o)});
  const cell=o=>'<div class="kx"'+TA(DT(o.lab))+'><span class="kl">'+esc(o.lab)+'</span><b class="kv'+(o.neg?' neg':'')+'">'+esc(o.v)+'</b>'+
   (o.tgt?'<span class="kt '+(o.bad?'bad':o.ok?'ok':'')+'">'+(o.bad?'Off target':o.ok?'On target':'Target')+' · '+esc(o.tgt)+'</span>':o.sub?'<span class="ks">'+esc(o.sub)+'</span>':'')+'</div>';
- const ORD=['^cash$','payouts','watches at cost','^debt','net assets','cash if'],rk=o=>{const i=ORD.findIndex(r=>new RegExp(r,'i').test(o.lab));return i<0?99:i};Mo.sort((a,b)=>rk(a)-rk(b));
+ const tn=s=>parseFloat(String(s).replace(/[^0-9.-]/g,''))||0,fc=Mo.find(o=>/^cash$/i.test(o.lab)),fp=Mo.find(o=>/payouts/i.test(o.lab)),fw=Mo.find(o=>/watches at cost/i.test(o.lab));
+ if(fc&&fp&&fw&&!Mo.some(o=>/total assets/i.test(o.lab))){const ta=tn(fc.v)+tn(fp.v)+tn(fw.v);Mo.push({lab:'Total assets',sub:'Cash + owed to you + stock',tgt:'',ok:false,bad:false,v:'$'+Math.round(ta).toLocaleString('en-US'),neg:false,ta:ta})}
+ const ORD=['^cash$','payouts','watches at cost','total assets','^debt','net assets','cash if'],rk=o=>{const i=ORD.findIndex(r=>new RegExp(r,'i').test(o.lab));return i<0?99:i};Mo.sort((a,b)=>rk(a)-rk(b));
  const num=s=>parseFloat(String(s).replace(/[^0-9.-]/g,''))||0,na=Mo.find(o=>/net assets/i.test(o.lab)),gN=goal?num(goal.goal):0;
  const gl=(a,b,c)=>'<div class="gg"><span>'+a+'</span><b class="'+(c||'')+'">'+b+'</b></div>';
  const pct=goal?Math.max(0,Math.min(100,parseFloat(String(goal.v).replace(/[^0-9.-]/g,''))||0)):0;
  return '<div class="kxg">'+
   '<section class="kxp kperf"><h4>Performance <small>this year</small></h4><div class="kxin">'+(hero?'<div class="kx khero"'+TA('ana:fl-profit')+'><span class="kl">'+esc(hero.lab)+'</span><b class="kv'+(hero.neg?' neg':'')+'">'+esc(hero.v)+'</b>'+(hero.sub?'<span class="ks">'+esc(hero.sub)+'</span>':'')+'</div>':'')+'<div class="kxc">'+P.map(cell).join('')+'</div></div></section>'+
   (goal?'<section class="kxp kgoal"'+TA('ana:fl-money')+'><h4>Goal</h4><div class="gv"><b>'+esc(goal.v)+'</b><span>of '+esc(goal.goal||'goal')+'</span></div><div class="gbar"><i style="width:'+pct+'%"></i></div><div class="gls">'+
-   (na?gl('Net assets now',esc(na.v),na.neg?'neg':''):'')+(na&&gN?gl('Still to go','$'+Math.max(0,Math.round(gN-num(na.v))).toLocaleString('en-US')):'')+
+   (Mo.find(o=>o.ta!=null)?gl('Total assets <small>(before debt)</small>',esc(Mo.find(o=>o.ta!=null).v)):'')+(na?gl('Net assets now <small>(after debt, the goal)</small>',esc(na.v),na.neg?'neg':''):'')+(na&&gN?gl('Still to go','$'+Math.max(0,Math.round(gN-num(na.v))).toLocaleString('en-US')):'')+
    (growth?gl(esc(growth.lab)+(growth.sub?' <small>('+esc(growth.sub)+')</small>':''),esc(growth.v),growth.neg?'neg':'pos'):'')+'</div></section>':'')+
   '<section class="kxp kmoney"><h4>Money <small>right now</small></h4><div class="kxc">'+Mo.map(cell).join('')+'</div></section></div>'}
 function pendBox(p,booked,bookedLab){if(!p||!p.n)return '';const cash=p.basis==='cash';
@@ -328,7 +330,7 @@ function dashTop(a){if(!a||!a.kpi)return '';const K={};a.kpi.forEach(k=>K[k[0]]=
 let PSCROLL=null;
 /* Tap-through: any element with data-to jumps to the breakdown behind it. tab:x = a tab, books:x = a Books sub-tab, ana:id = a section on Analytics, here:id = a spot on this page, sale:STOCK = that watch's sale form. */
 const TA=g=>g?' data-to="'+g+'" role="button" tabindex="0"':'';
-const DT=lab=>{const l=String(lab||'').toLowerCase();return /pending|payout|receiv/.test(l)?'tab:pay':/at cost|inventory|in stock|stock/.test(l)?'tab:inv':/net assets|net worth/.test(l)?'ana:fl-money':/debt|owe|^cash|cash if|account|balance/.test(l)?'books:money':/margin|roi/.test(l)?'ana:sec-brand':/days/.test(l)?'ana:sec-hold':/sales|sold/.test(l)?'tab:sold':/expense/.test(l)?'books:exp':/revenue/.test(l)?'ana:sec-months':/profit|loss/.test(l)?'ana:fl-profit':''};
+const DT=lab=>{const l=String(lab||'').toLowerCase();return /total assets/.test(l)?'ana:fl-money':/pending|payout|receiv/.test(l)?'tab:pay':/at cost|inventory|in stock|stock/.test(l)?'tab:inv':/net assets|net worth/.test(l)?'ana:fl-money':/debt|owe|^cash|cash if|account|balance/.test(l)?'books:money':/margin|roi/.test(l)?'ana:sec-brand':/days/.test(l)?'ana:sec-hold':/sales|sold/.test(l)?'tab:sold':/expense/.test(l)?'books:exp':/revenue/.test(l)?'ana:sec-months':/profit|loss/.test(l)?'ana:fl-profit':''};
 function goTo(g){const i=g.indexOf(':'),t=g.slice(0,i),x=g.slice(i+1),sc=id=>{const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})};
  if(t==='tab')return goTab(x);
  if(t==='books'){BKT=x;return goTab('books')}
