@@ -206,7 +206,13 @@ let D=null,VIEW='dash';
 const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money=v=>v===''||v==null||isNaN(v)?'':'$'+Number(v).toLocaleString(undefined,{maximumFractionDigits:0});
 function toast(t){const m=$('#msg');m.textContent=t;m.style.display='block';setTimeout(()=>m.style.display='none',3500)}
-let TOKEN='';try{TOKEN=localStorage.getItem('gft')||''}catch(e){}
+/* Sign-in lasts 24 hours from the moment you enter the password. Past that (or with no sign-in time on record), the token and every saved copy of the numbers are erased before anything is painted. */
+const SESS=86400000;let TOKEN='';try{TOKEN=localStorage.getItem('gft')||''}catch(e){}
+function wipe(){try{Object.keys(localStorage).filter(k=>/^gf/.test(k)&&k!=='gffsort').forEach(k=>localStorage.removeItem(k))}catch(e){}}
+function fresh(){let t=0;try{t=+localStorage.getItem('gft_t')||0}catch(e){}const a=Date.now()-t;return !!TOKEN&&t>0&&a<SESS&&a>-60000}
+function expire(){if(TOKEN&&!fresh()){TOKEN='';wipe();location.reload();return true}return false}
+if(!fresh()){TOKEN='';wipe()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)expire()});addEventListener('pageshow',expire);setInterval(expire,30000);
 let BUSY=0,LASTB=null,LASTT=0;
 document.addEventListener('click',e=>{LASTB=e.target.closest('button');LASTT=Date.now()},true);
 const API='https://script.google.com/macros/s/AKfycbyXfGhkw1ClKhTPCar8ZsOjcPztJA4rVSXvnFUQ8IM5S0x6xQpGHIVui6Ykbf-GOIoa/exec';
@@ -218,7 +224,7 @@ function post(fn,a,ms){const b=JSON.stringify({fn:fn,args:a}),direct=()=>fetch(A
  return EDGE?fetch(EDGE,{method:'POST',body:b,headers:{'content-type':'application/json'},signal:AbortSignal.timeout(ms)}).then(r=>r.ok?r.json():Promise.reject()).catch(direct):direct()}
 function send(fn,a){if(!READS[fn])return post(fn,a,fn==='uploadPhoto'||fn==='filesUpload'?180000:60000);
  return new Promise((ok,no)=>{let n=0,fails=0,done=false;const go=()=>{if(done||n>=3)return;n++;post(fn,a,45000).then(j=>{if(!done){done=true;ok(j)}},()=>{fails++;if(!done&&fails>=3){done=true;no(new Error('x'))}})};go();setTimeout(go,2500);setTimeout(go,6000)})}
-function call(fn,...a){const btn=LASTB&&Date.now()-LASTT<400?LASTB:null,bar=$('#bar');if(btn)btn.classList.add('busy');BUSY++;bar.className='on';
+function call(fn,...a){if(fn!=='login'&&expire())return new Promise(()=>{});const btn=LASTB&&Date.now()-LASTT<400?LASTB:null,bar=$('#bar');if(btn)btn.classList.add('busy');BUSY++;bar.className='on';
  const fin=()=>{BUSY--;if(btn)btn.classList.remove('busy');if(BUSY<=0){BUSY=0;bar.className=''}};
  if(fn!=='login'&&fn!=='logout'||fn==='logout')a.unshift(TOKEN);
  return send(fn,a).catch(()=>{throw new Error('Connection problem. Try again.')})
@@ -226,11 +232,11 @@ function call(fn,...a){const btn=LASTB&&Date.now()-LASTT<400?LASTB:null,bar=$('#
 let TOUCH=false;document.addEventListener('pointerdown',()=>{TOUCH=true},true);document.addEventListener('keydown',()=>{TOUCH=true},true);
 function show(d){D=d;$('#who').textContent=d.user;$('#out').style.display='inline-block';document.querySelector('.tabs').style.display='flex'}
 /* Instant open: paint the last copy of the data saved on this device right away, then refresh it in the background (re-paints only if you have not touched anything yet). */
-function boot(){let cached=false;try{const c=TOKEN&&JSON.parse(localStorage.getItem('gfd')||'null');if(c&&c.watches&&c.lists){show(c);render();cached=true}}catch(e){}
+function boot(){if(!TOKEN){lock();return Promise.resolve()}let cached=false;try{const c=TOKEN&&JSON.parse(localStorage.getItem('gfd')||'null');if(c&&c.watches&&c.lists){show(c);render();cached=true}}catch(e){}
  return call('portalData').then(d=>{synced();try{localStorage.setItem('gfd',JSON.stringify(d))}catch(e){}show(d);if(!cached||!TOUCH){const cw=CURW&&CURW.stock&&d.watches.find(x=>x.stock===CURW.stock);if(cw){POPPING=true;form(cw);POPPING=false}else render()}}).catch(e=>{if(/LOCKED/.test(e.message))lock()})}
 function load(){return call('portalData').then(d=>{try{localStorage.setItem('gfd',JSON.stringify(d))}catch(e){}show(d);render()}).catch(e=>{if(/LOCKED/.test(e.message))lock()})}
-function lock(){D=null;try{localStorage.removeItem('gfd');Object.keys(localStorage).filter(k=>/^gf(c_|ana|dash)/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}$('#out').style.display='none';document.querySelector('.tabs').style.display='none';$('#view').innerHTML='<div class="sheetbox" style="max-width:380px;margin:24px auto"><h3>Founder sign in</h3><p class="muted">GF Vault founders only.</p><form id="pw"><label>Email</label><input type="email" name="e" autocomplete="username" autocapitalize="none" required><label>Password</label><input type="password" name="p" autocomplete="current-password" required><button class="btn" type="submit">Sign in</button></form></div>';$('#pw').onsubmit=e=>{e.preventDefault();call('login',e.target.e.value,e.target.p.value).then(r=>{TOKEN=r.token;try{localStorage.setItem('gft',TOKEN)}catch(x){}load()}).catch(()=>{e.target.p.value=''})}}
-$('#out').onclick=()=>{call('logout').catch(()=>{});TOKEN='';try{localStorage.removeItem('gft')}catch(e){}lock()}
+function lock(){const had=!!D;D=null;TOKEN='';wipe();if(had){location.reload();return}try{DASH=null;ANA=null;BKF=null}catch(e){}$('#out').style.display='none';document.querySelector('.tabs').style.display='none';$('#view').innerHTML='<div class="sheetbox" style="max-width:380px;margin:24px auto"><h3>Founder sign in</h3><p class="muted">GF Vault founders only.</p><form id="pw"><label>Email</label><input type="email" name="e" autocomplete="username" autocapitalize="none" required><label>Password</label><input type="password" name="p" autocomplete="current-password" required><button class="btn" type="submit">Sign in</button></form></div>';$('#pw').onsubmit=e=>{e.preventDefault();call('login',e.target.e.value,e.target.p.value).then(r=>{TOKEN=r.token;try{localStorage.setItem('gft',TOKEN);localStorage.setItem('gft_t',String(Date.now()))}catch(x){}load()}).catch(()=>{e.target.p.value=''})}}
+$('#out').onclick=()=>{call('logout').catch(()=>{});lock()}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if((e.metaKey||e.ctrlKey||e.shiftKey)&&ROUTED){window.open('/portal'+(PV[b.dataset.v]?'/'+PV[b.dataset.v]:''),'_blank');return}VIEW=b.dataset.v;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));render()};
 const tw=(p,n)=>/=w[0-9]+$/.test(p)?p.split('=w')[0]+'=w'+n:p;   // ask Google for a smaller copy: lists load fast, full resolution stays on the site
 function siteTick(w){return w.status&&!/^In Stock$|^Sold$/.test(w.status)?'':'<button type="button" class="site'+(w.onsite===false?' off':'')+'" data-site="'+esc(w.stock)+'" aria-pressed="'+(w.onsite!==false)+'" aria-label="Show '+esc(w.stock)+' on the website">'+(w.onsite===false?'Hidden from site':'✓ On website')+'</button>'}
