@@ -974,4 +974,4 @@ if(ROUTED){readPath();if(location.pathname.indexOf('/portal.html')===0)history.r
 window.addEventListener('popstate',()=>{if(!ROUTED||!D)return;POPPING=true;readPath();render();POPPING=false});
 document.querySelector('.tabs').addEventListener('auxclick',e=>{const b=e.target.closest('button');if(b&&e.button===1&&ROUTED)window.open('/portal'+(PV[b.dataset.v]?'/'+PV[b.dataset.v]:''),'_blank')});
 boot();
-</script></body></html>
+</script><script src="/assets/buyer-portal.js?v=0a439828"></script></body></html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Buyer details · GF Vault</title>
+<meta property="og:title" content="GF Vault · Buyer details">
+<meta property="og:description" content="Enter your invoice and shipping details.">
+<meta property="og:image" content="https://gfvaultco.com/assets/og.jpg?v=3">
+<link rel="icon" type="image/png" href="/assets/favicon.png?v=3">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<style>
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(/assets/fonts/inter-400.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(/assets/fonts/inter-600.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:700;font-display:swap;src:url(/assets/fonts/inter-700.woff2) format('woff2')}
+:root{--navy:#0A2148;--atl:#1A4F86;--slate:#667484;--gun:#353E4A;--silver:#C4CDD6;--ice:#EEF2F6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Arial,sans-serif;background:var(--ice);color:var(--gun);line-height:1.5}
+header{background:#fff;text-align:center;padding:16px;border-bottom:1px solid #E2E8EF}
+header img{height:52px;max-width:80%}
+.hero{background:var(--navy);color:#fff;text-align:center;padding:26px 18px 30px}
+.hero p{color:#DCE4EC;font-size:15px}
+h1{font-size:28px;letter-spacing:-.5px;margin-bottom:6px}
+main{max-width:600px;margin:0 auto;padding:16px 14px 40px}
+.card{background:#fff;border-radius:14px;padding:18px;margin-bottom:14px;min-width:0}
+h2{font-size:17px;color:var(--navy);margin-bottom:4px}
+.sub{font-size:13px;color:var(--slate);margin-bottom:6px}
+label{display:block;font-size:13px;font-weight:600;color:var(--navy);margin-top:12px}
+input,select,textarea{display:block;width:100%;min-width:0;margin-top:5px;font:16px Inter,Arial,sans-serif;color:var(--navy);padding:12px;border:1px solid var(--silver);border-radius:10px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--atl);outline-offset:1px}
+.csz{display:grid;grid-template-columns:1fr 1fr;gap:10px}.csz label:first-child{grid-column:1/-1}
+.watch{display:flex;gap:12px;align-items:center;margin-top:10px}
+.watch img{width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--ice);flex:0 0 auto}
+.watch b{display:block;color:var(--navy);font-size:14px}.watch span{font-size:12px;color:var(--slate)}
+.warn{background:var(--navy);color:#fff;border-radius:10px;padding:12px 14px;font-size:14px;margin-top:10px}
+.find{display:block;text-align:center;margin-top:10px;padding:11px;border:1px solid var(--silver);border-radius:10px;font-weight:600;color:var(--atl);text-decoration:none}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;color:var(--gun)}
+.check input{width:20px;height:20px;flex:0 0 auto;margin:2px 0 0;accent-color:var(--navy)}
+button{width:100%;background:var(--navy);color:#fff;border:0;border-radius:12px;padding:16px;font:700 16px Inter,Arial,sans-serif;cursor:pointer}
+button:disabled{opacity:.6}
+#msg{margin-top:10px;text-align:center;font-size:14px;color:#b3261e;font-weight:600}
+a{color:var(--atl)}
+footer{text-align:center;font-size:12px;color:var(--slate);padding:6px 14px 30px}
+[hidden]{display:none!important}
+.hp{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<header><img src="/assets/wordmark.svg" alt="GF Vault"></header>
+<div class="hero"><h1>Your invoice details</h1><p>Two minutes. We use this to prepare your invoice and ship your watch.</p></div>
+<main>
+<form id="f">
+  <section class="card" id="watchcard" hidden><h2>Your purchase</h2><div id="watches"></div></section>
+  <section class="card" id="askwatch"><h2>Your purchase</h2><label>Watch you are buying<input id="watchtext" maxlength="160" placeholder="Brand and model" required></label></section>
+
+  <section class="card"><h2>About you</h2>
+    <label>Full legal name<input name="name" autocomplete="name" maxlength="80" required></label>
+    <p class="sub">Exactly as it appears on your photo ID.</p>
+    <label>Email<input name="email" type="email" autocomplete="email" maxlength="120" required></label>
+    <label>Phone (optional)<input name="phone" type="tel" autocomplete="tel" maxlength="30"></label>
+  </section>
+
+  <section class="card"><h2>Your address</h2><p class="sub">Your physical address, for the invoice. No P.O. boxes.</p>
+    <label>Street address<input name="street" autocomplete="address-line1" maxlength="100" required></label>
+    <label>Apt, suite or unit (optional)<input name="unit" autocomplete="address-line2" maxlength="40"></label>
+    <div class="csz"><label>City<input name="city" autocomplete="address-level2" maxlength="60" required></label>
+    <label>State<select name="state" autocomplete="address-level1" required></select></label>
+    <label>ZIP<input name="zip" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{5}(-[0-9]{4})?" maxlength="10" required></label></div>
+  </section>
+
+  <section class="card"><h2>Delivery</h2>
+    <label>How will you get your watch?<select name="delivery"><option value="fedex">Ship to FedEx Print &amp; Ship</option><option value="pickup">Meet in person (Collierville, Tennessee area)</option></select></label>
+    <div id="fedex">
+      <div class="warn"><b>It must be a FedEx Office Print &amp; Ship Center.</b><br>We cannot ship to a FedEx counter inside Walgreens, Dollar General, a grocery store or another retailer, or to a drop box.</div>
+      <a class="find" href="https://local.fedex.com/en-us" target="_blank" rel="noopener">Find your closest center &rarr;</a>
+      <label>Center street address<input name="fstreet" maxlength="120" required></label>
+      <div class="csz"><label>City<input name="fcity" maxlength="60" required></label>
+      <label>State<select name="fstate" required></select></label>
+      <label>ZIP<input name="fzip" inputmode="numeric" pattern="[0-9]{5}(-[0-9]{4})?" maxlength="10" required></label></div>
+      <label class="check"><input type="checkbox" name="c_fedex" required><span>I checked that this is a FedEx Office Print &amp; Ship Center, not a retailer counter.</span></label>
+      <label class="check"><input type="checkbox" name="c_id" required><span>I will pick it up myself with a government photo ID matching the name above, sign for it, and collect it promptly so it is not returned.</span></label>
+    </div>
+  </section>
+
+  <section class="card"><h2>Payment</h2>
+    <label>How will you pay?<select name="payment" required><option value="">Choose&hellip;</option><option>Wire</option><option>Zelle</option></select></label>
+    <p class="sub" style="margin-top:8px">Payment instructions come on your invoice from gfvaultco@gmail.com. Before sending money, make sure the invoice came from that exact address. Your watch ships after payment clears.</p>
+    <label>Anything else we should know? (optional)<textarea name="notes" rows="3" maxlength="500"></textarea></label>
+  </section>
+
+  <section class="card">
+    <label class="check" style="margin-top:0"><input type="checkbox" name="c_terms" required><span>I am 18 or older, the details above are correct, and I agree to the <a href="/terms" target="_blank">Terms of Service</a> (including the 15-day return policy and 10% restocking fee) and <a href="/privacy" target="_blank">Privacy Policy</a>.</span></label>
+  </section>
+  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button type="submit">Send my details</button>
+  <p id="msg" role="status"></p>
+</form>
+<section class="card" id="done" hidden><h2>Got it, thank you.</h2><p>Your details are with GF Vault. We will send your invoice to <b id="doneemail"></b>. Questions? Email <a href="mailto:gfvaultco@gmail.com">gfvaultco@gmail.com</a>.</p></section>
+</main>
+<footer>GF Vault · Collierville, Tennessee · gfvaultco@gmail.com</footer>
+<script>
+(() => {
+const FEED_URL = "https://script.google.com/macros/s/AKfycbyXfGhkw1ClKhTPCar8ZsOjcPztJA4rVSXvnFUQ8IM5S0x6xQpGHIVui6Ykbf-GOIoa/exec";
+const $ = s => document.querySelector(s), f = $("#f"), el = n => f.elements[n];
+const STATES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ");
+["state", "fstate"].forEach(n => el(n).innerHTML = '<option value="">Choose</option>' + STATES.map(s => "<option>" + s + "</option>").join(""));
+
+// ?w=GF26-001,GF26-002 names the watches; &n= carries their titles for watches no longer on the public feed
+const q = new URLSearchParams(location.search);
+const stocks = (q.get("w") || "").split(",").map(s => s.trim().toUpperCase()).filter(s => /^[A-Z]{2}\d{2}-\d{3}$/.test(s)).slice(0, 8);
+const titles = (q.get("n") || "").split("|");
+const cards = stocks.map((s, i) => {
+  const d = document.createElement("div"); d.className = "watch";
+  const img = document.createElement("img"); img.alt = ""; img.hidden = true;
+  const t = document.createElement("div"), b = document.createElement("b"), sm = document.createElement("span");
+  b.textContent = (titles[i] || "Your watch").slice(0, 90); sm.textContent = s;
+  t.append(b, sm); d.append(img, t); $("#watches").append(d);
+  return {s, img, b};
+});
+if (cards.length) {
+  $("#watchcard").hidden = false; $("#askwatch").hidden = true; $("#watchtext").disabled = true;
+  fetch("/feed").then(r => r.json()).then(d => cards.forEach(c => {
+    const w = (d.watches || []).find(x => x.stock === c.s); if (!w) return;
+    c.b.textContent = [w.brand, w.model].join(" ");
+    if (w.photos && w.photos[0]) { c.img.src = w.photos[0]; c.img.hidden = false; }
+  })).catch(() => {});
+}
+
+const fedex = () => {
+  const on = el("delivery").value === "fedex";
+  $("#fedex").hidden = !on;
+  $("#fedex").querySelectorAll("input,select").forEach(i => i.disabled = !on);
+};
+el("delivery").addEventListener("change", fedex); fedex();
+
+f.addEventListener("submit", async e => {
+  e.preventDefault();
+  const v = n => String(el(n).value || "").replace(/\s+/g, " ").trim();
+  const msg = $("#msg"), btn = f.querySelector("button"), ship = v("delivery") === "fedex";
+  msg.textContent = "";
+  if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(v("email"))) { msg.textContent = "Please check your email address."; return; }
+  if (/^p\.?\s*o\.?\s*box/i.test(v("street"))) { msg.textContent = "Please give a physical street address, not a P.O. box."; return; }
+  if (ship && /walgreens|dollar general|office ?depot|office ?max|kroger|albertsons|safeway|cvs|drop ?box/i.test(v("fstreet"))) { msg.textContent = "That looks like a retailer counter. Please choose a FedEx Office Print & Ship Center."; return; }
+  const list = stocks.length ? stocks.join(", ") : v("watchtext") || $("#watchtext").value.trim();
+  const rows = [["Watches", stocks.join(", ")], ["Watch", stocks.length ? cards.map(c => c.b.textContent).join(" / ") : $("#watchtext").value.trim()],
+    ["Full name", v("name")], ["Email", v("email")], ["Phone", v("phone")], ["Street", v("street")], ["Unit", v("unit")], ["City", v("city")], ["State", v("state")], ["ZIP", v("zip")],
+    ["Delivery", ship ? "FedEx Office Print & Ship Center" : "Meet in person"]]
+    .concat(ship ? [["FedEx street", v("fstreet")], ["FedEx city", v("fcity")], ["FedEx state", v("fstate")], ["FedEx ZIP", v("fzip")]] : [])
+    .concat([["Payment", v("payment")], ["Notes", v("notes")], ["Agreed", "Terms of Service and Privacy Policy"]]);
+  const body = {intent: "Contact message", name: v("name"), contact: v("email"), brand: "Invoice details", model: list.slice(0, 120), website: el("website").value,
+    notes: "GF VAULT BUYER FORM\n" + rows.map(r => r[0] + ": " + r[1]).join("\n")};
+  btn.disabled = true; btn.textContent = "Sending…";
+  try {
+    const r = await fetch(FEED_URL, {method: "POST", body: JSON.stringify(body), signal: AbortSignal.timeout(30000)});
+    const d = await r.json(); if (!d.ok) throw new Error();
+    f.hidden = true; $("#doneemail").textContent = v("email"); $("#done").hidden = false; scrollTo(0, 0);
+  } catch (x) {
+    msg.textContent = "We couldn't confirm that was sent. Please try again, or email gfvaultco@gmail.com.";
+    btn.disabled = false; btn.textContent = "Send my details";
+  }
+});
+})();
+</script>
+</body>
+</html>
