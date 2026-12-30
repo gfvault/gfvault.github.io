@@ -74,7 +74,7 @@ footer{text-align:center;font-size:12px;color:var(--slate);padding:6px 14px 30px
     <div id="fedex">
       <div class="warn"><b>It must be a FedEx Office Print &amp; Ship Center.</b><br>We cannot ship to a FedEx counter inside Walgreens, Dollar General, a grocery store or another retailer, or to a drop box.</div>
       <a class="find" href="https://local.fedex.com/en-us" target="_blank" rel="noopener">Find your closest center &rarr;</a>
-      <label>Center street address<input name="fstreet" maxlength="120" required></label>
+      <label>FedEx address<input name="fstreet" maxlength="120" required></label>
       <div class="csz"><label>City<input name="fcity" maxlength="60" required></label>
       <label>State<select name="fstate" required></select></label>
       <label>ZIP<input name="fzip" inputmode="numeric" pattern="[0-9]{5}(-[0-9]{4})?" maxlength="10" required></label></div>
@@ -89,12 +89,10 @@ footer{text-align:center;font-size:12px;color:var(--slate);padding:6px 14px 30px
     <label>Anything else we should know? (optional)<textarea name="notes" rows="3" maxlength="500"></textarea></label>
   </section>
 
-  <section class="card">
-    <label class="check" style="margin-top:0"><input type="checkbox" name="c_terms" required><span>I am 18 or older, the details above are correct, and I agree to the <a href="/terms" target="_blank">Terms of Service</a> (including the 15-day return policy and 10% restocking fee) and <a href="/privacy" target="_blank">Privacy Policy</a>.</span></label>
-  </section>
   <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
   <button type="submit">Send my details</button>
   <p id="msg" role="status"></p>
+  <p class="sub" style="text-align:center;margin-top:10px">By sending, you agree to our <a href="/terms" target="_blank">Terms of Service</a> and <a href="/privacy" target="_blank">Privacy Policy</a>.</p>
 </form>
 <section class="card" id="done" hidden><h2>Got it, thank you.</h2><p>Your details are with GF Vault. We will send your invoice to <b id="doneemail"></b>. Questions? Email <a href="mailto:gfvaultco@gmail.com">gfvaultco@gmail.com</a>.</p></section>
 </main>
@@ -147,7 +145,7 @@ f.addEventListener("submit", async e => {
     ["Full name", v("name")], ["Email", v("email")], ["Phone", v("phone")], ["Street", v("street")], ["Unit", v("unit")], ["City", v("city")], ["State", v("state")], ["ZIP", v("zip")],
     ["Delivery", ship ? "FedEx Office Print & Ship Center" : "Meet in person"]]
     .concat(ship ? [["FedEx street", v("fstreet")], ["FedEx city", v("fcity")], ["FedEx state", v("fstate")], ["FedEx ZIP", v("fzip")]] : [])
-    .concat([["Payment", v("payment")], ["Notes", v("notes")], ["Agreed", "Terms of Service and Privacy Policy"]]);
+    .concat([["Payment", v("payment")], ["Notes", v("notes")], ["Agreed", "Terms and Privacy Policy, by submitting"]]);
   const body = {intent: "Contact message", name: v("name"), contact: v("email"), brand: "Invoice details", model: list.slice(0, 120), website: el("website").value,
     notes: "GF VAULT BUYER FORM\n" + rows.map(r => r[0] + ": " + r[1]).join("\n")};
   btn.disabled = true; btn.textContent = "Sending…";
