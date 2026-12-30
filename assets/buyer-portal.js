@@ -10,17 +10,42 @@
     return o;
   })).catch(e => { cache = null; throw e; }));
   const title = w => [w.brand, w.model].join(" ");
-  const link = ws => ws.length ? BASE + "?w=" + ws.map(w => w.stock).join(",") + "&n=" + encodeURIComponent(ws.map(title).join("|")) : BASE;
+  /* In-stock watches on the site get their photo and specs from the public feed; anything else carries its title and photo in the link.
+     Serials ride after the # so they are never sent to a server. */
+  const onFeed = w => w.status === "In Stock" && w.onsite !== false;
+  const link = ws => {
+    if (!ws.length) return BASE;
+    const list = f => encodeURIComponent(ws.map(f).join("|"));
+    let u = BASE + "?w=" + ws.map(w => w.stock).join(",");
+    const h = [];
+    if (ws.some(w => w.serial)) h.push("sn=" + list(w => w.serial || ""));
+    if (ws.some(w => !onFeed(w))) h.push("n=" + list(w => onFeed(w) ? "" : title(w)), "p=" + list(w => onFeed(w) ? "" : (w.photo_list || [])[0] || ""));
+    return u + (h.length ? "#" + h.join("&") : "");
+  };
+  const chosen = new Set();   // kept outside the box so a background refresh of the screen never loses the ticks
   const el = html => { const d = document.createElement("div"); d.innerHTML = html; return d.firstChild; };
 
   function sendBox(picked) {
     const all = ((D && D.watches) || []).filter(w => w.status !== "Returned" && w.status !== "Refunded");
     const box = el('<div class="sheetbox bf" style="margin-bottom:14px"><b>Buyer details form</b><p class="muted">Send it to a buyer. Their answers land in Leads and your GF Vault inbox.</p></div>');
     if (!picked) {
-      const p = el('<select multiple size="5" aria-label="Watches they are buying"></select>');
-      all.slice(0, 30).forEach(w => p.add(new Option(w.stock + " · " + title(w) + (w.status === "Sold" ? " (sold)" : ""), w.stock)));
-      p.onchange = () => set(Array.from(p.selectedOptions).map(o => all.find(w => w.stock === o.value)));
-      box.append(el('<label>Watch or watches they are buying (none = they type it in)</label>'), p);
+      const list = el('<div style="max-height:330px;overflow-y:auto;border:1px solid var(--silver);border-radius:10px;margin:6px 0 4px"></div>');
+      const count = el('<div class="muted" style="font-size:13px"></div>');
+      const sel = () => all.filter(w => chosen.has(w.stock));
+      const tally = () => { count.textContent = sel().length ? sel().length + " selected: " + sel().map(w => w.stock).join(", ") : "None selected"; };
+      all.slice().sort((a, b) => (b.status === "In Stock") - (a.status === "In Stock")).slice(0, 40).forEach(w => {
+        const r = el('<label style="display:flex;align-items:center;gap:10px;padding:8px 10px;margin:0;border-bottom:1px solid var(--ice);cursor:pointer"><input type="checkbox" style="width:22px;height:22px;flex:0 0 auto;margin:0;accent-color:var(--navy)"><img alt="" loading="lazy" style="width:46px;height:46px;border-radius:8px;object-fit:cover;background:var(--ice);flex:0 0 auto"><span style="min-width:0"><b style="display:block;font-size:14px"></b><small class="muted"></small></span></label>');
+        const [box1, img, txt] = r.children, ph = (w.photo_list || [])[0];
+        if (ph) img.src = ph; else img.style.visibility = "hidden";
+        txt.children[0].textContent = w.stock + " · " + title(w);
+        txt.children[1].textContent = w.status || "";
+        box1.checked = chosen.has(w.stock);
+        box1.onchange = () => { box1.checked ? chosen.add(w.stock) : chosen.delete(w.stock); tally(); set(sel()); };
+        list.append(r);
+      });
+      tally();
+      box.append(el('<div style="font-weight:700;font-size:14px">Tap the watch or watches they are buying (none = they type it in)</div>'), list, count);
+      picked = sel();
     }
     const row = el('<div class="ibb" style="flex-wrap:wrap"><button type="button" class="btn">Copy link</button><a class="btn ghost">Text</a><a class="btn ghost">Email</a><button type="button" class="btn ghost">QR code</button></div>');
     const [copy, sms, mail, qrb] = row.children, qr = el('<div style="text-align:center;margin-top:10px"></div>');

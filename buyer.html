@@ -30,9 +30,10 @@ label{display:block;font-size:13px;font-weight:600;color:var(--navy);margin-top:
 input,select,textarea{display:block;width:100%;min-width:0;margin-top:5px;font:16px Inter,Arial,sans-serif;color:var(--navy);padding:12px;border:1px solid var(--silver);border-radius:10px;background:#fff}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--atl);outline-offset:1px}
 .csz{display:grid;grid-template-columns:1fr 1fr;gap:10px}.csz label:first-child{grid-column:1/-1}
-.watch{display:flex;gap:12px;align-items:center;margin-top:10px}
-.watch img{width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--ice);flex:0 0 auto}
-.watch b{display:block;color:var(--navy);font-size:14px}.watch span{font-size:12px;color:var(--slate)}
+.watch{display:block;margin-top:12px}.watch+.watch{border-top:1px solid #E2E8EF;padding-top:14px}
+.watch img{display:block;width:100%;max-width:360px;margin:0 auto 10px;aspect-ratio:1;border-radius:12px;object-fit:cover;background:var(--ice)}
+.watch b{display:block;color:var(--navy);font-size:17px;text-align:center}
+.watch dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin-top:8px;font-size:14px}.watch dt{color:var(--slate)}.watch dd{color:var(--navy);font-weight:600;text-align:right;overflow-wrap:anywhere}
 .warn{background:var(--navy);color:#fff;border-radius:10px;padding:12px 14px;font-size:14px;margin-top:10px}
 .find{display:block;text-align:center;margin-top:10px;padding:11px;border:1px solid var(--silver);border-radius:10px;font-weight:600;color:var(--atl);text-decoration:none}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;color:var(--gun)}
@@ -106,21 +107,34 @@ const STATES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD M
 // ?w=GF26-001,GF26-002 names the watches; &n= carries their titles for watches no longer on the public feed
 const q = new URLSearchParams(location.search);
 const stocks = (q.get("w") || "").split(",").map(s => s.trim().toUpperCase()).filter(s => /^[A-Z]{2}\d{2}-\d{3}$/.test(s)).slice(0, 8);
-const titles = (q.get("n") || "").split("|");
+const h = new URLSearchParams(location.hash.slice(1));
+const part = k => (h.get(k) || q.get(k) || "").split("|");
+const titles = part("n"), serials = part("sn"), photos = part("p");
+const safePhoto = u => /^https:\/\/(lh3\.googleusercontent\.com|drive\.google\.com|gfvaultco\.com)\//.test(u || "");
 const cards = stocks.map((s, i) => {
   const d = document.createElement("div"); d.className = "watch";
-  const img = document.createElement("img"); img.alt = ""; img.hidden = true;
-  const t = document.createElement("div"), b = document.createElement("b"), sm = document.createElement("span");
-  b.textContent = (titles[i] || "Your watch").slice(0, 90); sm.textContent = s;
-  t.append(b, sm); d.append(img, t); $("#watches").append(d);
-  return {s, img, b};
+  const img = document.createElement("img"); img.alt = "Your watch"; img.hidden = true; img.referrerPolicy = "no-referrer";
+  const b = document.createElement("b"), dl = document.createElement("dl");
+  b.textContent = (titles[i] || "Your watch").slice(0, 90);
+  d.append(img, b, dl); $("#watches").append(d);
+  const sn = (serials[i] || "").slice(0, 40);
+  const specs = w => {
+    dl.textContent = "";
+    [["Reference", w.ref], ["Serial", sn], ["Year", w.year], ["Dial", w.dial], ["Box & papers", w.set], ["Condition", w.condition], ["Stock #", s]].forEach(r => {
+      if (!r[1]) return;
+      const k = document.createElement("dt"), v = document.createElement("dd"); k.textContent = r[0]; v.textContent = r[1]; dl.append(k, v);
+    });
+  };
+  const photo = u => { if (safePhoto(u)) { img.src = u; img.hidden = false; } };
+  specs({}); photo(photos[i]);
+  return {s, b, sn, specs, photo};
 });
 if (cards.length) {
   $("#watchcard").hidden = false; $("#askwatch").hidden = true; $("#watchtext").disabled = true;
   fetch("/feed").then(r => r.json()).then(d => cards.forEach(c => {
     const w = (d.watches || []).find(x => x.stock === c.s); if (!w) return;
     c.b.textContent = [w.brand, w.model].join(" ");
-    if (w.photos && w.photos[0]) { c.img.src = w.photos[0]; c.img.hidden = false; }
+    c.specs(w); c.photo((w.photos || [])[0]);
   })).catch(() => {});
 }
 
@@ -140,7 +154,7 @@ f.addEventListener("submit", async e => {
   if (/^p\.?\s*o\.?\s*box/i.test(v("street"))) { msg.textContent = "Please give a physical street address, not a P.O. box."; return; }
   if (ship && /walgreens|dollar general|office ?depot|office ?max|kroger|albertsons|safeway|cvs|drop ?box/i.test(v("fstreet"))) { msg.textContent = "That looks like a retailer counter. Please choose a FedEx Office Print & Ship Center."; return; }
   const list = stocks.length ? stocks.join(", ") : v("watchtext") || $("#watchtext").value.trim();
-  const rows = [["Watches", stocks.join(", ")], ["Watch", stocks.length ? cards.map(c => c.b.textContent).join(" / ") : $("#watchtext").value.trim()],
+  const rows = [["Watches", stocks.join(", ")], ["Watch", stocks.length ? cards.map(c => c.b.textContent).join(" / ") : $("#watchtext").value.trim()], ["Serial", cards.map(c => c.sn).filter(Boolean).join(", ")],
     ["Full name", v("name")], ["Email", v("email")], ["Phone", v("phone")], ["Street", v("street")], ["Unit", v("unit")], ["City", v("city")], ["State", v("state")], ["ZIP", v("zip")],
     ["Delivery", ship ? "FedEx Office Print & Ship Center" : "Meet in person"]]
     .concat(ship ? [["FedEx street", v("fstreet")], ["FedEx city", v("fcity")], ["FedEx state", v("fstate")], ["FedEx ZIP", v("fzip")]] : [])
