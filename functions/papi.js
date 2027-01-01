@@ -14,7 +14,7 @@ const AFTER = {   // which copies to rebuild right after each kind of save
   saveSourcing: ["sourcingData"], setChannel: ["dashboard"], setOnSite: ["portalData", "dashboard"],
   needDone: ["dashboard"], needUndo: ["dashboard"], needNote: ["dashboard"], inboxDone: ["dashboard"], inboxNow: ["dashboard", "settingsData"],
   saveSetting: ["settingsData", "portalData"], saveBrands: ["settingsData", "portalData"], setInboxReader: ["settingsData"],
-  backupNow: ["safetyData"], sendInvoice: ["portalData"], saveInvoiceInfo: ["portalData"]
+  backupNow: ["safetyData"], sendInvoice: ["portalData"], saveInvoiceInfo: ["portalData"], markInvoicePaid: ["portalData"]
 };
 const NO_COPY = new Set(["login", "aiAsk", "aiWarm", "aiBench", "invoicePreview", "invoiceDownload", "filesList", "filesMkdir", "filesUpload", "filesRename", "filesArchive", "filesThumbs", "filesSearch"]);
 const FRESH_MS = 15000;
