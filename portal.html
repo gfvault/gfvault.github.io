@@ -643,7 +643,7 @@ function saleInfoBox(w){const d=w.sale_d||{};return '<h3 style="margin-top:0">Sa
  '<div class="g2"><div>'+fld('sell_date','Sell date',d.sell_date,'date')+'</div><div>'+fld('invoice','Invoice #',d.invoice)+'</div></div>'+
  moneyBox(d,w,false)+
  buyerBlock(d)+
- '<label>Sale notes (private)</label><textarea name="notes" rows="2">'+esc(d.notes)+'</textarea><button class="btn" type="submit">Save sale details</button></form>'+invoiceBox(w)+trackBox(w)}
+ '<label>Sale notes (private)</label><textarea name="notes" rows="2">'+esc(d.notes)+'</textarea><button class="btn" type="submit">Save sale details</button></form>'+invoiceBox(w)}
 const n0=v=>Number(String(v==null?'':v).replace(/[^0-9.-]/g,''))||0,r2=v=>Math.round(v*100)/100,usd=v=>(v<0?'-':'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 /* Fee and payout math (2026-12-14). Same rules as the sheet: Settings A6:H20 for platform fees (tiers, flat $, and whether the fee also hits shipping),
    Settings K6:N20 for payment fees. Platform payout = sale + shipping charged - platform fee - payment fee (Grailzee bills its fee to your card, so it pays the full amount).
@@ -702,7 +702,7 @@ function wireMoney(f,w){if(!f||!f.platform_fee)return;const pf=f.platform_fee,am
  f.sold_on.addEventListener('change',()=>{mode=pdt.value&&amt.value!==''&&!/grailzee/i.test(f.sold_on.value)?'payout':'est';calc()});   /* a new platform means a new fee */
  f._money=()=>{const o=Object.fromEntries(new FormData(f));Object.keys(o).forEach(k=>o[k]=String(o[k]).trim());if('b_street' in o){o.buyer_address=buyerJoin(o,true);['b_email','b_phone','b_street','b_street2','b_city','b_state','b_zip'].forEach(k=>delete o[k])}if(mode==='est')o.platform_fee='';if(!o.payout)delete o.payout_amount;return o};
  calc()}
-function wireSaleInfo(w){const f=$('#si');wireInvoice(w);wireTrack(w);wireMoney(f,w);autosave(f,()=>f._money(),o=>call('updateSale',w.stock,o),()=>silentReload().then(()=>wireInvoice(w)));f.onsubmit=e=>{e.preventDefault();const o=f._money();e.target.querySelector('button').disabled=true;
+function wireSaleInfo(w){const f=$('#si');wireInvoice(w);wireMoney(f,w);autosave(f,()=>f._money(),o=>call('updateSale',w.stock,o),()=>silentReload().then(()=>wireInvoice(w)));f.onsubmit=e=>{e.preventDefault();const o=f._money();e.target.querySelector('button').disabled=true;
  call('updateSale',w.stock,o).then(()=>{toast('Saved');return load()}).then(()=>form(D.watches.find(x=>x.stock===w.stock))).catch(()=>e.target.querySelector('button').disabled=false)}}
 function wireSale(w){wireMoney($('#s'),w);$('#s').onsubmit=e=>{e.preventDefault();const o=$('#s')._money();o.stock=w.stock;
  if(!o.sale_price||!o.sold_on){toast('Sale price and Sold on are required');return}
@@ -945,11 +945,12 @@ function ivRender(w,r){const b=$('#ivbox'),ok=!r.missing.length,sameShip=!String
  '<p class="muted">Already paid prints PAID IN FULL with a $0.00 balance and hides the bank details. If it is not paid yet, you can tap Payment received at the bottom once it lands and the buyer gets an updated paid invoice.</p>'+
  '<div class="g2"><div><label>Sales tax</label><select name="iv_tax"><option value="">Choose…</option>'+Object.keys(r.modes).map(k=>'<option value="'+k+'"'+(r.taxMode===k?' selected':'')+'>'+esc(r.modes[k])+'</option>').join('')+'</select></div><div>'+fld('iv_taxamt','Tax amount (if charged)',r.tax||'','number')+'</div></div>'+
  '<p class="muted">Enter the exact tax you are charging. Tennessee has single-article rules, so confirm the amount with your accountant if unsure.</p><button class="btn ghost" id="ivsave" type="button">Save details</button></div>'+
+ '<div class="sheetbox" style="margin-top:14px"><b>Shipping and tracking</b><p class="muted">Pick the carrier, type the tracking number and tap Save. It prints on the invoice, so the preview below updates, and it is included in the emailed and downloaded PDF and in the paid receipt.</p><div class="g2"><div><label>Carrier</label><select name="iv_tc">'+Object.keys(r.trkCars).map(k=>'<option value="'+k+'"'+(r.trkCar===k?' selected':'')+'>'+esc(r.trkCars[k])+'</option>').join('')+'</select></div><div>'+fld('iv_tn','Tracking number',r.trkNo||'')+'</div></div>'+'<button class="btn ghost" id="ivtk" type="button">Save tracking</button>'+'</div>'+
  '<h3 style="margin-top:14px">Preview</h3><div class="sheetbox" style="overflow:auto">'+r.html+'</div>'+
  '<h3 style="margin-top:14px">What it needs to send</h3><div class="sheetbox">'+r.checks.map(c=>'<div style="padding:3px 0;color:'+(c[1]?'var(--navy)':'#b3261e')+'">'+(c[1]?'✓ ':'✗ ')+esc(c[0])+'</div>').join('')+'</div>'+
  (ok?'<div class="alert ok" style="margin-top:10px">Everything needed is here. The PDF will be emailed to '+esc(r.email)+', with a copy to GF Vault.</div>':'<div class="alert" style="margin-top:10px">To send this invoice you still need: '+r.missing.map(esc).join(', ')+'.</div>')+
  '<button class="btn" id="ivs" type="button"'+(ok?'':' disabled')+'>Email PDF to '+esc(r.email||'buyer')+'</button><button class="btn ghost" id="ivd" type="button"'+(ok?'':' disabled')+'>Download PDF</button>'+
- '<div class="sheetbox" style="margin-top:14px"><b>Shipping</b><p class="muted">Carrier and tracking number print on the invoice and in the paid receipt email. No live tracking, just the number.</p><div class="g2"><div><label>Carrier</label><select name="iv_tc">'+Object.keys(r.trkCars).map(k=>'<option value="'+k+'"'+(r.trkCar===k?' selected':'')+'>'+esc(r.trkCars[k])+'</option>').join('')+'</select></div><div>'+fld('iv_tn','Tracking number',r.trkNo||'')+'</div></div>'+(r.paid?'<button class="btn ghost" id="ivtk" type="button">Save tracking</button>':'')+'</div>'+
+ 
  (r.paid?'':'<div class="sheetbox" style="margin-top:14px"><b>Payment arrived?</b><p class="muted">Marks this invoice paid, fills in the payout received date on the sale, and emails the buyer the paid invoice with the tracking number above and a thank-you.</p><button class="btn" id="ivp" type="button">Payment received: mark paid'+(r.email?' and email receipt':'')+'</button></div>');
  const val=n=>b.querySelector('[name="'+n+'"]').value;
  b.querySelector('[name=iv_same]').onchange=e=>{$('#ivship').style.display=e.target.checked?'none':'block'};
